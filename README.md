@@ -29,19 +29,15 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-To validate the authored configurations, provide a built Intermesh CLI through
-`INTERMESH_CLI` and run:
+To validate authored configurations against the pinned published CLI, run:
 
 ```sh
-INTERMESH_CLI=/absolute/path/to/inter pnpm eval:validate
+pnpm eval:validate
 ```
 
-The CI workflow builds the pinned Intermesh revision before running that command.
-Evaluation execution is deliberately manual and does not run in CI.
-
-CI needs the `INTERMESH_READ_TOKEN` repository secret: use a fine-grained token
-with read-only Contents access limited to `themalmicompany/intermesh`. It is
-used only to build the pinned CLI for configuration validation.
+The validator invokes `@malmhq/intermesh-cli@0.1.0` through pnpm. Set
+`INTERMESH_CLI` only when intentionally validating an unreleased local CLI
+build. Evaluation execution is deliberately manual and does not run in CI.
 
 ## Publishing results
 
