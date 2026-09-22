@@ -14,11 +14,20 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Require Intermesh source access
+        env:
+          INTERMESH_READ_TOKEN: ${{ secrets.INTERMESH_READ_TOKEN }}
+        run: |
+          test -n "$INTERMESH_READ_TOKEN" || {
+            echo "Configure INTERMESH_READ_TOKEN with contents:read access to themalmicompany/intermesh."
+            exit 1
+          }
       - uses: actions/checkout@v4
         with:
           repository: themalmicompany/intermesh
           ref: d0bd719e470b3542b9989b428671e3f4e1b98241
           path: .cache/intermesh
+          token: ${{ secrets.INTERMESH_READ_TOKEN }}
       - uses: pnpm/action-setup@v4
         with:
           version: 11.21.0

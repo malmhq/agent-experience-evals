@@ -39,6 +39,10 @@ INTERMESH_CLI=/absolute/path/to/inter pnpm eval:validate
 The CI workflow builds the pinned Intermesh revision before running that command.
 Evaluation execution is deliberately manual and does not run in CI.
 
+CI needs the `INTERMESH_READ_TOKEN` repository secret: use a fine-grained token
+with read-only Contents access limited to `themalmicompany/intermesh`. It is
+used only to build the pinned CLI for configuration validation.
+
 ## Publishing results
 
 After reviewing a completed run locally, write Intermesh JSON results to a file

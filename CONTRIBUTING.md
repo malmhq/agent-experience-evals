@@ -22,6 +22,10 @@ INTERMESH_CLI=/absolute/path/to/inter pnpm eval:validate
 The validation command invokes the pinned Intermesh CLI. Intermesh owns the
 `eval.json` contract; this repository does not reimplement it.
 
+The GitHub Actions quality workflow needs an `INTERMESH_READ_TOKEN` repository
+secret with read-only Contents access to `themalmicompany/intermesh`. Do not use
+that credential for evaluation execution or result publication.
+
 ## Adding an evaluation
 
 1. Create `.intermesh/evaluations/<name>/eval.json`.
