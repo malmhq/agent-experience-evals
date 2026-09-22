@@ -1,0 +1,38 @@
+name: Quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: themalmicompany/intermesh
+          ref: d0bd719e470b3542b9989b428671e3f4e1b98241
+          path: .cache/intermesh
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.2
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm published:validate
+      - run: pnpm install --dir .cache/intermesh --frozen-lockfile --ignore-scripts
+      - run: pnpm --dir .cache/intermesh --filter @intermesh/contracts build
+      - run: pnpm --dir .cache/intermesh --filter @malmhq/intermesh-cli build
+      - run: INTERMESH_CLI="$GITHUB_WORKSPACE/.cache/intermesh/apps/cli/dist/index.js" pnpm eval:validate

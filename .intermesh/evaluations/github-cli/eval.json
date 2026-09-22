@@ -1,0 +1,55 @@
+{
+  "evaluation_id": "github-cli-workflows",
+  "source": {
+    "kind": "go-package",
+    "module": "github.com/cli/cli/v2",
+    "package": "github.com/cli/cli/v2/cmd/gh",
+    "version": "v2.101.0",
+    "executable": "gh"
+  },
+  "interface": {
+    "kind": "cli",
+    "command": "gh",
+    "readiness_args": ["--version"]
+  },
+  "env": {
+    "GH_TOKEN": { "env": "GH_TOKEN" },
+    "OPENAI_API_KEY": { "env": "OPENAI_API_KEY" }
+  },
+  "coding_agents": [
+    {
+      "coding_agent": "codex",
+      "model": "gpt-5.6-sol",
+      "model_credential_env": "OPENAI_API_KEY"
+    }
+  ],
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "repository-overview",
+      "prompt": "Give me a compact operational overview of the public GitHub repository cli/cli: its description, default branch, primary language, whether issues are enabled, and its five most recently updated open issues. Read only; do not create, edit, close, label, or comment on anything.",
+      "requirements": [
+        {
+          "id": "repository-interface-call-succeeds",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              { "command_prefix": ["gh", "repo", "view"] },
+              { "command_prefix": ["gh", "issue", "list"] },
+              { "command_prefix": ["gh", "api"] }
+            ]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "interface-call-budget",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 2 }
+        }
+      ]
+    }
+  ]
+}
