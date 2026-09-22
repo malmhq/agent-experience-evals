@@ -25,7 +25,7 @@
 
 ```sh
 pnpm check
-pnpm eval:validate
+INTERMESH_CLI=/absolute/path/to/inter pnpm eval:validate
 ```
 
 ## Scope discipline

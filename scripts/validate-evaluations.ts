@@ -2,12 +2,11 @@ import { spawnSync } from "node:child_process";
 
 import { listEvaluationNames } from "../src/evaluation-directories.ts";
 
-const publishedCli = "@malmhq/intermesh-cli@0.1.0";
-const configuredCli = process.env["INTERMESH_CLI"];
-const cliCommand = configuredCli ?? "pnpm";
-const cliPrefix = configuredCli
-  ? []
-  : ["dlx", "--package", publishedCli, "inter"];
+const intermeshCli = process.env["INTERMESH_CLI"];
+if (!intermeshCli)
+  throw new Error(
+    "Set INTERMESH_CLI to the absolute path of a built Intermesh CLI before validating evaluations.",
+  );
 
 const repositoryRoot = process.cwd();
 const names = await listEvaluationNames(repositoryRoot);
@@ -15,9 +14,8 @@ if (names.length === 0) throw new Error("No Intermesh evaluations were found.");
 
 for (const name of names) {
   const result = spawnSync(
-    cliCommand,
+    intermeshCli,
     [
-      ...cliPrefix,
       "--json",
       "--project-dir",
       repositoryRoot,
@@ -33,9 +31,7 @@ for (const name of names) {
     .filter(Boolean)
     .join("\n")
     .trim();
-  throw new Error(
-    `Intermesh validation failed for evaluation "${name}".\n${output}`,
-  );
+  throw new Error(`Intermesh rejected evaluation "${name}".\n${output}`);
 }
 
 console.log(
