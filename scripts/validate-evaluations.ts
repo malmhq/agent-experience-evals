@@ -2,20 +2,16 @@ import { spawnSync } from "node:child_process";
 
 import { listEvaluationNames } from "../src/evaluation-directories.ts";
 
-const intermeshCli = process.env["INTERMESH_CLI"];
-if (!intermeshCli)
-  throw new Error(
-    "Set INTERMESH_CLI to the absolute path of a built Intermesh CLI before validating evaluations.",
-  );
-
 const repositoryRoot = process.cwd();
 const names = await listEvaluationNames(repositoryRoot);
 if (names.length === 0) throw new Error("No Intermesh evaluations were found.");
 
 for (const name of names) {
   const result = spawnSync(
-    intermeshCli,
+    "pnpm",
     [
+      "exec",
+      "inter",
       "--json",
       "--project-dir",
       repositoryRoot,

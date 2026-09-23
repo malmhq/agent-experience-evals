@@ -4,6 +4,8 @@
 
 - `.intermesh/evaluations/<name>/eval.json` is the sole authored evaluation
   contract. Do not introduce a parallel evaluation schema.
+- `@malmhq/intermesh-cli` is pinned in `package.json`; use that registry
+  package as the validation and execution source of truth.
 - `published/v1/` contains a structural, allowlisted projection of completed
   Intermesh results. It is presentation data, never evaluation input.
 - Raw Intermesh runs, credentials, customer data, model transcripts, and tool
@@ -25,7 +27,7 @@
 
 ```sh
 pnpm check
-INTERMESH_CLI=/absolute/path/to/inter pnpm eval:validate
+pnpm eval:validate
 ```
 
 ## Scope discipline

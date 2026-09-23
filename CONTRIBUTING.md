@@ -16,11 +16,12 @@ Install Node.js 22 or newer and pnpm 11.21.0.
 ```sh
 pnpm install --frozen-lockfile
 pnpm check
-INTERMESH_CLI=/absolute/path/to/inter pnpm eval:validate
+pnpm eval:validate
 ```
 
-The validation command invokes the configured Intermesh CLI. Intermesh owns the
-`eval.json` contract; this repository does not reimplement it.
+The validation command invokes the exact registry-published Intermesh CLI
+pinned in `package.json`. Intermesh owns the `eval.json` contract; this
+repository does not reimplement it.
 
 ## Adding an evaluation
 

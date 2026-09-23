@@ -29,15 +29,20 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-To validate authored configurations, provide a built Intermesh CLI through
-`INTERMESH_CLI` and run:
+To validate authored configurations against the exact registry-published
+Intermesh CLI pinned in `package.json`, run:
 
 ```sh
-INTERMESH_CLI=/absolute/path/to/inter pnpm eval:validate
+pnpm eval:validate
 ```
 
-Evaluation execution and configuration validation are deliberately manual; they
-do not run in CI.
+The current pin is `@malmhq/intermesh-cli@0.4.0`. Evaluation execution and
+configuration validation are deliberately manual; they do not run in CI. To
+run an evaluation after validating it, use the same pinned CLI:
+
+```sh
+pnpm exec inter --project-dir . eval run <evaluation-name>
+```
 
 ## Publishing results
 
@@ -48,7 +53,7 @@ and publish its allowlisted summary:
 pnpm publish-result -- \
   --evaluation github-cli \
   --results /absolute/path/to/results.json \
-  --intermesh-version 0.3.0
+  --intermesh-version 0.4.0
 ```
 
 The command writes an immutable summary under `published/v1/`. It excludes
