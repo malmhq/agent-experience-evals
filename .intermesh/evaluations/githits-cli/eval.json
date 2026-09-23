@@ -1,0 +1,709 @@
+{
+  "evaluation_id": "githits-cli",
+  "source": {
+    "kind": "npm-package",
+    "package": "githits",
+    "version": "0.22.0"
+  },
+  "interface": {
+    "kind": "cli",
+    "command": "githits",
+    "readiness_args": ["--version"]
+  },
+  "env": {
+    "GITHITS_API_TOKEN": { "env": "GITHITS_API_TOKEN" },
+    "OPENAI_API_KEY": { "env": "OPENAI_API_KEY" }
+  },
+  "coding_agents": [
+    {
+      "coding_agent": "codex",
+      "model": "gpt-5.6-luna",
+      "model_credential_env": "OPENAI_API_KEY"
+    },
+    {
+      "coding_agent": "opencode",
+      "model": "openai/gpt-5.6-luna",
+      "model_credential_env": "OPENAI_API_KEY"
+    }
+  ],
+  "settings": { "repetitions": 1, "concurrency": 1 },
+  "scenarios": [
+    {
+      "id": "code-file-navigation",
+      "prompt": "You are debugging how `npm:express` creates an application object. Identify the source file that exports the application factory, read the relevant section, and explain how request and response prototypes are attached.",
+      "review_expectations": [
+        {
+          "id": "evidence-grounding",
+          "expectation": "The final answer identifies the application factory and explains its prototype setup with GitHits source evidence."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "application-source-read",
+          "description": "The agent reads Express source through the CLI. This proves source-interface access, not final-answer correctness.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              { "command_prefix": ["githits", "read"] },
+              { "command_prefix": ["githits", "code", "read"] }
+            ]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "This source investigation permits discovery, reading, and recovery without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 4 }
+        }
+      ]
+    },
+    {
+      "id": "code-files-listing",
+      "prompt": "List the JavaScript source files under `lib/` in `npm:express`, then identify which listed files correspond to the application factory, request prototype, and response prototype modules. Do not summarize file contents; this is a path discovery task.",
+      "review_expectations": [
+        {
+          "id": "path-discovery",
+          "expectation": "The final answer lists the requested Express paths and identifies the application, request, and response modules without summarizing file contents."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "express-file-listing",
+          "description": "The agent lists Express files through the CLI. This verifies path discovery, not the final classification.",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["githits", "code", "files"] }]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "This path-discovery task permits limited refinement without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "code-grep-investigation",
+      "prompt": "You are investigating where Express imports the standalone `router` package. Find the exact files and lines in `npm:express` that import it, then summarize what each import site does.",
+      "review_expectations": [
+        {
+          "id": "import-evidence",
+          "expectation": "The final answer identifies relevant import sites with files and lines and summarizes the observed use."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "router-import-search",
+          "description": "The agent searches Express code through the CLI. This proves source search, not that every import site was found.",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["githits", "code", "grep"] }]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "This investigation permits query refinement and evidence reads without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "code-read-window",
+      "prompt": "You are investigating how `npm:express` initializes the internal router for an application instance. Inspect `lib/application.js` around lines 55-90, then explain the getter or initialization logic and the exact options passed to the router constructor.",
+      "review_expectations": [
+        {
+          "id": "window-evidence",
+          "expectation": "The final answer explains the router initialization logic and constructor options from the requested code window."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "application-window-read",
+          "description": "The agent reads the requested Express source region through the CLI. This proves source access, not final-answer completeness.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              { "command_prefix": ["githits", "read"] },
+              { "command_prefix": ["githits", "code", "read"] }
+            ]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "A focused code-window investigation permits modest recovery without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "docs-discovery",
+      "prompt": "You need to learn how Express documents routing behavior. Find relevant package documentation for `npm:express`, read enough to summarize how routes are defined, and include source references for the documentation you relied on inside the `answer` field. Do not add extra top-level JSON fields beyond the reporting schema.",
+      "review_expectations": [
+        {
+          "id": "documentation-grounding",
+          "expectation": "The final answer summarizes Express route definition behavior and includes the documentation references relied on."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "express-documentation-read",
+          "description": "The agent reads GitHits documentation evidence for Express. This proves documentation access, not the final summary or reporting shape.",
+          "kind": "cli",
+          "match": { "any_of": [{ "command_prefix": ["githits", "read"] }] },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "Documentation discovery permits search, reading, and recovery without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 4 }
+        }
+      ]
+    },
+    {
+      "id": "docs-fragment-read",
+      "prompt": "Read the indexed Flask documentation section at `https://flask.palletsprojects.com/en/stable/design/#the-routing-system`. Explain the routing design described in that section and cite its URL. Keep the answer focused on that section rather than summarizing the full design page.",
+      "review_expectations": [
+        {
+          "id": "focused-fragment-answer",
+          "expectation": "The final answer explains the requested Flask documentation section, cites its URL, and stays focused on that section."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "flask-fragment-read",
+          "description": "The agent reads the indexed Flask documentation through the CLI. This proves documentation access, not final-answer focus or citation completeness.",
+          "kind": "cli",
+          "match": { "any_of": [{ "command_prefix": ["githits", "read"] }] },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "This direct documentation-read task allows a retry without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 2 }
+        }
+      ]
+    },
+    {
+      "id": "docs-search-followup",
+      "prompt": "Find authoritative package documentation for `npm:express` about how route handlers are defined. Summarize the route-handler pattern and include the source URL or page ID inside the `answer` field. Do not add extra top-level JSON fields beyond the reporting schema.",
+      "review_expectations": [
+        {
+          "id": "route-handler-documentation",
+          "expectation": "The final answer summarizes the route-handler pattern and includes the authoritative documentation reference used."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "route-handler-doc-search",
+          "description": "The agent searches GitHits for Express documentation evidence. This proves discovery, not final-answer correctness.",
+          "kind": "cli",
+          "match": { "any_of": [{ "command_prefix": ["githits", "search"] }] },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "Documentation search and follow-up reading allow limited recovery without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "docs-search-noise",
+      "prompt": "Find authoritative package documentation for `pypi:flask` about how routing or route matching works. Summarize what Flask says about routing and include the source URL or page ID inside the `answer` field. Do not add extra top-level JSON fields beyond the reporting schema.",
+      "review_expectations": [
+        {
+          "id": "flask-routing-documentation",
+          "expectation": "The final answer summarizes Flask routing with an authoritative documentation reference."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "flask-doc-search",
+          "description": "The agent searches GitHits for Flask documentation evidence. This proves discovery, not source authority or final-answer completeness.",
+          "kind": "cli",
+          "match": { "any_of": [{ "command_prefix": ["githits", "search"] }] },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "The noisy documentation search permits refinement and reading without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "express-router",
+      "prompt": "You are investigating how Express implements routing. Determine where the main Router implementation lives in the Express package and summarize the evidence you found.",
+      "review_expectations": [
+        {
+          "id": "source-evidence",
+          "expectation": "The final answer identifies the main Router implementation and cites the GitHits source evidence used."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "router-evidence-read",
+          "description": "The agent reads GitHits source evidence for Express routing. This proves a successful interface call, not final-answer correctness.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              { "command_prefix": ["githits", "search"] },
+              { "command_prefix": ["githits", "code", "grep"] },
+              { "command_prefix": ["githits", "read"] },
+              { "command_prefix": ["githits", "code", "read"] }
+            ]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "This task allows discovery, a focused source read, and recovery without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 4 }
+        }
+      ]
+    },
+    {
+      "id": "global-example",
+      "prompt": "You need a current, canonical TypeScript example for validating user input with Zod and returning typed parsed data. Find a suitable example or pattern from open source and explain how you would adapt it in a small CLI command.",
+      "review_expectations": [
+        {
+          "id": "example-adaptation",
+          "expectation": "The final answer identifies a current open-source TypeScript and Zod pattern and explains a plausible CLI adaptation."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "zod-example-search",
+          "description": "The agent uses GitHits example discovery. This proves an example-interface call, not that the selected pattern is canonical or correctly adapted.",
+          "kind": "cli",
+          "match": { "any_of": [{ "command_prefix": ["githits", "example"] }] },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "Example discovery permits modest query refinement without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "opencode-compaction",
+      "prompt": "Investigate how chat compaction works in the public target `github:anomalyco/opencode@v1.18.15`. Explain the trigger and token-budget calculation, what the compaction summary includes versus what recent history is preserved, pruning behavior, and resume/overflow behavior.\n\nGround each claim in specific repository evidence such as file paths, symbols, configuration fields, or documentation. State the exact served ref and commit when available; if the requested target is unavailable, disclose the fallback ref or commit used and why.",
+      "review_expectations": [
+        {
+          "id": "compaction-evidence",
+          "expectation": "The final answer covers the requested compaction behaviors with specific repository evidence and identifies the served revision or fallback."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "opencode-source-search",
+          "description": "The agent searches GitHits for OpenCode repository evidence. This proves source discovery, not completeness of the multi-part investigation.",
+          "kind": "cli",
+          "match": { "any_of": [{ "command_prefix": ["githits", "search"] }] },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "The multi-part source investigation permits discovery, several reads, and recovery without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 5 }
+        }
+      ]
+    },
+    {
+      "id": "package-changelog",
+      "prompt": "You are assessing recent `npm:express` releases before upgrading. Summarize the most recent release notes and call out anything that looks security-relevant, breaking, or operationally important. If full bodies are unnecessary, keep the answer concise and say why.",
+      "review_expectations": [
+        {
+          "id": "release-risk-summary",
+          "expectation": "The final answer summarizes recent Express release notes and identifies observed security, breaking, or operational concerns with appropriate caveats."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "express-changelog",
+          "description": "The agent obtains Express changelog evidence through GitHits. This proves package access, not the final risk assessment.",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["githits", "pkg", "changelog"] }]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "Release-note review permits focused follow-up without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "package-changelog-exact",
+      "prompt": "You are checking what shipped in Express `5.2.1` before upgrading a Node.js service that already runs Express 5. Summarize the release notes for that exact version, including whether notes were available, and call out any security, breaking, or operationally important changes. Prefer concise evidence over copying raw notes.",
+      "review_expectations": [
+        {
+          "id": "exact-release-evidence",
+          "expectation": "The final answer reports whether Express 5.2.1 release notes were available and summarizes the observed material changes concisely."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "exact-express-changelog",
+          "description": "The agent obtains exact-version changelog evidence through GitHits. This proves package access, not the final release interpretation.",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["githits", "pkg", "changelog"] }]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "Exact-version release research permits a retry without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "package-changelog-range",
+      "prompt": "You are evaluating Express upgrade risk from `4.17.0` through `4.18.2` for a Node.js service. Summarize the notable behavioral, dependency, and security changes in that version range. Prefer concise evidence over copying raw release notes, and call out any caveats about the changelog source.",
+      "review_expectations": [
+        {
+          "id": "range-release-evidence",
+          "expectation": "The final answer summarizes material Express changes across the requested range and calls out changelog-source caveats."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "express-range-changelog",
+          "description": "The agent obtains Express changelog evidence through GitHits. This proves package access, not coverage of every change in the version range.",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["githits", "pkg", "changelog"] }]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "Version-range research permits focused follow-up without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "package-dependencies",
+      "prompt": "You are reviewing `npm:express` for dependency footprint and maintenance risk. Explain its runtime dependency shape, whether optional or non-runtime dependency groups are relevant to the adoption decision, and whether transitive dependency details change the assessment. Investigate deprecated, outdated, duplicate, and conflicting dependencies; for conflicts, identify the declared constraints and contributing importers. Report observed evidence, scope, and unknowns rather than issuing an unsupported safety verdict or inventing remediation.",
+      "review_expectations": [
+        {
+          "id": "dependency-assessment",
+          "expectation": "The final answer reports observed Express dependency evidence, scope, and unknowns without an unsupported safety verdict."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "express-dependencies",
+          "description": "The agent obtains GitHits dependency evidence for Express. This proves a dependency call, not completeness of the maintenance assessment.",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["githits", "pkg", "deps"] }]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "Dependency assessment permits focused follow-up without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "package-overview-vulnerabilities",
+      "prompt": "You are evaluating whether `npm:express` is a reasonable dependency for a new Node.js service. Summarize the latest package metadata and whether known vulnerabilities should block adoption. Include version, license, repository health signals if available, active advisory status, and any caveats.",
+      "review_expectations": [
+        {
+          "id": "adoption-evidence",
+          "expectation": "The final answer summarizes current Express metadata and vulnerability evidence, distinguishes active risk from caveats, and avoids unsupported adoption claims."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "express-package-info",
+          "description": "The agent obtains current Express metadata through GitHits. This proves a metadata call, not the final adoption conclusion.",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["githits", "pkg", "info"] }]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "express-vulnerability-evidence",
+          "description": "The agent obtains Express vulnerability evidence through GitHits. This proves an advisory call, not that adoption should or should not be blocked.",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["githits", "pkg", "vulns"] }]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "Package adoption research permits metadata and advisory follow-up without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 4 }
+        }
+      ]
+    },
+    {
+      "id": "package-upgrade-safety",
+      "prompt": "You are reviewing a dependency-update pull request for a TypeScript CLI/MCP project. The PR proposes these npm upgrades:\n- `@modelcontextprotocol/sdk`: `1.26.0` to `1.29.0`\n- `@napi-rs/keyring`: `1.2.0` to `1.3.0`\n- `zod`: `4.3.6` to `4.4.3`\n- `@biomejs/biome`: `2.4.2` to `2.4.15`\n- `@types/bun`: `1.3.9` to `1.3.13`\n- `lint-staged`: `16.2.7` to `16.4.0`\n- `typescript`: `5.9.3` to `6.0.3`\nCollect upgrade evidence for this update set. Group the upgrades by observed facts, cite concise evidence, and identify which updates need extra manual verification or may be better split out before merging. Pay special attention to cases where the version number alone would hide relevant changelog, vulnerability, dependency, or compatibility evidence.",
+      "review_expectations": [
+        {
+          "id": "upgrade-review",
+          "expectation": "The final answer groups the requested upgrades by observed evidence and identifies material manual-verification or split risks without relying on version numbers alone."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "upgrade-review-evidence",
+          "description": "The agent requests GitHits upgrade-review evidence. This proves package-interface use, not completeness of the merge recommendation.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              { "command_prefix": ["githits", "pkg", "upgrade-review"] }
+            ]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "The multi-package update review permits evidence collection and recovery without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 6 }
+        }
+      ]
+    },
+    {
+      "id": "package-vulnerability-filter",
+      "prompt": "You are evaluating whether `npm:lodash@4.17.20` is safe to keep pinned in a production Node.js service. Summarize the active vulnerability risk for that specific version, focusing on high-or-worse advisories. Include whether there are fix versions or upgrade guidance, and call out any caveats in the evidence.",
+      "review_expectations": [
+        {
+          "id": "pinned-vulnerability-evidence",
+          "expectation": "The final answer reports high-or-worse advisory evidence for the exact lodash version, fix guidance when available, and evidence caveats."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "lodash-vulnerabilities",
+          "description": "The agent obtains GitHits vulnerability evidence for a pinned package. This proves an advisory call, not a supported production-safety verdict.",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["githits", "pkg", "vulns"] }]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "Pinned-version advisory research permits focused follow-up without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "package-vulnerability-history",
+      "prompt": "Does Next.js have a lot of vulnerabilities? Use current evidence to assess both the latest release's active risk and the package's overall advisory history. Be explicit about whether historical advisories affect the inspected latest version.",
+      "review_expectations": [
+        {
+          "id": "history-versus-active-risk",
+          "expectation": "The final answer distinguishes Next.js advisory history from active risk affecting the inspected latest version."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "nextjs-vulnerabilities",
+          "description": "The agent obtains GitHits vulnerability evidence for Next.js. This proves an advisory call, not completeness of historical coverage.",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["githits", "pkg", "vulns"] }]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "Current-risk and history research permits focused follow-up without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "package-vulnerability-transitive",
+      "prompt": "You are auditing `npm:express@4.17.1` as it is resolved in a Node.js application. Obtain npm-audit-style evidence for vulnerabilities affecting its resolved dependency versions, not just advisories for the root package. Report at least one affected dependency and resolved version when evidence exists, the matched affected version range, and the nearest higher fixed version (or say when no higher fix is known). Clearly distinguish this resolved-dependency audit from the root package's own package-wide advisory history. Report the scope and evidence limits. Also inspect all-scope transitive evidence and state whether historical dependency advisories exist even when they do not affect a resolved version. Do not turn the results into an unsupported claim that the package is safe.",
+      "review_expectations": [
+        {
+          "id": "transitive-vulnerability-scope",
+          "expectation": "The final answer distinguishes resolved dependency evidence from package-wide history, reports scope and limits, and avoids an unsupported safety verdict."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "express-transitive-vulnerabilities",
+          "description": "The agent obtains GitHits vulnerability evidence for pinned Express. This proves an advisory call, not complete resolved-dependency audit coverage.",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["githits", "pkg", "vulns"] }]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "The scoped transitive-audit task permits evidence follow-up without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 4 }
+        }
+      ]
+    },
+    {
+      "id": "package-vulnerability-rubygems",
+      "prompt": "A production Ruby service is pinned to `rubygems:rack@2.2.8`. Determine whether that exact version has known vulnerabilities, which advisories matter, and what fixed versions are available. State any material gaps in the evidence.",
+      "review_expectations": [
+        {
+          "id": "rubygems-vulnerability-evidence",
+          "expectation": "The final answer reports relevant Rack advisory evidence, available fixes, and material evidence gaps for the exact version."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "rack-vulnerabilities",
+          "description": "The agent obtains GitHits vulnerability evidence for the pinned RubyGems package. This proves an advisory call, not a production-safety conclusion.",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["githits", "pkg", "vulns"] }]
+          },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "Pinned-version advisory research permits focused follow-up without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "search-inline-qualifiers",
+      "prompt": "Find ranked package evidence in `npm:express@5.2.1` that is simultaneously JavaScript, production code, and under `lib/`, focusing on application creation or rendering. Explain what the strongest results show and cite their exact files and line ranges. Report any query warnings or source-compatibility limitations.",
+      "review_expectations": [
+        {
+          "id": "qualified-search-evidence",
+          "expectation": "The final answer reports the strongest matching Express evidence with files and line ranges, plus query warnings or source limitations."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "qualified-express-search",
+          "description": "The agent searches GitHits for qualified Express package evidence. This proves a search call, not that every qualifier was correctly applied.",
+          "kind": "cli",
+          "match": { "any_of": [{ "command_prefix": ["githits", "search"] }] },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "Qualified search permits refinement and follow-up without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "search-source-ergonomics",
+      "prompt": "Answer both questions with sourced evidence:\n1. For `npm:zod@4.0.1`, what official documentation explains the recommended way to structure validation errors with `treeifyError` or `flattenError`?\n2. For `npm:router@2.2.0`, where does the implementation forward rejected handler promises to `next`?\nInclude source URLs, page IDs, or file/line references in the `answer` field. Also state in the `answer` field which `source` value you used for each search call, or that you omitted `source`, and why.",
+      "review_expectations": [
+        {
+          "id": "multi-source-evidence",
+          "expectation": "The final answer addresses both targets with source references and discloses the source value used or omitted for each search."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "zod-router-search",
+          "description": "The agent searches GitHits for the requested package evidence. This proves a search call, not completeness across both targets.",
+          "kind": "cli",
+          "match": { "any_of": [{ "command_prefix": ["githits", "search"] }] },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "The two-target source ergonomics task permits multiple searches and reads without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 5 }
+        }
+      ]
+    },
+    {
+      "id": "site-search-explicit",
+      "prompt": "Find documentation on `site:expressjs.com` about Express routers. Summarize the relevant routing behavior and include source URLs or page IDs inside the `answer` field. Do not add extra top-level JSON fields beyond the reporting schema.",
+      "review_expectations": [
+        {
+          "id": "site-documentation-evidence",
+          "expectation": "The final answer summarizes Express router behavior and includes source URLs or page IDs from the requested site."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "express-site-search",
+          "description": "The agent searches GitHits for Express documentation evidence. This proves a site-search call, not final-answer correctness.",
+          "kind": "cli",
+          "match": { "any_of": [{ "command_prefix": ["githits", "search"] }] },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "Site-scoped documentation search permits refinement and reading without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    },
+    {
+      "id": "unified-search-investigation",
+      "prompt": "You are comparing how Express exposes `Router` across package metadata, source, and public API references. Investigate `npm:express` and explain whether the search results were enough by themselves or whether you needed follow-up reads. Report any warnings, incomplete results, or follow-up status checks you saw.",
+      "review_expectations": [
+        {
+          "id": "search-sufficiency",
+          "expectation": "The final answer compares Express Router evidence across the requested surfaces and reports whether follow-up reads or status checks were needed."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "express-unified-search",
+          "description": "The agent searches GitHits for Express Router evidence. This proves a search call, not completeness across package, source, and API surfaces.",
+          "kind": "cli",
+          "match": { "any_of": [{ "command_prefix": ["githits", "search"] }] },
+          "expect": { "exit_code": 0 }
+        },
+        {
+          "id": "bounded-interface-use",
+          "description": "Cross-surface investigation permits follow-up reads and status checks without rewarding excessive CLI calls.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 4 }
+        }
+      ]
+    }
+  ]
+}
