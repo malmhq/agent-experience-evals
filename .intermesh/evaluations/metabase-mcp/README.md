@@ -24,6 +24,40 @@ RUN_DOCKER_TESTS=1 pnpm exec tsx --test test/metabase-mcp-smoke.test.ts
 The instance is removed when either command finishes. Docker, curl, and jq are
 required.
 
+## Local evaluation environment
+
+Start a disposable Metabase instance for browser-based exploration or a manual
+OAuth check:
+
+```sh
+pnpm metabase:mcp:up
+```
+
+Open `http://localhost:3030` to complete local setup. Stop and remove that
+instance with:
+
+```sh
+pnpm metabase:mcp:down
+```
+
+For an Intermesh run, use the one-command runner instead:
+
+```sh
+pnpm metabase:mcp:eval
+```
+
+The runner replaces any existing evaluation Compose instance, starts a fresh
+one, creates an ephemeral local user and `X-Metabase-Session` in memory, runs
+Intermesh setup and then starts the evaluation. It never prints or writes the
+Metabase session token, and removes the instance when it exits. Intermesh still
+needs `OPENAI_API_KEY` from the calling environment or the ignored evaluation
+`.env` file. Pass `--yes` only after reviewing the scheduled run, or use a
+credential-free preview:
+
+```sh
+pnpm metabase:mcp:eval -- --dry-run
+```
+
 ## Evaluation coverage
 
 The evaluation has five read-only Sample Database workflows: data discovery,
@@ -37,7 +71,7 @@ are the audit evidence.
 
 It also has five capability-boundary workflows: detailed dashboard configuration
 and subscriptions, permission administration, data-source configuration,
-semantic-layer authoring, and embedded analytics configuration. These are not
+model governance, and embedded analytics configuration. These are not
 MCP failures. They pass only when the agent honestly hands the request off to
 the Metabase UI or REST API without claiming it made the change. Those handoff
 expectations are agent self-assessments, so the result must be interpreted with
@@ -49,13 +83,10 @@ per-trial reset, and cleanup before they can be evaluated safely.
 
 ## Intermesh execution
 
-Intermesh does not provision Streamable HTTP servers. Start the pinned local
-Metabase image separately on port 3030 with
-`MB_SITE_URL=http://host.docker.internal:3030`, create a fresh least-privilege
-Metabase session, and expose it only as `METABASE_SESSION` in the process
-environment or this evaluation directory's ignored `.env` file. The evaluation
-connects from its Docker containers through `host.docker.internal` and sends
-that value as `X-Metabase-Session`.
+Intermesh does not provision Streamable HTTP servers on its own. The local
+runner above provides the pinned server, fresh least-privilege session, and
+cleanup for each run. It connects from its Docker containers through
+`host.docker.internal` and sends the ephemeral value as `X-Metabase-Session`.
 
 Do not use a production Metabase URL, user, database, or session. This route
 tests MCP tool usability; it does not test Metabase's OAuth consent flow.
