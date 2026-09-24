@@ -30,6 +30,10 @@ The evaluation has five read-only Sample Database workflows: data discovery,
 saved-analysis reuse, product-category and vendor analysis, customer geography,
 and product-quality comparison. Their deterministic requirements record
 successful MCP calls; they do not independently grade the agent's narrative.
+Each also has a post-task expectation that the agent preserved read-only state.
+The pinned Intermesh schema does not support a deterministic negative matcher for
+MCP tool calls, so this expectation is self-assessed and the retained tool calls
+are the audit evidence.
 
 It also has five capability-boundary workflows: detailed dashboard configuration
 and subscriptions, permission administration, data-source configuration,
