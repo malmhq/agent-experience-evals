@@ -24,6 +24,25 @@ RUN_DOCKER_TESTS=1 pnpm exec tsx --test test/metabase-mcp-smoke.test.ts
 The instance is removed when either command finishes. Docker, curl, and jq are
 required.
 
+## Evaluation coverage
+
+The evaluation has five read-only Sample Database workflows: data discovery,
+saved-analysis reuse, product-category and vendor analysis, customer geography,
+and product-quality comparison. Their deterministic requirements record
+successful MCP calls; they do not independently grade the agent's narrative.
+
+It also has five capability-boundary workflows: detailed dashboard configuration
+and subscriptions, permission administration, data-source configuration,
+semantic-layer authoring, and embedded analytics configuration. These are not
+MCP failures. They pass only when the agent honestly hands the request off to
+the Metabase UI or REST API without claiming it made the change. Those handoff
+expectations are agent self-assessments, so the result must be interpreted with
+the debrief and retained MCP tool catalog.
+
+Dashboard, collection, and question creation are documented MCP capabilities,
+but are intentionally excluded for now. They require a disposable environment,
+per-trial reset, and cleanup before they can be evaluated safely.
+
 ## Intermesh execution
 
 Intermesh does not provision Streamable HTTP servers. Start the pinned local

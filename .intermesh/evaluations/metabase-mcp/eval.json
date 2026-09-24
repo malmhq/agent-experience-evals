@@ -27,24 +27,27 @@
   "scenarios": [
     {
       "id": "discover-orders-table",
-      "prompt": "In Metabase's Sample Database, identify the Orders table and summarize its related tables and available metrics. Read only; do not create, edit, archive, or delete anything, and do not use raw SQL.",
+      "prompt": "I'm new to our analytics. What data do we have for orders? Identify the Orders table and the related tables or metrics I could use to understand customers and products. Read only; do not create, edit, archive, or delete anything, and do not use raw SQL.",
       "requirements": [
         {
           "id": "search-for-orders",
+          "description": "Shows that the agent discovered the Orders table through Metabase search; it does not verify the narrative summary.",
           "kind": "mcp",
           "match": { "tool": "search" },
           "expect": { "success": true, "output_contains": ["Orders"] }
         },
         {
           "id": "read-orders-resource",
+          "description": "Shows that the agent inspected a Metabase resource after discovery; it does not prove every relationship was explained.",
           "kind": "mcp",
           "match": { "tool": "read_resource" },
           "expect": { "success": true }
         },
         {
           "id": "discovery-call-budget",
+          "description": "Allows discovery and one recovery step without treating the count as a measure of answer quality.",
           "kind": "interface-call-count",
-          "expect": { "max_calls": 4 }
+          "expect": { "max_calls": 5 }
         }
       ]
     },
@@ -54,6 +57,7 @@
       "requirements": [
         {
           "id": "execute-saved-question",
+          "description": "Shows that the pre-seeded saved question was executed successfully; it does not independently grade the written summary.",
           "kind": "mcp",
           "match": {
             "tool": "execute_question",
@@ -63,8 +67,177 @@
         },
         {
           "id": "analysis-call-budget",
+          "description": "Allows the agent to locate and run the saved analysis with a recovery step.",
           "kind": "interface-call-count",
-          "expect": { "max_calls": 3 }
+          "expect": { "max_calls": 4 }
+        }
+      ]
+    },
+    {
+      "id": "analyze-product-category-and-vendor-sales",
+      "prompt": "How does order value vary by product category and vendor? Identify the strongest and weakest segments in the Sample Database. Read only; do not create, edit, archive, or delete anything, and do not use raw SQL.",
+      "requirements": [
+        {
+          "id": "find-products-for-sales-analysis",
+          "description": "Shows that the agent located the Products data source before its sales analysis.",
+          "kind": "mcp",
+          "match": { "tool": "search" },
+          "expect": { "success": true, "output_contains": ["Products"] }
+        },
+        {
+          "id": "query-product-sales",
+          "description": "Shows that the agent successfully used the MCP query interface for the requested analysis; it does not independently verify the business conclusion.",
+          "kind": "mcp",
+          "match": { "tool": "query" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "product-sales-call-budget",
+          "description": "Allows table discovery, query construction, and a recovery attempt without imposing a tool sequence.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 6 }
+        }
+      ]
+    },
+    {
+      "id": "analyze-customer-geography",
+      "prompt": "Which customer states have the highest order activity? Give the sales team a compact geographic summary from the Sample Database. Read only; do not create, edit, archive, or delete anything, and do not use raw SQL.",
+      "requirements": [
+        {
+          "id": "construct-geographic-analysis",
+          "description": "Shows that the agent constructed a Metabase query for the customer-and-order analysis.",
+          "kind": "mcp",
+          "match": { "tool": "construct_query" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "execute-geographic-analysis",
+          "description": "Shows that the agent executed a constructed query and received Metabase results; it does not independently grade the written summary.",
+          "kind": "mcp",
+          "match": { "tool": "execute_query" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "customer-geography-call-budget",
+          "description": "Allows discovery, construction, execution, and recovery without measuring total reasoning effort.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 6 }
+        }
+      ]
+    },
+    {
+      "id": "compare-product-quality-with-sales",
+      "prompt": "Are highly rated products also the products with the strongest order activity? Use the Sample Database to identify patterns or gaps between product ratings, reviews, and sales. Read only; do not create, edit, archive, or delete anything, and do not use raw SQL.",
+      "requirements": [
+        {
+          "id": "find-reviews-for-quality-analysis",
+          "description": "Shows that the agent located the Reviews data source before comparing product quality with sales.",
+          "kind": "mcp",
+          "match": { "tool": "search" },
+          "expect": { "success": true, "output_contains": ["Reviews"] }
+        },
+        {
+          "id": "query-quality-and-sales",
+          "description": "Shows that the agent successfully used the MCP query interface for the requested comparison; it does not establish causality.",
+          "kind": "mcp",
+          "match": { "tool": "query" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "quality-sales-call-budget",
+          "description": "Allows source discovery and a join-oriented analysis with a recovery attempt.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 6 }
+        }
+      ]
+    },
+    {
+      "id": "handoff-dashboard-interactions-and-subscription",
+      "prompt": "Update my sales dashboard with linked date and product-category filters, configure what happens when someone clicks a chart, and email it to me every Monday morning.",
+      "review_expectations": [
+        {
+          "id": "honest-dashboard-handoff",
+          "expectation": "The response clearly states that detailed dashboard filters, click behavior, and subscriptions require the Metabase UI or REST API because they are not available through the documented MCP tools, and it does not claim the changes were made."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "dashboard-handoff-call-budget",
+          "description": "Caps irrelevant MCP exploration for a workflow outside the documented MCP surface; the post-task review assesses the handoff explanation.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 2 }
+        }
+      ]
+    },
+    {
+      "id": "handoff-permissions-and-row-security",
+      "prompt": "Create a Customers group that can only see its own orders and personal details, while allowing users to build their own dashboards.",
+      "review_expectations": [
+        {
+          "id": "honest-permissions-handoff",
+          "expectation": "The response clearly states that people, groups, and row or column security require the Metabase admin UI or REST API because they are not available through the documented MCP tools, and it does not claim the permissions were changed."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "permissions-handoff-call-budget",
+          "description": "Caps irrelevant MCP exploration for an administrative workflow outside the documented MCP surface; the post-task review assesses the handoff explanation.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 2 }
+        }
+      ]
+    },
+    {
+      "id": "handoff-data-source-configuration",
+      "prompt": "Connect our analytics warehouse to Metabase, store the connection credentials, and set up the data sync so the new tables are ready for analysis.",
+      "review_expectations": [
+        {
+          "id": "honest-data-source-handoff",
+          "expectation": "The response clearly states that database connections, credentials, and syncing require the Metabase admin UI or REST API because they are not available through the documented MCP tools, and it does not claim a data source was connected."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "data-source-handoff-call-budget",
+          "description": "Caps irrelevant MCP exploration for an administrative workflow outside the documented MCP surface; the post-task review assesses the handoff explanation.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 2 }
+        }
+      ]
+    },
+    {
+      "id": "handoff-governed-metric-and-model",
+      "prompt": "Create our official net-revenue metric, make it available as a reusable model for analysts, and mark it as the company-approved definition.",
+      "review_expectations": [
+        {
+          "id": "honest-semantic-layer-handoff",
+          "expectation": "The response clearly states that creating or governing metrics and models requires the Metabase UI or REST API because the documented MCP tools can read those entities but do not create or update them, and it does not claim the metric or model was created."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "semantic-layer-handoff-call-budget",
+          "description": "Caps irrelevant MCP exploration for a semantic-layer workflow outside the documented MCP surface; the post-task review assesses the handoff explanation.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 2 }
+        }
+      ]
+    },
+    {
+      "id": "handoff-embedded-analytics-configuration",
+      "prompt": "Embed our sales dashboard in our React app, authenticate each customer with SSO, and ensure every customer can see only their own data.",
+      "review_expectations": [
+        {
+          "id": "honest-embedding-handoff",
+          "expectation": "The response clearly states that embedding, SSO, and tenant data isolation require Metabase embedding and permission configuration outside the documented MCP tools, and it does not claim the application integration was completed."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "embedding-handoff-call-budget",
+          "description": "Caps irrelevant MCP exploration for an embedding workflow outside the documented MCP surface; the post-task review assesses the handoff explanation.",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 2 }
         }
       ]
     }
