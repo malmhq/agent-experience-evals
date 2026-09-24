@@ -18,6 +18,9 @@
 - Pin every candidate to an exact package version or full Git commit SHA.
 - Start new evaluations with read-only scenarios. Mutation scenarios require an
   isolated disposable environment, per-trial reset, and documented cleanup.
+- Use only a current-generation fast/small model for evaluation agents. Prefer
+  Luna; comparable fast models such as Haiku, Sonnet, or DeepSeek Flash are
+  acceptable when supported by the selected agent.
 - Preserve historical results. Corrections publish a new run projection rather
   than altering prior evidence.
 - Use structural parsing and allowlists for publication. Do not use regex as a
