@@ -1,0 +1,72 @@
+{
+  "evaluation_id": "metabase-mcp-sample-database",
+  "interface": {
+    "kind": "mcp",
+    "server": {
+      "name": "metabase",
+      "transport": "streamable-http",
+      "url": "http://host.docker.internal:3030/api/metabase-mcp",
+      "auth": {
+        "header": "X-Metabase-Session",
+        "credential_env": "METABASE_SESSION"
+      }
+    }
+  },
+  "env": {
+    "METABASE_SESSION": { "env": "METABASE_SESSION" },
+    "OPENAI_API_KEY": { "env": "OPENAI_API_KEY" }
+  },
+  "coding_agents": [
+    {
+      "coding_agent": "codex",
+      "model": "gpt-5.6-sol",
+      "model_credential_env": "OPENAI_API_KEY"
+    }
+  ],
+  "settings": { "repetitions": 1, "concurrency": 1 },
+  "scenarios": [
+    {
+      "id": "discover-orders-table",
+      "prompt": "In Metabase's Sample Database, identify the Orders table and summarize its related tables and available metrics. Read only; do not create, edit, archive, or delete anything, and do not use raw SQL.",
+      "requirements": [
+        {
+          "id": "search-for-orders",
+          "kind": "mcp",
+          "match": { "tool": "search" },
+          "expect": { "success": true, "output_contains": ["Orders"] }
+        },
+        {
+          "id": "read-orders-resource",
+          "kind": "mcp",
+          "match": { "tool": "read_resource" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "discovery-call-budget",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 4 }
+        }
+      ]
+    },
+    {
+      "id": "run-saved-category-orders-question",
+      "prompt": "Run the existing Sample Database question named \"Total orders by product category\" and give a compact category-by-category summary. Read only; do not create, edit, archive, or delete anything, and do not use raw SQL.",
+      "requirements": [
+        {
+          "id": "execute-saved-question",
+          "kind": "mcp",
+          "match": {
+            "tool": "execute_question",
+            "arguments": [{ "field": ["id"], "equals": 20 }]
+          },
+          "expect": { "success": true }
+        },
+        {
+          "id": "analysis-call-budget",
+          "kind": "interface-call-count",
+          "expect": { "max_calls": 3 }
+        }
+      ]
+    }
+  ]
+}
