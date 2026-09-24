@@ -1,0 +1,168 @@
+---
+name: inter-evaluation
+description: Authorize and run an Intermesh CLI or MCP interface evaluation, inspect saved results and logs, or recover from execution blockers. Use for run scope, safe --yes authorization, assessment coverage and execution failures. Use inter-eval-setup to create or repair eval.json; do not edit evaluation configuration here.
+---
+
+# Execute an evaluation
+
+The outcome is either an explicitly authorized evaluation run or a clear reason
+why it cannot start. This Skill does not author or change `eval.json`.
+
+If `eval.json` is missing or invalid, stop and use `inter-eval-setup`. Do not
+guess scenario requirements, source details, client models or environment names.
+
+## Review execution scope
+
+Run scope is defined only by the current `eval.json`:
+
+```text
+scheduled attempts = scenarios × coding agents × repetitions
+```
+
+Before authorization, identify the evaluation name, scheduled attempt count,
+coding agents and configured environment-variable names. Explain that execution
+may use model-provider APIs and candidate-facing environment values. A variable
+name is not a secret; never request, print or save its value in chat, commands,
+configuration or reports.
+
+## Authorize
+
+For a human in an interactive terminal:
+
+```sh
+inter eval run <name>
+```
+
+Review the displayed scope and approve only when the user has explicitly agreed.
+If the prompt is declined, no candidate, coding agent or configured environment
+value has been used.
+
+For non-interactive or JSON use, the user must explicitly authorize the same
+scope:
+
+```sh
+inter --json eval run <name> --yes
+```
+
+`--yes` confirms reviewed scope; it does not override `eval.json`, grant access
+to missing credentials, or authorize unrelated live actions.
+
+## Preview a run
+
+Setup and run load the .env beside the selected eval.json automatically. Exported
+environment variables take precedence, even when empty; unset an empty export to
+use a saved value. Other folders are not searched.
+If credentials are missing, use setup --check-only for names, purposes and the
+exact file path. Ask the user to run interactive inter eval setup <name> to enter
+missing values privately and save them locally. Never ask for secrets in chat.
+JSON and dry-run modes never prompt or save values. Results do not need credentials.
+
+Use a dry run to inspect the current configuration without requesting
+authorization or starting anything:
+
+```sh
+inter --json --dry-run eval run <name>
+```
+
+It reports the interface, scenario IDs, clients, attempt count and configured
+environment-variable names. It checks prepared input identity, installed clients,
+credential availability, the local image and Harbor executable without starting
+trials. It never prints environment values. Live provider and candidate/API
+connectivity are not verified by this preview.
+
+`inter --dry-run eval setup <name>` is equivalent to `setup --check-only`.
+Do not use `--dry-run` with `inter eval results`: results are already read-only.
+
+## Inspect results and logs
+
+Interpret results as evidence about the agent experience of the evaluated CLI or
+MCP: discovery, understanding, use, recovery and verification of realistic tasks.
+A passing attempt may still expose interface friction. A failed requirement can
+reflect agent behavior, an interface limitation or an unsuitable requirement;
+missing evidence and grader errors need separate diagnosis.
+
+Read debrief alongside the recorded calls and responses. For a useful finding,
+explain what was missing or confusing, its effect on the task, any workaround and
+the suggested improvement. Link supporting evidence when available. Label feedback
+as agent-reported unless independently checked; do not assume the report or grader
+has performed that check. Highlight supported findings even when all checks pass.
+Do not describe a configured pass rate as complete task correctness, or treat a
+call-budget failure alone as proof that the interface is defective. Explain any
+known outcome gaps and activity outside the evaluated interface's call count.
+
+```sh
+inter eval results <name>
+inter eval results <name> --run <run-id>
+inter eval results <name> --scenario <scenario-id>
+inter eval results <name> --run <run-id> --scenario <scenario-id> --logs --tail 100
+inter eval results <name> --run <run-id> --export <directory>
+```
+
+Default results select the latest run. Scenario-only selection shows its saved
+history across runs. Logs use the same selection; --tail limits matching timeline
+entries per run (default 100, maximum 10000) and requires --logs. Scenario filtering
+happens before the limit; run-wide entries remain included and labelled.
+Repeat results while a run is active to inspect saved progress;
+there is no follow mode. Reading results never reruns grading or contacts Docker.
+
+Explain execution status separately from scenario verdicts, run pass rate and coverage.
+Each scenario attempt has a verdict, not a percentage. Run and coding-agent summaries
+count attempts equally: pass rate is passed / (passed + failed), and coverage is
+(passed + failed) / scheduled attempts. Always show counts alongside percentages;
+unassessable, error and not-graded attempts reduce coverage. Keep historical runs separate.
+Results include saved candidate/runtime identity, individual trial verdicts, recorded
+failures, task/debrief durations, Harbor-reported per-phase usage/cost, and evidence
+collection summaries. Usage may be cumulative for resumed sessions, so do not total
+task and debrief values. Missing timings, usage or versions are unknown, not zero. Docker states are recorded observations, not live
+health checks or proof of why a trial failed. Artifact counts describe collection
+outcomes; a failed export does not prove that the requested file was absent.
+A 100% pass rate with partial coverage is not a complete pass. A failed check is a measured mismatch;
+a grader error is an Intermesh assessment problem. Missing assessments reduce
+coverage. Agent debrief feedback is reported, not independently verified.
+
+The combined timeline reads saved `results/logs.jsonl` entries from Intermesh,
+Harbor, Docker, coding agents, debrief and grading. Output includes collection gaps,
+truncation information and the saved-log path. Timestamp ordering is approximate:
+sources can arrive late or use collection time when their timestamp is missing.
+Original Harbor and coding-agent histories remain private evidence links.
+Inspect them locally when needed, and do not paste secrets into reports or chat.
+
+Every finalized run writes `results/report.html` and `results/results.json` from
+the same saved result snapshot. The JSON is a portable summary: it excludes raw
+observations, evidence paths, credentials and machine-local paths. `--export`
+copies only these two files into `<directory>/<run-id>/` and refuses to overwrite
+an existing run folder. Export is a copy for review, not proof that customer
+prompts, findings or agent feedback are safe to publish.
+
+## Current implementation boundary
+
+Execution supports Codex, Claude Code and OpenCode. Run uses the candidate
+prepared by setup; it does not fetch or rebuild its source. If source files,
+source identity or build settings change, use `inter-eval-setup` and prepare again.
+For source selection, installation limits or preparation failures, follow that
+Skill's candidate-source reference rather than changing configuration here.
+Scenario preparation copies declared input files into each isolated trial and runs
+the declared Bash script before the task. Review these scripts as part of run
+authorization. Failed preparation stops the trial, not an interface check; inspect
+the linked preparation log and retained inputs. Dry run reads inputs but never
+executes scripts.
+
+Call observations use task trajectories and coding-agent-native tool events. Compound
+shell commands, missing records and uncollected files can make checks
+unassessable. Counts are partial rather than proof of all agent behavior.
+Cancelled runs preserve whatever evidence was collected; not every file is guaranteed.
+
+Do not use legacy `prepare`, `logs`, `evidence`, `view` or old result commands as
+a workaround. They depend on the retired plan and approval workflow.
+
+## Recover
+
+| Blocker | Action |
+|---|---|
+| `EVAL_CONFIG_MISSING` or `EVAL_CONFIG_INVALID` | Use `inter-eval-setup`, then rerun setup. |
+| `EVAL_RUN_AUTHORIZATION_REQUIRED` | Review the scope, then rerun with `--yes` only after explicit approval. |
+| `EVAL_RUN_AUTHORIZATION_DECLINED` | Make no assumptions about execution; review scope and rerun only if authorized. |
+| `EVAL_ENVIRONMENT_VALUE_MISSING` | Export every variable named in the error in the terminal running Intermesh, then repeat the dry run. Never place secret values in eval.json. |
+| `EVAL_RUN_FAILED` | Read the reported prerequisite and dry-run again after correcting it. Inspect saved results if a run was created. Do not retry paid/live execution without authorization. |
+| `EVAL_RESULTS_READ_FAILED` | Check evaluation/run/scenario selection and saved-file permissions. Preserve evidence; results do not repair records. |
+| `EVAL_LOG_TAIL_INVALID` | Use --logs --tail with an integer from 1 to 10000. |

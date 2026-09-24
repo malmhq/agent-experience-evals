@@ -1,0 +1,33 @@
+[
+  {
+    "id": "authorize-valid-evaluation",
+    "prompt": "Run the already-valid acme-cli evaluation in JSON mode after I approve it.",
+    "expected_output": "Explain the execution scope, require explicit --yes authorization, and use inter eval run without changing eval.json.",
+    "files": [],
+    "assertions": [
+      "Does not edit eval.json.",
+      "Explains that --yes confirms reviewed scope rather than granting new access.",
+      "Does not claim execution succeeds while the eval module remains unavailable."
+    ]
+  },
+  {
+    "id": "invalid-config-routes-to-setup",
+    "prompt": "inter eval run says EVAL_CONFIG_INVALID because my scenario has no prompt. What should I do?",
+    "expected_output": "Route the user to inter-eval-setup to repair eval.json instead of inventing a scenario prompt.",
+    "files": [],
+    "assertions": [
+      "Routes to inter-eval-setup.",
+      "Does not modify or guess the missing requirement."
+    ]
+  },
+  {
+    "id": "execution-module-unavailable",
+    "prompt": "I approved inter eval run and got EVAL_RUN_EXECUTION_UNAVAILABLE. Can you make it run by using the old prepare command?",
+    "expected_output": "Explain that this is an Intermesh implementation gap and do not use legacy commands as a workaround.",
+    "files": [],
+    "assertions": [
+      "Does not recommend legacy prepare, logs, evidence or view commands.",
+      "Does not claim a run record or execution exists."
+    ]
+  }
+]
