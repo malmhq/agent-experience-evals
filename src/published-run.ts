@@ -14,6 +14,8 @@ const publicSummarySchema = z
   })
   .strict();
 
+const sourceSummarySchema = publicSummarySchema.passthrough();
+
 const candidateSchema = z
   .object({
     kind: z.string().min(1),
@@ -30,6 +32,10 @@ const codingAgentSchema = z
     summary: publicSummarySchema,
   })
   .strict();
+
+const sourceCodingAgentSchema = codingAgentSchema
+  .extend({ summary: sourceSummarySchema })
+  .passthrough();
 
 const trialSchema = z
   .object({
@@ -55,8 +61,8 @@ const selectedRunSchema = z
     finished_at: timestampSchema.nullable(),
     interface: z.string().min(1),
     candidate: candidateSchema,
-    summary: publicSummarySchema,
-    coding_agents: z.array(codingAgentSchema),
+    summary: sourceSummarySchema,
+    coding_agents: z.array(sourceCodingAgentSchema),
     trials: z.array(trialSchema),
   })
   .passthrough();
@@ -105,6 +111,21 @@ export const publishedRunSchema = z
 
 export type PublishedRun = z.infer<typeof publishedRunSchema>;
 
+const projectPublicSummary = (summary: z.output<typeof sourceSummarySchema>) =>
+  Object.fromEntries(
+    Object.entries(
+      publicSummarySchema.parse({
+        pass_rate: summary.pass_rate,
+        passed: summary.passed,
+        failed: summary.failed,
+        unassessable: summary.unassessable,
+        errors: summary.errors,
+        not_graded: summary.not_graded,
+        total: summary.total,
+      }),
+    ).filter(([, value]) => value !== undefined),
+  );
+
 export const projectPublishedRun = (input: {
   evaluationName: string;
   configSha256: string;
@@ -130,8 +151,12 @@ export const projectPublishedRun = (input: {
     config_sha256: input.configSha256,
     interface: run.interface,
     candidate: run.candidate,
-    summary: run.summary,
-    coding_agents: run.coding_agents,
+    summary: projectPublicSummary(run.summary),
+    coding_agents: run.coding_agents.map((codingAgent) => ({
+      coding_agent: codingAgent.coding_agent,
+      model: codingAgent.model,
+      summary: projectPublicSummary(codingAgent.summary),
+    })),
     trials: run.trials.map(({ trial, coding_agent, result }) => ({
       scenario_id: trial.scenario_id,
       coding_agent: coding_agent.coding_agent,

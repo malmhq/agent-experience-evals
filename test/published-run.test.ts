@@ -94,3 +94,95 @@ test("rejects a results document with no selected run", () => {
     /exactly one run/u,
   );
 });
+
+test("projects current Intermesh metadata without publishing it", () => {
+  const result = projectPublishedRun({
+    evaluationName: "metabase-mcp",
+    configSha256: "b".repeat(64),
+    intermeshVersion: "0.4.0",
+    publishedAt: "2026-09-25T12:00:00.000Z",
+    results: {
+      data: {
+        evaluation_id: "metabase-mcp-sample-database",
+        runs: [
+          {
+            run_id: "eval-20260925-12345678",
+            status: "completed",
+            created_at: "2026-09-25T11:00:00.000Z",
+            finished_at: "2026-09-25T11:03:00.000Z",
+            interface: "mcp",
+            candidate: { kind: "mcp-http", name: "metabase" },
+            summary: {
+              pass_rate: 20,
+              passed: 6,
+              failed: 24,
+              total: 30,
+              assessed: 30,
+              coverage: 100,
+            },
+            coding_agents: [
+              {
+                coding_agent: "codex",
+                model: "gpt-6-luna",
+                runtime_descriptor: "managed-model",
+                summary: {
+                  pass_rate: 20,
+                  passed: 6,
+                  failed: 24,
+                  total: 30,
+                  assessed: 30,
+                  coverage: 100,
+                },
+              },
+            ],
+            trials: [
+              {
+                trial: {
+                  scenario_id: "discover-orders-table",
+                  repetition: 1,
+                  status: "completed",
+                },
+                coding_agent: {
+                  coding_agent: "codex",
+                  model: "gpt-6-luna",
+                },
+                result: "passed",
+              },
+            ],
+          },
+        ],
+      },
+    },
+  });
+
+  assert.deepStrictEqual(result.summary, {
+    pass_rate: 20,
+    passed: 6,
+    failed: 24,
+    total: 30,
+  });
+  assert.deepStrictEqual(result.coding_agents, [
+    {
+      coding_agent: "codex",
+      model: "gpt-6-luna",
+      summary: { pass_rate: 20, passed: 6, failed: 24, total: 30 },
+    },
+  ]);
+  assert.deepStrictEqual(Object.keys(result).sort(), [
+    "candidate",
+    "coding_agents",
+    "config_sha256",
+    "created_at",
+    "evaluation_id",
+    "evaluation_name",
+    "finished_at",
+    "interface",
+    "intermesh_version",
+    "published_at",
+    "run_id",
+    "schema_version",
+    "status",
+    "summary",
+    "trials",
+  ]);
+});
