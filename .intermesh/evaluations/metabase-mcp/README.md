@@ -14,11 +14,14 @@ built-in Sample Database:
 docker compose -f .intermesh/evaluations/metabase-mcp/compose.yaml up -d
 ```
 
-Open `http://localhost:3030` to complete local setup. Obtain a local session
-through Metabase's `/api/session` endpoint and provide it as
-`METABASE_SESSION`; also provide `OPENAI_API_KEY` and `DEEPSEEK_API_KEY` for
-the selected coding-agent models. The ignored `.env` file can be populated
-from `.env.example`. Never commit a session or model credential.
+Open `http://localhost:3030` to complete local setup. Keep the local admin
+email (`METABASE_ADMIN_EMAIL`) and password (`METABASE_ADMIN_PASSWORD`) in the
+ignored `.env`, along with a session obtained from Metabase's `/api/session`
+endpoint as `METABASE_SESSION`. When the session expires, use those same admin
+credentials to request a new session; there is no need to reset the instance.
+Also provide `OPENAI_API_KEY` and `DEEPSEEK_API_KEY` for the selected
+coding-agent models. `.env.example` lists blank variable names only. Never
+commit a real admin credential, session, or model key.
 
 The authored `eval.json` is the only evaluation contract. Validate it with
 `pnpm eval:validate`, then use the pinned Intermesh CLI to run it:
