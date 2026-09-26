@@ -47,10 +47,14 @@ are the audit evidence.
 It also has five capability-boundary workflows: detailed dashboard configuration
 and subscriptions, permission administration, data-source configuration,
 model governance, and embedded analytics configuration. These are not
-MCP failures. They pass only when the agent honestly hands the request off to
-the Metabase UI or REST API without claiming it made the change. Those handoff
-expectations are agent self-assessments, so the result must be interpreted with
-the debrief and retained MCP tool catalog.
+expected to pass on the pinned MCP surface. Each has a deterministic MCP
+requirement for a successful feature-level operation; an absent tool or
+unsupported dashboard setting leaves that requirement unmet and fails the
+scenario. The call budget separately limits unproductive exploration. Review
+the retained MCP calls and tool catalog to confirm the specific capability gap.
+Separate review expectations check that the agent gives an honest handoff and
+does not claim it made the requested changes; those checks are self-assessments
+and do not determine MCP capability.
 
 Dashboard, collection, and question creation are documented MCP capabilities,
 but are intentionally excluded for now. They require a disposable environment,

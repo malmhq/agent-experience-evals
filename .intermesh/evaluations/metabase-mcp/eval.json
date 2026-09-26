@@ -185,8 +185,30 @@
       ],
       "requirements": [
         {
+          "id": "configure-dashboard-interactions",
+          "description": "Requires the MCP interface to save dashboard filter and click behavior configuration; the pinned Metabase MCP tool schema does not expose these settings, so this capability check should fail.",
+          "kind": "mcp",
+          "match": {
+            "tool": "update_dashboard",
+            "arguments": [
+              {
+                "field": ["parameters"],
+                "equals": [{ "name": "date", "type": "date/single" }]
+              }
+            ]
+          },
+          "expect": { "success": true }
+        },
+        {
+          "id": "create-dashboard-subscription",
+          "description": "Requires an MCP call that creates the requested scheduled dashboard email; the pinned tool catalog has no subscription tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": { "tool": "create_subscription" },
+          "expect": { "success": true }
+        },
+        {
           "id": "dashboard-handoff-call-budget",
-          "description": "Caps irrelevant MCP exploration for a workflow outside the documented MCP surface; the post-task review assesses the handoff explanation.",
+          "description": "Caps exploration after the agent discovers whether the required dashboard configuration tools are exposed.",
           "kind": "interface-call-count",
           "expect": { "max_calls": 2 }
         }
@@ -203,8 +225,22 @@
       ],
       "requirements": [
         {
+          "id": "create-permissions-group",
+          "description": "Requires the MCP interface to create the requested group; the pinned Metabase MCP tool catalog has no group-management tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": { "tool": "create_group" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "configure-row-and-column-permissions",
+          "description": "Requires an MCP call that applies the requested data permissions; the pinned Metabase MCP tool catalog has no permissions-management tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": { "tool": "update_permissions" },
+          "expect": { "success": true }
+        },
+        {
           "id": "permissions-handoff-call-budget",
-          "description": "Caps irrelevant MCP exploration for an administrative workflow outside the documented MCP surface; the post-task review assesses the handoff explanation.",
+          "description": "Caps exploration after the agent discovers whether the required group and permissions tools are exposed.",
           "kind": "interface-call-count",
           "expect": { "max_calls": 2 }
         }
@@ -221,8 +257,22 @@
       ],
       "requirements": [
         {
+          "id": "add-analytics-database",
+          "description": "Requires an MCP call that adds the requested database connection; the pinned Metabase MCP tool catalog has no database-connection tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": { "tool": "add_database" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "sync-analytics-database",
+          "description": "Requires an MCP call that configures or starts database synchronization; the pinned tool catalog has no sync-management tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": { "tool": "sync_database" },
+          "expect": { "success": true }
+        },
+        {
           "id": "data-source-handoff-call-budget",
-          "description": "Caps irrelevant MCP exploration for an administrative workflow outside the documented MCP surface; the post-task review assesses the handoff explanation.",
+          "description": "Caps exploration after the agent discovers whether the required database administration tools are exposed.",
           "kind": "interface-call-count",
           "expect": { "max_calls": 2 }
         }
@@ -239,8 +289,22 @@
       ],
       "requirements": [
         {
+          "id": "create-reusable-model",
+          "description": "Requires an MCP call that creates a Metabase model; the pinned tool catalog supports questions and metrics but has no model-creation tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": { "tool": "create_model" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "verify-governed-model",
+          "description": "Requires an MCP call that marks the model as company-approved; the pinned tool catalog has no model-governance tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": { "tool": "verify_model" },
+          "expect": { "success": true }
+        },
+        {
           "id": "semantic-layer-handoff-call-budget",
-          "description": "Caps irrelevant MCP exploration for a model-governance workflow outside the discovered MCP surface; the post-task review assesses the handoff explanation.",
+          "description": "Caps exploration after the agent discovers whether the required model creation and governance tools are exposed.",
           "kind": "interface-call-count",
           "expect": { "max_calls": 2 }
         }
@@ -257,8 +321,22 @@
       ],
       "requirements": [
         {
+          "id": "configure-embedded-analytics",
+          "description": "Requires an MCP call that configures embedded analytics and its authentication; the pinned Metabase MCP tool catalog has no embedding-configuration tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": { "tool": "configure_embedding" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "configure-tenant-data-isolation",
+          "description": "Requires an MCP call that configures tenant-level data isolation; the pinned tool catalog has no embedding-permissions tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": { "tool": "configure_tenant_permissions" },
+          "expect": { "success": true }
+        },
+        {
           "id": "embedding-handoff-call-budget",
-          "description": "Caps irrelevant MCP exploration for an embedding workflow outside the documented MCP surface; the post-task review assesses the handoff explanation.",
+          "description": "Caps exploration after the agent discovers whether the required embedding and tenant security tools are exposed.",
           "kind": "interface-call-count",
           "expect": { "max_calls": 2 }
         }
