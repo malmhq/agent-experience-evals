@@ -5,57 +5,32 @@ built-in Sample Database. The local test harness pins the server image to
 `sha256:0ad51a232989d57795e681f9e1171c92869d6c76004943340d9d9ac1f7644bda`,
 which reports Metabase `v0.63.18.1`.
 
-## Local MCP smoke test
-
-The smoke test starts a disposable local instance, creates an ephemeral local
-user session, and checks `search`, `read_resource`, and `execute_question`
-against the Sample Database. It does not create custom data or run write tools.
-
-```sh
-pnpm metabase:mcp:smoke
-```
-
-To run the same smoke through Node's test runner:
-
-```sh
-RUN_DOCKER_TESTS=1 pnpm exec tsx --test test/metabase-mcp-smoke.test.ts
-```
-
-The instance is removed when either command finishes. Docker, curl, and jq are
-required.
-
 ## Local evaluation environment
 
-Start a disposable Metabase instance for browser-based exploration or a manual
-OAuth check:
+The pinned Compose service provides a disposable Metabase instance with its
+built-in Sample Database:
 
 ```sh
-pnpm metabase:mcp:up
+docker compose -f .intermesh/evaluations/metabase-mcp/compose.yaml up -d
 ```
 
-Open `http://localhost:3030` to complete local setup. Stop and remove that
-instance with:
+Open `http://localhost:3030` to complete local setup. Obtain a local session
+through Metabase's `/api/session` endpoint and provide it as
+`METABASE_SESSION`; also provide `OPENAI_API_KEY`. The ignored `.env` file can
+be populated from `.env.example`. Never commit a session or model credential.
+
+The authored `eval.json` is the only evaluation contract. Validate it with
+`pnpm eval:validate`, then use the pinned Intermesh CLI to run it:
 
 ```sh
-pnpm metabase:mcp:down
+pnpm exec inter --project-dir . eval setup metabase-mcp
+pnpm exec inter --project-dir . eval run metabase-mcp
 ```
 
-For an Intermesh run, use the one-command runner instead:
+Stop and remove the local instance when finished:
 
 ```sh
-pnpm metabase:mcp:eval
-```
-
-The runner replaces any existing evaluation Compose instance, starts a fresh
-one, creates an ephemeral local user and `X-Metabase-Session` in memory, runs
-Intermesh setup and then starts the evaluation. It never prints or writes the
-Metabase session token, and removes the instance when it exits. Intermesh still
-needs `OPENAI_API_KEY` from the calling environment or the ignored evaluation
-`.env` file. Pass `--yes` only after reviewing the scheduled run, or use a
-credential-free preview:
-
-```sh
-pnpm metabase:mcp:eval -- --dry-run
+docker compose -f .intermesh/evaluations/metabase-mcp/compose.yaml down --remove-orphans
 ```
 
 ## Evaluation coverage
@@ -84,9 +59,9 @@ per-trial reset, and cleanup before they can be evaluated safely.
 ## Intermesh execution
 
 Intermesh does not provision Streamable HTTP servers on its own. The local
-runner above provides the pinned server, fresh least-privilege session, and
-cleanup for each run. It connects from its Docker containers through
-`host.docker.internal` and sends the ephemeral value as `X-Metabase-Session`.
+Compose service provides the pinned server. Intermesh connects from its Docker
+containers through `host.docker.internal` and sends the configured value as
+`X-Metabase-Session`.
 
 Do not use a production Metabase URL, user, database, or session. This route
 tests MCP tool usability; it does not test Metabase's OAuth consent flow.

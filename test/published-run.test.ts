@@ -97,13 +97,13 @@ test("rejects a results document with no selected run", () => {
 
 test("projects current Intermesh metadata without publishing it", () => {
   const result = projectPublishedRun({
-    evaluationName: "metabase-mcp",
+    evaluationName: "example-mcp",
     configSha256: "b".repeat(64),
     intermeshVersion: "0.4.0",
     publishedAt: "2026-09-25T12:00:00.000Z",
     results: {
       data: {
-        evaluation_id: "metabase-mcp-sample-database",
+        evaluation_id: "example-evaluation",
         runs: [
           {
             run_id: "eval-20260925-12345678",
@@ -111,7 +111,7 @@ test("projects current Intermesh metadata without publishing it", () => {
             created_at: "2026-09-25T11:00:00.000Z",
             finished_at: "2026-09-25T11:03:00.000Z",
             interface: "mcp",
-            candidate: { kind: "mcp-http", name: "metabase" },
+            candidate: { kind: "mcp-http", name: "example-server" },
             summary: {
               pass_rate: 20,
               passed: 6,
@@ -123,7 +123,7 @@ test("projects current Intermesh metadata without publishing it", () => {
             coding_agents: [
               {
                 coding_agent: "codex",
-                model: "gpt-6-luna",
+                model: "fast-model",
                 runtime_descriptor: "managed-model",
                 summary: {
                   pass_rate: 20,
@@ -144,7 +144,7 @@ test("projects current Intermesh metadata without publishing it", () => {
                 },
                 coding_agent: {
                   coding_agent: "codex",
-                  model: "gpt-6-luna",
+                  model: "fast-model",
                 },
                 result: "passed",
               },
@@ -164,7 +164,7 @@ test("projects current Intermesh metadata without publishing it", () => {
   assert.deepStrictEqual(result.coding_agents, [
     {
       coding_agent: "codex",
-      model: "gpt-6-luna",
+      model: "fast-model",
       summary: { pass_rate: 20, passed: 6, failed: 24, total: 30 },
     },
   ]);
