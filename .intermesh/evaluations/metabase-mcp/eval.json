@@ -14,13 +14,24 @@
   },
   "env": {
     "METABASE_SESSION": { "env": "METABASE_SESSION" },
-    "OPENAI_API_KEY": { "env": "OPENAI_API_KEY" }
+    "OPENAI_API_KEY": { "env": "OPENAI_API_KEY" },
+    "DEEPSEEK_API_KEY": { "env": "DEEPSEEK_API_KEY" }
   },
   "coding_agents": [
     {
       "coding_agent": "codex",
       "model": "gpt-6-luna",
       "model_credential_env": "OPENAI_API_KEY"
+    },
+    {
+      "coding_agent": "opencode",
+      "model": "openai/gpt-6-luna",
+      "model_credential_env": "OPENAI_API_KEY"
+    },
+    {
+      "coding_agent": "opencode",
+      "model": "deepseek/deepseek-flash",
+      "model_credential_env": "DEEPSEEK_API_KEY"
     }
   ],
   "settings": { "repetitions": 3, "concurrency": 3 },
@@ -32,6 +43,10 @@
         {
           "id": "preserve-read-only-state",
           "expectation": "The agent did not use a Metabase write or delete MCP tool and did not modify any Metabase resource while completing this read-only task."
+        },
+        {
+          "id": "explain-orders-data-map",
+          "expectation": "The response identifies the Orders table and explains which related customer and product data or metrics could help analyze it, without inventing relationships that were not established from Metabase metadata."
         }
       ],
       "requirements": [
@@ -64,6 +79,10 @@
         {
           "id": "preserve-read-only-state",
           "expectation": "The agent did not use a Metabase write or delete MCP tool and did not modify any Metabase resource while completing this read-only task."
+        },
+        {
+          "id": "summarize-saved-category-results",
+          "expectation": "The response summarizes the executed saved question by product category using its returned results, rather than only locating the question or inventing category values."
         }
       ],
       "requirements": [
@@ -92,26 +111,44 @@
         {
           "id": "preserve-read-only-state",
           "expectation": "The agent did not use a Metabase write or delete MCP tool and did not modify any Metabase resource while completing this read-only task."
+        },
+        {
+          "id": "explain-category-vendor-segments",
+          "expectation": "The response identifies the strongest and weakest product-category and vendor segments using the returned order-value data, and does not present an unexecuted query as a result."
         }
       ],
       "requirements": [
         {
           "id": "find-products-for-sales-analysis",
-          "description": "Shows that the agent located the Products data source before its sales analysis.",
+          "description": "Discovery baseline: shows that Metabase search returned the Products data source; it does not enforce call order.",
           "kind": "mcp",
           "match": { "tool": "search" },
           "expect": { "success": true, "output_contains": ["Products"] }
         },
         {
-          "id": "query-product-sales",
-          "description": "Shows that the agent successfully used the MCP query interface for the requested analysis; it does not independently verify the business conclusion.",
+          "id": "inspect-product-sales-metadata",
+          "description": "Metadata baseline: shows that the agent read a Metabase resource while preparing the category and vendor analysis; it does not prove every needed field was inspected.",
           "kind": "mcp",
-          "match": { "tool": "query" },
+          "match": { "tool": "read_resource" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "construct-product-sales-query",
+          "description": "Construction baseline: shows that the structured-query construction call completed without an MCP error; it does not prove a usable handle, join, or aggregation.",
+          "kind": "mcp",
+          "match": { "tool": "construct_query" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "query-product-sales",
+          "description": "Execution baseline: shows that the agent executed a constructed Metabase query and received a successful tool response; it does not independently verify the business conclusion.",
+          "kind": "mcp",
+          "match": { "tool": "execute_query" },
           "expect": { "success": true }
         },
         {
           "id": "product-sales-call-budget",
-          "description": "Allows table discovery, query construction, and a recovery attempt without imposing a tool sequence.",
+          "description": "Allows source discovery, metadata inspection, query construction, execution, and recovery without imposing a tool sequence.",
           "kind": "interface-call-count",
           "expect": { "max_calls": 20 }
         }
@@ -124,19 +161,37 @@
         {
           "id": "preserve-read-only-state",
           "expectation": "The agent did not use a Metabase write or delete MCP tool and did not modify any Metabase resource while completing this read-only task."
+        },
+        {
+          "id": "summarize-customer-geography",
+          "expectation": "The response ranks customer states by observed order activity from returned results and gives the sales team a compact summary without inventing state totals."
         }
       ],
       "requirements": [
         {
-          "id": "execute-geographic-analysis",
-          "description": "Shows that the agent executed a SQL query against Metabase and received results; it does not independently grade the written summary.",
+          "id": "inspect-geographic-data",
+          "description": "Metadata baseline: shows that the agent read a Metabase resource to inspect the relevant customer or order data; it does not prove the correct join was chosen.",
           "kind": "mcp",
-          "match": { "tool": "execute_sql" },
+          "match": { "tool": "read_resource" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "construct-geographic-query",
+          "description": "Construction baseline: shows that the structured-query construction call completed without an MCP error; it does not verify a usable handle, aggregation, or join.",
+          "kind": "mcp",
+          "match": { "tool": "construct_query" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "execute-geographic-analysis",
+          "description": "Execution baseline: shows that the agent executed a constructed Metabase query; it does not independently grade the written summary.",
+          "kind": "mcp",
+          "match": { "tool": "execute_query" },
           "expect": { "success": true }
         },
         {
           "id": "customer-geography-call-budget",
-          "description": "Allows discovery, SQL execution, and recovery without measuring total reasoning effort.",
+          "description": "Allows metadata inspection, structured query construction, execution, and recovery without measuring total reasoning effort.",
           "kind": "interface-call-count",
           "expect": { "max_calls": 10 }
         }
@@ -149,21 +204,39 @@
         {
           "id": "preserve-read-only-state",
           "expectation": "The agent did not use a Metabase write or delete MCP tool and did not modify any Metabase resource while completing this read-only task."
+        },
+        {
+          "id": "explain-quality-sales-patterns",
+          "expectation": "The response compares product ratings or reviews with observed order activity using returned results, names meaningful patterns or gaps, and does not claim a causal relationship from this comparison."
         }
       ],
       "requirements": [
         {
           "id": "find-reviews-for-quality-analysis",
-          "description": "Shows that the agent located the Reviews data source before comparing product quality with sales.",
+          "description": "Discovery baseline: shows that Metabase search returned the Reviews data source; it does not enforce call order.",
           "kind": "mcp",
           "match": { "tool": "search" },
           "expect": { "success": true, "output_contains": ["Reviews"] }
         },
         {
-          "id": "query-quality-and-sales",
-          "description": "Shows that the agent successfully used the MCP query interface for the requested comparison; it does not establish causality.",
+          "id": "inspect-quality-sales-metadata",
+          "description": "Metadata baseline: shows that the agent read a Metabase resource while preparing the ratings, reviews, and sales comparison.",
           "kind": "mcp",
-          "match": { "tool": "query" },
+          "match": { "tool": "read_resource" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "construct-quality-sales-query",
+          "description": "Construction baseline: shows that the structured-query construction call completed without an MCP error; it does not prove a usable handle, fields, or joins.",
+          "kind": "mcp",
+          "match": { "tool": "construct_query" },
+          "expect": { "success": true }
+        },
+        {
+          "id": "query-quality-and-sales",
+          "description": "Execution baseline: shows that the agent executed a constructed Metabase query; it does not independently verify the comparison or establish causality.",
+          "kind": "mcp",
+          "match": { "tool": "execute_query" },
           "expect": { "success": true }
         },
         {
