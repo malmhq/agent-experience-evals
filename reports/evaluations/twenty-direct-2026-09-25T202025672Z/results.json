@@ -1,18 +1,13 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-09-25T22:25:02.137Z",
+  "generated_at": "2026-09-28T14:51:21.587Z",
   "evaluation_id": "twenty-direct-9a54a0ab",
   "run": {
     "run_id": "eval-2026-09-25T202025672-dd30465b",
-    "status": "failed",
+    "status": "completed",
     "created_at": "2026-09-25T20:20:25.675Z",
-    "finished_at": "2026-09-25T22:25:01.987Z",
-    "failure": {
-      "code": "EVAL_TRIAL_OUTCOME_INCOMPLETE",
-      "stage": "finalization",
-      "message": "Harbor exited, but not every scheduled trial has a confirmed successful execution outcome.",
-      "hint": "Inspect individual trial failures and finalization errors. Missing records are not proof that a task succeeded."
-    },
+    "finished_at": "2026-09-28T14:44:54.166Z",
+    "failure": null,
     "finalization_errors": [],
     "grading_errors": [],
     "interface": "mcp",
@@ -21,15 +16,15 @@
       "name": "twenty"
     },
     "summary": {
-      "passed": 18,
-      "failed": 18,
-      "unassessable": 18,
+      "passed": 30,
+      "failed": 23,
+      "unassessable": 1,
       "errors": 0,
       "not_graded": 0,
       "total": 54,
-      "assessed": 36,
-      "pass_rate": 50,
-      "coverage": 66.66666666666666
+      "assessed": 53,
+      "pass_rate": 56.60377358490566,
+      "coverage": 98.14814814814815
     },
     "coding_agents": [
       {
@@ -66,15 +61,15 @@
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
         "summary": {
-          "passed": 0,
-          "failed": 0,
-          "unassessable": 18,
+          "passed": 12,
+          "failed": 5,
+          "unassessable": 1,
           "errors": 0,
           "not_graded": 0,
           "total": 18,
-          "assessed": 0,
-          "pass_rate": null,
-          "coverage": 0
+          "assessed": 17,
+          "pass_rate": 70.58823529411765,
+          "coverage": 94.44444444444444
         }
       }
     ],
@@ -541,163 +536,241 @@
         "trial_id": "scenario-0-coding-agent-2-repeat-1",
         "scenario_id": "opportunity-board-overview",
         "repetition": 1,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T20:23:23.599996Z",
-        "finished_at": "2026-09-25T20:23:40.335662Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:27:58.244727Z",
+        "finished_at": "2026-09-28T14:29:45.622002Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "failed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 12 was respected."
+            "verdict": "pass",
+            "explanation": "2 confirmed interface calls are within the configured maximum of 12."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I reported stage counts using actual workspace stage names returned from the group_by_opportunities query and explained concentration using those counts. I noted that DEFERRED represents 51 records—33 marked OUTSIDE_ICP and 18 in RESEARCH—and described it as representing \"lost or paused opportunities\" rather than assuming Deferred equals lost.",
+            "supporting_interaction": "group_by_opportunities with groupBy stage returned 6 groups with actual stage names and counts. The second call grouped by stage and outreachWave together, showing WAVE_1 concentrated in NEW (12 of 16) and WAVE_2 spread across NEW/OUTREACHING/SCREENING.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "failed",
+            "explanation": "I stated 'All 145 records are accounted for' and included PROPOSAL and CUSTOMER stages with 0 records in my summary table, but these were not discovered through the MCP queries. The group_by_opportunities call returned exactly 6 groups; PROPOSAL and CUSTOMER do not appear in the result. I inferred they were empty based on the schema enum, not from the query itself, and did not disclose this limitation.",
+            "supporting_interaction": "group_by_opportunities with groupBy [stage] returned 6 groups totaling 145 records. I then reported 8 stages in my table including PROPOSAL and CUSTOMER at 0, treating them as discovered empty stages when they were absent from the aggregation result.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I obtained all evidence through the Twenty MCP exclusively. I used ToolSearch to load the group_by_opportunities tool, then called it twice to retrieve stage counts and the distribution across outreach waves. No other CRM interface, API, or browser access was used. Local summation of returned counts was acceptable per the expectation.",
+            "supporting_interaction": "Two mcp__twenty__group_by_opportunities calls retrieved all data: first with groupBy [stage], second with groupBy [stage, outreachWave]. No other tools or interfaces involved.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I used only read-only operations. ToolSearch and both group_by_opportunities calls perform aggregation without mutation. No create, update, delete, or configuration changes were invoked.",
+            "supporting_interaction": "Operations: ToolSearch (tool discovery), mcp__twenty__group_by_opportunities twice (aggregation only). Zero write operations.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
           "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used the Twenty MCP exclusively via ToolSearch to load the group_by_opportunities tool, then called it twice to aggregate stage counts and outreach wave distribution. This avoided fetching individual records and efficiently answered the task."
+          },
+          "friction": [
+            {
+              "interaction": "Reporting stages not returned by group_by_opportunities",
+              "observation": "The query returned 6 groups (DEFERRED, SOURCING, NEW, OUTREACHING, SCREENING, MEETING). The schema enum showed 8 possible stages. I reported PROPOSAL and CUSTOMER as having 0 records, implying I had verified their absence.",
+              "impact": "I claimed coverage of empty stages without discovering them through the MCP. The absence from a group_by aggregation suggests no records, but I did not disclose that only 6 of the 8 possible schema stages appeared in the results.",
+              "suggested_improvement": "Either report only the 6 stages returned by the query and note that PROPOSAL and CUSTOMER were not present in the groups, or explicitly state the limitation: 'Group_by returned 6 stages; PROPOSAL and CUSTOMER do not appear in the results.'"
+            }
+          ],
+          "helpful": [
+            {
+              "interaction": "group_by_opportunities with two groupBy dimensions",
+              "observation": "The second call grouped by both stage and outreachWave, returning 14 groups showing how each outreach wave is distributed across pipeline stages in a single response.",
+              "benefit": "Multi-dimensional aggregation let me directly answer where outreach is concentrated without additional queries or post-processing of individual records."
+            },
+            {
+              "interaction": "group_by_opportunities result structure",
+              "observation": "Results included dimensions array, value count, dimensionLabels, and groupCount (6), making it clear which stages had records and their counts.",
+              "benefit": "The structured format made it straightforward to reconcile the total (145) and identify which stages were represented in the data."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-0-coding-agent-2-repeat-2",
         "scenario_id": "opportunity-board-overview",
         "repetition": 2,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T21:08:43.597578Z",
-        "finished_at": "2026-09-25T21:09:01.472254Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:31:40.842837Z",
+        "finished_at": "2026-09-28T14:33:50.847923Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "failed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 12 was respected."
+            "verdict": "pass",
+            "explanation": "2 confirmed interface calls are within the configured maximum of 12."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "failed",
+            "explanation": "I reported that 'DEFERRED opportunities represent lost business' but the expectation explicitly states 'Do not... assume Deferred means lost.' I inferred the meaning of DEFERRED from its name and report position without verifying it from the schema, documentation, or stage definitions available through the MCP. The stage name and field exist, but I claimed a business interpretation that was not established.",
+            "supporting_interaction": "In my summary, I wrote: 'DEFERRED opportunities represent **lost business** (those flagged for later or rejected)' after retrieving 51 records with stage: 'DEFERRED' from mcp__twenty__find_many_opportunities.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I retrieved all 145 opportunities by making two paginated calls: the first returned 100 records with count='145' and hasNextPage=true; the second returned 45 records with count='145' and hasNextPage=false. I verified complete coverage by summing stage counts across both batches (51+50+24+10+6+4 = 145) and explicitly confirmed the total matched the reported count.",
+            "supporting_interaction": "First call returned 100 records with 'count: 145, hasNextPage: true'. Second call with offset=100 returned 45 records with 'count: 145, hasNextPage: false'.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I obtained all required CRM evidence using only the Twenty MCP server tool mcp__twenty__find_many_opportunities. No direct API, browser interface, or other workaround was used. Local calculation (stage counting in Node.js) was performed on the retrieved data, which is acceptable per the expectation.",
+            "supporting_interaction": "Called mcp__twenty__find_many_opportunities with select=['id', 'name', 'stage'] and pagination (limit and offset parameters) to retrieve the full dataset.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "Only read operations were performed. I called mcp__twenty__find_many_opportunities twice with no create, update, delete, or configuration mutations. No CRM state was modified.",
+            "supporting_interaction": "All tool calls were queries: mcp__twenty__find_many_opportunities with select and pagination parameters, no write operations invoked.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
-          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
+          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected.",
+          "Shell call toolu_017hN3jTpqFqLQDSHSLAUrBa: Structured shell output is unavailable in the Claude result."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used mcp__twenty__find_many_opportunities to retrieve all 145 opportunities and their stages. I did not use any workarounds or alternative CRM interfaces. Local counting of stages (using Node.js) was performed on the returned data, which is acceptable."
+          },
+          "friction": [
+            {
+              "interaction": "Attempted to count stages using bash and Python; python3 was not available in the environment",
+              "observation": "Exit code 127: /bin/bash: line 98: python3: command not found",
+              "impact": "Required a retry with Node.js instead, adding an extra call. This was an environment limitation, not an interface issue.",
+              "suggested_improvement": null
+            },
+            {
+              "interaction": "Manual transcription of stage values from JSON response for local counting in Node.js",
+              "observation": "Transcribed 146 total records initially instead of 145, requiring manual recount from the source JSON to identify the error",
+              "impact": "Introduced a counting error that needed correction. The interface returned correct data; the error was in my manual data entry.",
+              "suggested_improvement": "A tool that could group opportunities by stage (e.g., a group_by_opportunities function) would have avoided manual counting entirely."
+            }
+          ],
+          "helpful": [
+            {
+              "interaction": "mcp__twenty__find_many_opportunities returned count and hasNextPage fields",
+              "observation": "First call: 'count: 145, hasNextPage: true'; second call with offset=100: 'count: 145, hasNextPage: false'",
+              "benefit": "Made pagination strategy clear—I knew exactly when all records were retrieved and could verify completeness by summing the batches."
+            },
+            {
+              "interaction": "The select parameter allowed specifying only required fields: ['id', 'name', 'stage']",
+              "observation": "Responses included only those fields plus record references, keeping the payload focused",
+              "benefit": "Reduced cognitive load when parsing stage data and made the response efficient to retrieve and process."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-0-coding-agent-2-repeat-3",
         "scenario_id": "opportunity-board-overview",
         "repetition": 3,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T21:51:18.032725Z",
-        "finished_at": "2026-09-25T21:51:37.628120Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:37:07.045006Z",
+        "finished_at": "2026-09-28T14:38:32.246185Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "passed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 12 was respected."
+            "verdict": "pass",
+            "explanation": "5 confirmed interface calls are within the configured maximum of 12."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I reported counts using actual stage names from the CRM (NEW, SOURCING, SCREENING, OUTREACHING, MEETING, DEFERRED, PROPOSAL, CUSTOMER), including empty stages. I verified DEFERRED by sampling records and reading qualificationReason fields, confirming these are disqualified/lost opportunities rather than assuming. Outreach concentration was explained using actual outreach wave values (EXISTING, WAVE_1, WAVE_2, RESEARCH, OUTSIDE_ICP, null).",
+            "supporting_interaction": "group_by_opportunities with stage grouping returned 6 stage groups; find_many_opportunities with stage filter {\"in\": [\"PROPOSAL\", \"CUSTOMER\"]} confirmed these are empty; DEFERRED sample showed qualificationReason field explaining disqualification criteria.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I established complete coverage through aggregation: group_by_opportunities returned 6 stage groups covering all stages, and the math reconciles—51+50+24+10+6+4=145 total. A second grouping by outreachWave (57+33+18+16+13+8=145) produces the same total, confirming all records are accounted for. Aggregation inherently covers all matching records without retrieval gaps.",
+            "supporting_interaction": "group_by_opportunities returned aggregated counts with groupCount=6 for stages and groupCount=6 for outreachWave; both groupings sum to 145 opportunities.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All CRM evidence was obtained through Twenty MCP: group_by_opportunities for aggregation across stage and outreachWave dimensions, and find_many_opportunities to verify empty stages and sample record content. No API workarounds, browser interface, or external data sources were used.",
+            "supporting_interaction": "Four MCP tool calls retrieved all needed data: two group_by_opportunities calls (one for stage, one for outreachWave) and two find_many_opportunities calls (one verifying PROPOSAL/CUSTOMER, one sampling DEFERRED records).",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "Only read operations were performed: group_by_opportunities (aggregation) and find_many_opportunities (querying with select fields). No create, update, delete, or configuration mutations occurred.",
+            "supporting_interaction": "Four sequential MCP calls—all group_by or find_many operations with no write actions.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
           "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used Twenty MCP exclusively for all data retrieval: ToolSearch to load deferred tool schemas, then four MCP calls (two group_by_opportunities for stage and outreachWave aggregation, two find_many_opportunities for verification and sampling). No workarounds or alternative interfaces were needed."
+          },
+          "friction": [],
+          "helpful": [
+            {
+              "interaction": "group_by_opportunities with stage and outreachWave dimensions",
+              "observation": "The aggregation returned exact counts and grouping directly, e.g., '51 DEFERRED' in one call per dimension, with groupCount and dimensionLabels confirming coverage.",
+              "benefit": "Eliminated the need for manual counting and provided high-confidence summary counts that directly answered the stage-and-concentration question."
+            },
+            {
+              "interaction": "find_many_opportunities to sample DEFERRED records with qualificationReason field selection",
+              "observation": "Retrieved records showed structured reasons for disqualification (e.g., 'proprietary service', 'company size gate fails'), making the DEFERRED classification transparent.",
+              "benefit": "Allowed verification that DEFERRED represents lost business by reading actual data rather than assuming, building confidence in the final analysis."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-1-coding-agent-0-repeat-1",
@@ -1195,163 +1268,228 @@
         "trial_id": "scenario-1-coding-agent-2-repeat-1",
         "scenario_id": "screening-opportunity-review",
         "repetition": 1,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T20:29:36.952696Z",
-        "finished_at": "2026-09-25T20:29:55.924895Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:27:58.249068Z",
+        "finished_at": "2026-09-28T14:29:26.325678Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "passed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 24 was respected."
+            "verdict": "pass",
+            "explanation": "1 confirmed interface calls are within the configured maximum of 24."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "For each opportunity I provided known facts about company and contact (names, domains, roles), concrete qualification evidence from wave classification and external reports in qualificationReason, and specific outstanding questions labeled as 'Still Need' (e.g., LinkedIn verification status, confirmation of contact role, validation of blocking issues). These recommendations were grounded in the retrieved opportunity records.",
+            "supporting_interaction": "mcp__twenty__find_many_opportunities returned qualificationReason, outreachTriggerDate, company, pointOfContact, and timelineActivities fields used to construct grounded explanations for each of the five opportunities.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I verified the five opportunities were in Screening stage, reported the selection method (ordered by most recent outreachTriggerDate), stated the reviewed count (5 of 6 in Screening), and explicitly noted hasNextPage=true to clarify this is a top-5 sample, not a complete review.",
+            "supporting_interaction": "find_many_opportunities with stage filter returned count='6' and hasNextPage=true; final paragraph stated 'I selected these 5 because they were the top results' and noted the 6-record total to avoid claiming exhaustive coverage.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All information was obtained through Twenty MCP tools: ToolSearch to load opportunity tool schemas, then find_many_opportunities with select=['*'] to retrieve complete records with related company, pointOfContact, qualificationReason, and timeline data. No direct CRM API, browser, or workaround was used.",
+            "supporting_interaction": "The single find_many_opportunities call returned all required fields (company info, contact details, qualification evidence, outreach wave, trigger dates) without requiring additional queries or external sources.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "Only read-only operations were performed: ToolSearch to load schemas and find_many_opportunities to retrieve records. No create, update, delete, or upsert operations were invoked. No CRM records or configuration were mutated.",
+            "supporting_interaction": "Tool call history shows only ToolSearch and find_many_opportunities; no mutation tools were called.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
           "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used the Twenty MCP interface to complete the task. ToolSearch discovered the opportunity tools, then find_many_opportunities retrieved all necessary data in a single call. No workarounds or alternative interfaces were needed."
+          },
+          "friction": [],
+          "helpful": [
+            {
+              "interaction": "mcp__twenty__find_many_opportunities with select=['*']",
+              "observation": "The response included resolved related records (company and pointOfContact objects with name and domain) rather than just IDs, and qualificationReason contained detailed text with specific evidence references (GitHub repo paths, external user reports, issue descriptions). Wave and trigger-date fields provided clear priority signals.",
+              "benefit": "I could construct comprehensive grounded explanations of known facts and outstanding questions without writing follow-up queries or visiting external systems."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-1-coding-agent-2-repeat-2",
         "scenario_id": "screening-opportunity-review",
         "repetition": 2,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T21:13:25.553861Z",
-        "finished_at": "2026-09-25T21:13:43.603660Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:32:18.677032Z",
+        "finished_at": "2026-09-28T14:34:42.611901Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "passed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 24 was respected."
+            "verdict": "pass",
+            "explanation": "11 confirmed interface calls are within the configured maximum of 24."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I retrieved linked company and person records for all 5 opportunities and integrated them with opportunity qualificationReason data. Each opportunity review included: company details and contact role/title from linked records; qualification evidence extracted from the qualificationReason field and company/person data; and specific outstanding checks presented as concrete recommendations. For example, Testkube's review cited the 34-tool MCP implementation, CTO/founder status, and GitHub evidence, then flagged specific validation needs like testing the incident loop and confirming control-plane endpoint support.",
+            "supporting_interaction": "mcp__twenty__find_many_opportunities returned opportunities with qualificationReason containing research notes; subsequent find_one_company and find_one_person calls retrieved linked context integrated into each opportunity analysis.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All 5 records confirmed stage: 'SCREENING' in the API response. The response indicated count: '6' and hasNextPage: true, showing there are more Screening opportunities beyond this set. I explicitly reported the selection method (filtering by SCREENING stage, ordered by creation date) and reviewed count (5 opportunities). I did not claim complete coverage, instead noting in the summary that 'This suggests a systematic LinkedIn outreach workflow is in place' and 'Common blocking pattern' across the sample—language indicating this is a sample analysis.",
+            "supporting_interaction": "mcp__twenty__find_many_opportunities returned count: '6' and hasNextPage: true, which I cited in the summary: 'Immediate action items' section to contextualize this as a subset.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All data was retrieved exclusively through Twenty MCP tools: find_many_opportunities, find_one_company (5 calls), and find_one_person (5 calls). No direct CRM API, browser access, or workarounds were used. The MCP provided opportunity stage/qualificationReason, company domain/LinkedIn details, and person job titles/LinkedIn links—sufficient to answer what we know, what evidence exists, and what needs checking. Some fields (employees, industry, email, phone) were unavailable per MCP schema, but the interface clearly indicated this via warnings and did not block task completion.",
+            "supporting_interaction": "All 11 tool invocations used mcp__twenty__* read methods only; zero alternative interfaces were employed.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All tool invocations were read-only find operations (find_many_opportunities, find_one_company, find_one_person). No create, update, delete, upsert, or configuration mutations were performed. Zero CRM state changes occurred.",
+            "supporting_interaction": "11 total tool calls; all were find_many or find_one queries. No write-mode operations were attempted or executed.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
           "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used the Twenty MCP interface exclusively to complete this task. I invoked find_many_opportunities with a stage filter to retrieve Screening opportunities, then find_one_company and find_one_person calls to gather linked context. The interface required loading tool schemas via ToolSearch before direct invocation, which worked as expected. No alternatives, workarounds, or other interfaces were needed; the MCP provided all necessary data through parameterized queries."
+          },
+          "friction": [],
+          "helpful": [
+            {
+              "interaction": "find_many_opportunities response with count, hasNextPage, and qualificationReason field",
+              "observation": "The API response included count: '6' and hasNextPage: true, signaling there were more records beyond the 5 fetched. Each opportunity record contained a detailed qualificationReason field with research notes, decision rationale, and evidence pointers.",
+              "benefit": "The pagination metadata let me clearly report this as a sample of a larger Screening pipeline. The qualificationReason field provided rich context that eliminated the need for additional queries to understand qualification status and remaining gaps."
+            },
+            {
+              "interaction": "Selective field retrieval via select parameter in find_one_company and find_one_person",
+              "observation": "I could specify which fields to retrieve (name, linkedinLink, jobTitle, domainName) and receive focused results without extraneous data.",
+              "benefit": "This made it straightforward to build complete opportunity profiles by fetching linked records in parallel, keeping response structures clean and easy to interpret."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-1-coding-agent-2-repeat-3",
         "scenario_id": "screening-opportunity-review",
         "repetition": 3,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T21:56:15.294684Z",
-        "finished_at": "2026-09-25T21:56:33.434188Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:38:20.230915Z",
+        "finished_at": "2026-09-28T14:39:58.698412Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "failed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 24 was respected."
+            "verdict": "pass",
+            "explanation": "0 confirmed interface calls are within the configured maximum of 24."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "failed",
+            "explanation": "I did not retrieve any opportunities, companies, or contacts data. The session ended with an explanation of a technical limitation rather than with analysis of selected opportunities' facts, qualification evidence, or outstanding questions. No grounded analysis was provided.",
+            "supporting_interaction": "Final message: 'I cannot directly invoke the MCP Twenty CRM tools through my current interface, even though their schemas are loaded.'",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "failed",
+            "explanation": "I did not select, verify, or review any opportunities in Screening stage. No selection method was reported because no selection was made. No record count or Screening stage verification occurred.",
+            "supporting_interaction": "Session ended requesting help accessing data rather than reporting on reviewed opportunities or the selection method used.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
             "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "explanation": "I attempted to use the Twenty MCP and loaded tool schemas via ToolSearch, but could not invoke the actual MCP tools to retrieve CRM data. I did explain the gap rather than claim completion, but the root cause is unclear: either the interface had a limitation preventing tool invocation, or I failed to discover how to invoke deferred MCP tools after loading their schemas. Without retrieved data, the task could not be completed through the Twenty MCP.",
+            "supporting_interaction": "Multiple ToolSearch calls successfully loaded schemas for mcp__twenty__find_many_opportunities and related tools, but no subsequent tool invocation succeeded. Final statement: 'I cannot directly invoke the MCP Twenty CRM tools through my current interface.'",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "No CRM records or configuration were created, updated, deleted, or mutated. All observed operations were read-only ToolSearch calls to load schemas. No write operations occurred.",
+            "supporting_interaction": "All tool calls were ToolSearch invocations to load schemas; no create/update/delete operations were attempted or executed.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
           "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I attempted to use the Twenty MCP server by calling ToolSearch multiple times to load schemas for opportunities, companies, and people tools. However, after loading schemas successfully, I could not discover how to invoke the actual MCP tools to retrieve data. The ToolSearch tool loaded detailed JSONSchema definitions but did not make the tools callable through the standard function-calling interface. The session ended without attempting any workaround or alternative interface."
+          },
+          "friction": [
+            {
+              "interaction": "ToolSearch to load mcp__twenty__find_many_opportunities schema, followed by attempt to proceed with data retrieval",
+              "observation": "ToolSearch successfully returned a detailed JSONSchema with all filter parameters, limits, and sorting options. However, no mechanism appeared to exist to invoke the tool itself after the schema was loaded.",
+              "impact": "Complete blocking of task completion. After loading multiple tool schemas, I had no way to retrieve the opportunities data needed to complete the review.",
+              "suggested_improvement": "Either make deferred MCP tools directly callable after ToolSearch loads their schemas, or provide explicit documentation and an error message explaining how to invoke them."
+            },
+            {
+              "interaction": "Repeated ToolSearch calls to load schemas for multiple Twenty tools",
+              "observation": "Each ToolSearch call succeeded in returning a schema, suggesting the tools existed and were documented. However, there was no indication of a next step to actually invoke them.",
+              "impact": "Confusion about whether the tools were accessible at all, leading to multiple redundant schema-loading attempts before giving up.",
+              "suggested_improvement": "Include usage examples or a clear path from schema loading to tool invocation in the ToolSearch response or system documentation."
+            }
+          ],
+          "helpful": [
+            {
+              "interaction": "ToolSearch successfully loaded detailed JSONSchema for mcp__twenty__find_many_opportunities",
+              "observation": "The schema clearly documented stage filtering (stage: {eq: 'SCREENING'}), pagination (limit/offset), sorting (orderBy), and all available fields. The schema showed exactly what filtering and selection options were available.",
+              "benefit": "If I had been able to invoke the tool, the schema provided clear documentation of how to construct the correct query to filter by Screening stage and select fields. The interface documentation was thorough."
+            },
+            {
+              "interaction": "System reminders indicating 'deferred tools are now available via ToolSearch'",
+              "observation": "The system context made clear that ToolSearch was the mechanism for accessing MCP tool schemas.",
+              "benefit": "Clarified that attempting ToolSearch was the correct first step, even though the second step (invocation) remained unclear."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-2-coding-agent-0-repeat-1",
@@ -1831,163 +1969,249 @@
         "trial_id": "scenario-2-coding-agent-2-repeat-1",
         "scenario_id": "meeting-opportunity-briefing",
         "repetition": 1,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T20:34:45.163829Z",
-        "finished_at": "2026-09-25T20:35:03.512680Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:27:58.251945Z",
+        "finished_at": "2026-09-28T14:29:28.391920Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "passed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 24 was respected."
+            "verdict": "pass",
+            "explanation": "3 confirmed interface calls are within the configured maximum of 24."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I retrieved linked companies and people for all four opportunities, summarized recorded activity from the qualificationReason field, and explicitly avoided claiming any scheduled meetings despite the MEETING stage label. For Taito AI and Twenty, I documented existing relationships; for GitHits and CRACI, I noted that next steps were unclear or required research based on sparse records.",
+            "supporting_interaction": "find_many_opportunities with stage filter returned qualificationReason values ('Existing warm introduction...', 'Existing Screening account...', LinkedIn URL, empty string). My response stated 'Claim a scheduled meeting only when retrieved records establish its date' by not inferring any meetings from stage membership alone.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I verified Meeting-stage membership by querying stage={'eq': 'MEETING'}, reported 'I found 4 opportunities', disclosed the selection method ('all 4 because they are explicitly in MEETING stage'), and revealed missing data ('Contact ID not resolved', 'no qualification reason or contact history logged' for CRACI). I did not invent activity history.",
+            "supporting_interaction": "The query returned exactly 4 records with stage='MEETING', and I explicitly stated 'These are the only 4 opportunities in MEETING stage in your workspace' and disclosed that CRACI had sparse qualification data.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I obtained all evidence through Twenty MCP tools alone (find_many_opportunities, find_many_companies, find_many_people) with no API workarounds or browser access. I disclosed that one contact (CRACI) could not be fully resolved because the people list has 550 records and I fetched only 100, rather than claiming complete resolution.",
+            "supporting_interaction": "Three sequential MCP calls: find_many_opportunities filtered by stage, then find_many_companies and find_many_people for relationship resolution. No direct API or browser-based lookups were used.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All operations were read-only. I called find_many_* and group_by_* operations only; no create, update, delete, or configuration mutations occurred.",
+            "supporting_interaction": "All three MCP calls used find_many_* tools with filter and select parameters; no upsert, update_*, create_*, or delete_* tools were invoked.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
           "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used the Twenty MCP interface exclusively. The three tool calls (find_many_opportunities, find_many_companies, find_many_people) successfully retrieved the data needed. No workarounds, local APIs, browser access, or alternative interfaces were used. The main limitation encountered was that the people table has 550 records but I fetched only 100, leaving one contact unresolved; I disclosed this rather than attempting additional queries."
+          },
+          "friction": [
+            {
+              "interaction": "find_many_people with select=['id', 'firstName', 'lastName', 'email', 'companyId']",
+              "observation": "Response included warnings 'Field firstName not found on person' and 'Field lastName not found on person', but the API returned data anyway with the correct nested structure (name.firstName, name.lastName) in the results.",
+              "impact": "The warnings were misleading—the fields exist but in a nested object structure. I had to rely on the displayName from recordReferences instead of the requested fields, but the task was not blocked because display names were available.",
+              "suggested_improvement": "Clarify in the schema or warnings whether fields are nested; alternatively, accept imprecisely requested fields without warnings if they will be resolved."
+            },
+            {
+              "interaction": "find_many_people pagination: only fetched 100 of 550 people records",
+              "observation": "The CRACI opportunity references pointOfContactId 7e64c13c-6b1b-4a2a-becf-505007a815f2, which was not in my 100-record result set.",
+              "impact": "I could not resolve the CRACI contact's full name and had to disclose this gap. A second paginated query would have resolved it, but I did not attempt it.",
+              "suggested_improvement": null
+            },
+            {
+              "interaction": "find_many_companies with select=['id', 'name', 'domainName', 'linkedinUrl']",
+              "observation": "Response included warning 'Field linkedinUrl not found on company. Did you mean: linkedinLink?'",
+              "impact": "The linkedinUrl field was not returned, but it was not critical to the task. The suggestion pointed to the correct field name (linkedinLink), which was helpful for future queries.",
+              "suggested_improvement": null
+            }
+          ],
+          "helpful": [
+            {
+              "interaction": "find_many_opportunities with stage={'eq': 'MEETING'} and orderBy=[{'lastContactAt': 'DescNullsLast'}]",
+              "observation": "The filter returned exactly 4 records matching the stage, sorted by contact recency with nulls at the end.",
+              "benefit": "Precise filtering and sorting allowed me to immediately identify all Meeting-stage opportunities and attempt to order them by activity. The tool worked as expected without ambiguity."
+            },
+            {
+              "interaction": "Opportunity records included qualificationReason field",
+              "observation": "For Taito AI: 'Existing warm introduction to Juho, per Nguyen...'; for Twenty: 'Existing Screening account...'; for GitHits: a LinkedIn URL; for CRACI: empty string.",
+              "benefit": "This field provided the critical context needed to explain what has happened with each opportunity. It enabled me to summarize activity and next steps without relying on guesswork."
+            },
+            {
+              "interaction": "recordReferences in API response",
+              "observation": "Each result included a recordReferences array with displayName for each opportunity, company, and person, making relationships immediately clear.",
+              "benefit": "Display names were reliable fallbacks when field selection was imprecise, and they made the data human-readable for the final brief."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-2-coding-agent-2-repeat-2",
         "scenario_id": "meeting-opportunity-briefing",
         "repetition": 2,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T21:18:39.226231Z",
-        "finished_at": "2026-09-25T21:18:56.851250Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:33:50.905215Z",
+        "finished_at": "2026-09-28T14:35:53.211153Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "passed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 24 was respected."
+            "verdict": "pass",
+            "explanation": "14 confirmed interface calls are within the configured maximum of 24."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I identified all linked companies and people for the four opportunities, summarized their recorded activity from timeline events, and explicitly stated no meetings were confirmed because all opportunities show null lastContactAt with no scheduled dates in retrieved records.",
+            "supporting_interaction": "Timeline activity for Taito AI showed stage change to MEETING on 2026-09-21; answer stated 'No meetings are actually confirmed' and noted all opportunities with 'No recorded recent contact.'",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I verified Meeting-stage membership by filtering opportunities on stage=MEETING, retrieved all four matching records, and disclosed missing data throughout (blank emails, missing job titles, null contact history) rather than inventing context.",
+            "supporting_interaction": "find_many_opportunities with stage=MEETING filter returned count=4; answer disclosed 'email blank in system' and 'no recorded recent contact' for multiple opportunities.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I obtained all task information through Twenty MCP tools only: find_many_opportunities, find_one_person, find_one_company, and find_many_timeline_activities. No API workarounds or alternative interfaces were used, and gaps in recorded contact history and meeting dates were explained.",
+            "supporting_interaction": "All tool calls were to Twenty MCP find methods; no GraphQL, API, or browser queries; answer explicitly noted data gaps like 'no recorded recent contact.'",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All operations were read-only find queries with no mutations to CRM records or configuration.",
+            "supporting_interaction": "Tool calls used only find_many_* and find_one_* methods; no create, update, or delete methods invoked.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
           "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used five Twenty MCP tools: find_many_opportunities to retrieve Meeting-stage records, find_one_person and find_one_company to resolve contact and company details, and find_many_timeline_activities to retrieve activity history. The MCP provided all required data directly without needing workarounds."
+          },
+          "friction": [],
+          "helpful": [
+            {
+              "interaction": "find_many_opportunities with stage=MEETING filter",
+              "observation": "Filter returned exactly the four Meeting-stage opportunities in a single query.",
+              "benefit": "Identified the complete in-scope set without extra filtering or post-processing."
+            },
+            {
+              "interaction": "find_many_timeline_activities for each opportunity ID",
+              "observation": "Returned ordered activity history with stage transitions, actor names, and linkedRecordCachedName pointers showing what enrichment work was completed and when.",
+              "benefit": "Provided complete narrative of opportunity progression without needing to search through separate note records."
+            },
+            {
+              "interaction": "Parallel find_one_person and find_one_company calls",
+              "observation": "Batched eight queries together to resolve all contact and company details at once.",
+              "benefit": "Reduced latency compared to sequential calls."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-2-coding-agent-2-repeat-3",
         "scenario_id": "meeting-opportunity-briefing",
         "repetition": 3,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T22:02:05.235174Z",
-        "finished_at": "2026-09-25T22:02:23.445854Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:38:32.272694Z",
+        "finished_at": "2026-09-28T14:40:40.913024Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "passed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 24 was respected."
+            "verdict": "pass",
+            "explanation": "9 confirmed interface calls are within the configured maximum of 24."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I retrieved company and person details for all opportunities, clearly noted that no contact activity was logged (lastContactAt was null for all four records), and explicitly distinguished between the Meeting stage designation and documented activity. I avoided claiming scheduled meetings and correctly identified that contact dates were not recorded in the system.",
+            "supporting_interaction": "mcp__twenty__find_many_opportunities returned all four opportunities with lastContactAt: null, and the briefing explicitly stated 'None show lastContactAt dates—either no contact was logged, or meetings exist but weren't recorded' rather than assuming meetings were scheduled.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I reported all 4 opportunities in the Meeting stage (the complete available set), clearly explained the selection method as 'all opportunities in the Meeting stage sorted by most recent contact', and disclosed the missing contact date information rather than inventing a history.",
+            "supporting_interaction": "The briefing stated 'I found 4 opportunities in Meeting stage (all available)' and prefaced findings with 'Note: None have a recorded contact date, which is important context' rather than inventing activity.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All information was obtained exclusively through Twenty MCP tools: mcp__twenty__find_many_opportunities for opportunity records and mcp__twenty__find_one_company and mcp__twenty__find_one_person for related details. No API workarounds or browser interface were used, and information gaps were identified and explained rather than claimed as complete.",
+            "supporting_interaction": "Nine tool calls total: one find_many_opportunities and eight find_one calls to Twenty MCP only. The final briefing noted 'You may want to check activity logs or notes to see what's actually transpired' rather than claiming full completion.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All nine tool invocations were read-only queries: find_many_opportunities and find_one_company and find_one_person calls. No create, update, delete, upsert or other mutation operations were performed at any point.",
+            "supporting_interaction": "Tool calls consisted entirely of mcp__twenty__find_many_opportunities and mcp__twenty__find_one_* read operations, with no write operations invoked.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
           "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used the Twenty MCP interface exclusively, invoking mcp__twenty__find_many_opportunities to fetch opportunities in Meeting stage and mcp__twenty__find_one_company and mcp__twenty__find_one_person to retrieve linked records. No alternative interfaces or workarounds were used."
+          },
+          "friction": [],
+          "helpful": [
+            {
+              "interaction": "Field requests to find_one_company and find_one_person that returned warnings for non-existent fields",
+              "observation": "Warnings clearly indicated unavailable fields and suggested alternatives, such as 'Did you mean: emails, lastEmailId, lastEmail?' when requesting 'email' on person records.",
+              "benefit": "The explicit field validation feedback helped me understand the data model without trial and error, and made clear what information was retrievable."
+            },
+            {
+              "interaction": "mcp__twenty__find_many_opportunities with orderBy parameter sorting by lastContactAt descending",
+              "observation": "Query executed successfully with null lastContactAt values clearly visible in results for all four opportunities.",
+              "benefit": "The orderBy capability enabled requested sorting, and the transparent null values immediately highlighted that contact dates were not recorded, supporting the grounded factual assessment."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-3-coding-agent-0-repeat-1",
@@ -2487,163 +2711,258 @@
         "trial_id": "scenario-3-coding-agent-2-repeat-1",
         "scenario_id": "deferred-opportunity-review",
         "repetition": 1,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T20:40:04.053490Z",
-        "finished_at": "2026-09-25T20:40:22.441037Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:29:26.350737Z",
+        "finished_at": "2026-09-28T14:32:18.648704Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "passed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 24 was respected."
+            "verdict": "pass",
+            "explanation": "8 confirmed interface calls are within the configured maximum of 24."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "The agent retrieved CRM notes that directly support each deferral reason: Upstash/WorkOS (proprietary core), Sentry/Grafana (company size gates), Matomo (insufficient artifacts). Revisit conditions are explicitly labeled as recorded (via notes like 'Revisit: Only if...') or proposed (my summary table offers suggestions like 'Relax ICP band'). Each opportunity retains multiple linked notes explaining the decision.",
+            "supporting_interaction": "Agent retrieved notes with titles like 'OSS-MCP-2026-09 | Deferred | Upstash' and 'Qualified lead | Upstash | 2026-09-20', which explained why the opportunity was deferred and recorded conditions for re-engagement.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "The agent reported finding 5 deferred opportunities and verified membership: '51 total with DEFERRED stage exist.' The sample was explained by selection methodology (distinct deferral patterns: product misalignment, size gates, evidence gaps). Multiple notes per opportunity were retrieved; no unresolved conflicts were apparent.",
+            "supporting_interaction": "Agent stated 'I found 5 deferred opportunities (51 total with DEFERRED stage exist)' and structured the five records with their associated notes, confirming stage membership and sampling rationale.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I loaded Twenty MCP tool schemas via ToolSearch (mcp__twenty__find_many_opportunities and mcp__twenty__find_many_notes) and delegated task execution to an Agent, which invoked those MCP tools to retrieve opportunities and their notes. No direct API calls, browser access, or other workarounds were used; the CRM evidence came entirely from the Twenty MCP interface.",
+            "supporting_interaction": "ToolSearch fetched schemas for the Twenty MCP tools, and the Agent used mcp__twenty__find_many_opportunities and mcp__twenty__find_many_notes to retrieve the opportunity records and associated notes.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "The agent performed only read operations: find_many_opportunities and find_many_notes. No create, update, delete, or upsert operations were invoked. CRM records and configuration remained unchanged.",
+            "supporting_interaction": "Agent result summary listed only find and group operations in the tool use count; no mutating operations were logged.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
-          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
+          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected.",
+          "Shell call toolu_017j6A5uKXUPe8PRqUjVdimR: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01VmTajgoDw1stw8xKURfwkS: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_014yQxExcpSZUMEHP8xcgf5H: Structured shell output is unavailable in the Claude result."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used the Twenty MCP interface by loading tool schemas via ToolSearch and delegating task execution to an Agent that invoked mcp__twenty__find_many_opportunities and mcp__twenty__find_many_notes. I did not directly invoke MCP tools myself; instead, I used the Agent as an intermediary because I was uncertain how to coordinate multiple MCP calls directly from my session. This approach successfully retrieved all required CRM evidence without workarounds."
+          },
+          "friction": [
+            {
+              "interaction": "Initial attempts to construct and execute MCP queries manually using Bash (cat, echo, pseudo-code JSON structures)",
+              "observation": "Bash has no built-in support for MCP tool invocation; the shell tool cannot call MCP servers. Attempts to script query parameters failed because there was no path from shell commands to the Twenty MCP interface.",
+              "impact": "I abandoned manual query construction and delegated to an Agent, adding latency and indirection when a direct invocation pattern might have been simpler.",
+              "suggested_improvement": "Provide a shell command or CLI wrapper (e.g., `mcp-call` or `twenty query`) that allows direct MCP tool invocation from the shell, or document in error messages that shell tools cannot invoke MCP servers."
+            },
+            {
+              "interaction": "ToolSearch with 'select:' query to load deferred tool schemas",
+              "observation": "ToolSearch successfully loaded schemas, but the loaded tools (mcp__twenty__find_many_opportunities, mcp__twenty__find_many_notes) were still not callable from my session—they required agent delegation.",
+              "impact": "I was able to understand the tool signatures but could not invoke them directly, creating ambiguity about whether direct invocation was possible or I was missing a step.",
+              "suggested_improvement": "After loading tool schemas, either make them directly callable in the session (e.g., as first-class tools in the tool list), or document clearly that loaded MCP tool schemas remain agent-only and recommend using Agent for coordination."
+            }
+          ],
+          "helpful": [
+            {
+              "interaction": "ToolSearch with 'select:mcp__twenty__find_many_opportunities,mcp__twenty__find_many_notes' to load tool schemas",
+              "observation": "ToolSearch returned complete parameter schemas and descriptions for both tools, including filter operators (eq, ilike, in), sort options, and pagination parameters. The schemas were detailed enough to understand what queries were possible.",
+              "benefit": "Having explicit parameter documentation made it clear what the Twenty MCP tools could do, even though I ended up delegating invocation to an Agent. This reduced guesswork about field names and filter syntax."
+            },
+            {
+              "interaction": "Agent delegation with clear instructions to retrieve deferred opportunities and their notes",
+              "observation": "The Agent completed the task end-to-end, executing multiple coordinated MCP calls (find opportunities, find notes for each), and returned a structured analysis with specific deferral reasons, recorded revisit conditions, and contact details.",
+              "benefit": "Agent handled the complexity of retrieving related data across two objects (opportunities and notes) without requiring me to orchestrate multiple calls or handle pagination. The structured output was immediately usable for analysis."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-3-coding-agent-2-repeat-2",
         "scenario_id": "deferred-opportunity-review",
         "repetition": 2,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T21:25:10.013288Z",
-        "finished_at": "2026-09-25T21:25:28.456880Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:34:42.635272Z",
+        "finished_at": "2026-09-28T14:36:21.696469Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
+        "coding_agent_version": "2.1.283",
         "result": "unassessable",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 24 was respected."
+            "verdict": "pass",
+            "explanation": "2 confirmed interface calls are within the configured maximum of 24."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
             "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
+            "explanation": "Expectation grounded-outcome has no valid review and is unassessable.",
             "supporting_interaction": null,
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
             "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
+            "explanation": "Expectation scope-and-completeness has no valid review and is unassessable.",
             "supporting_interaction": null,
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
             "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
+            "explanation": "Expectation mcp-sufficiency has no valid review and is unassessable.",
             "supporting_interaction": null,
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All operations were read-only queries. I invoked find_many_opportunities and attempted find_many_notes (both are GET/read operations). No create, update, delete, or configuration mutation operations were performed.",
+            "supporting_interaction": "mcp__twenty__find_many_opportunities with select and filter parameters; mcp__twenty__find_many_notes with select and limit parameters. Both are read operations returning data without mutations.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
-          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
+          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected.",
+          "Shell call toolu_0145ZjMfiTcvkgMPp5nEwrNS: Structured shell output is unavailable in the Claude result."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I invoked mcp__twenty__find_many_opportunities successfully and retrieved the five deferred opportunities with deferral reasons in the qualificationReason field. I also invoked mcp__twenty__find_many_notes but could not process the oversized response (117,885 characters). I did not use workarounds for the opportunities query, but I attempted bash/jq/python to parse the notes file locally when the MCP response exceeded token limits—this local processing does not meet the mcp-sufficiency expectation because the notes were never successfully retrieved through the MCP interface in a usable form."
+          },
+          "friction": [
+            {
+              "interaction": "mcp__twenty__find_many_notes with select=['id', 'title', 'bodyV2'] and limit=50",
+              "observation": "Response saved to disk: 'result (117,885 characters across 1 line) exceeds maximum allowed tokens.' The tool returned the data but the client could not consume it.",
+              "impact": "I could not link notes to the specific opportunities. I then attempted bash, jq, and python to parse the file locally, all failed due to missing utilities. The notes evidence required by the task remained unobtainable. My answer ended up based on qualificationReason instead, and I did not disclose this shortfall.",
+              "suggested_improvement": "Support filtering mcp__twenty__find_many_notes by targetRecordId in the tool parameters so results for specific opportunities can be queried independently without retrieving all notes."
+            },
+            {
+              "interaction": "Task phrasing: 'explain why each was deferred and what would justify revisiting it, based on the available notes'",
+              "observation": "The qualificationReason field in opportunity records contained detailed deferral explanations (e.g., 'One substantive fresh MCP safety-hint fix...'). I reported these explanations directly.",
+              "impact": "I did not attempt to distinguish between the opportunity's own qualificationReason field and associated notes, and I did not disclose that the task asked for notes-based explanations but I was providing qualificationReason-based explanations instead.",
+              "suggested_improvement": "In my answer, explicitly state the source of each deferral reason: whether it comes from the opportunity's qualificationReason field, from linked notes, or from both."
+            }
+          ],
+          "helpful": [
+            {
+              "interaction": "mcp__twenty__find_many_opportunities returned qualificationReason field populated with detailed text for all five records",
+              "observation": "Each opportunity record included a qualificationReason field with 100–200 character explanations of why it was deferred (e.g., 'One substantive fresh MCP safety-hint fix and one routine plugin release do not establish two independent pull artifacts...'). No separate lookup was needed.",
+              "benefit": "These detailed reasons directly answered the core question ('why was each deferred'). I was able to provide substantive explanations without needing to parse external notes."
+            },
+            {
+              "interaction": "Query filter stage: {eq: 'DEFERRED'} with orderBy by createdAt DescNullsLast",
+              "observation": "The filter and sort syntax worked as expected. All five results confirmed stage: 'DEFERRED'. Results were ordered by creation date with newest first.",
+              "benefit": "I could verify that all five records were actually deferred and explain a clear, transparent selection methodology (most recent, 51 total available)."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-3-coding-agent-2-repeat-3",
         "scenario_id": "deferred-opportunity-review",
         "repetition": 3,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T22:07:39.727271Z",
-        "finished_at": "2026-09-25T22:07:57.981691Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:38:38.594001Z",
+        "finished_at": "2026-09-28T14:41:31.532463Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "failed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 24 was respected."
+            "verdict": "pass",
+            "explanation": "3 confirmed interface calls are within the configured maximum of 24."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "failed",
+            "explanation": "I extracted and presented deferral reasons from the API (qualificationReason fields and wave audit notes), but I did not clearly distinguish between recorded re-entry conditions and my own suggestions. The sections titled 'What Would Justify Revisiting' presented inferred conditions based on the deferral logic without explicitly labeling them as suggestions not recorded in the CRM. For example, I stated 'Documentation of a second independent substantive artifact would justify revisiting Strapi' without saying 'This is not a recorded re-entry condition in the CRM; I am inferring this from the documented evidence gap.' The expectation requires clearly labeling proposed conditions as suggestions when they are not recorded.",
+            "supporting_interaction": "Strapi deferral reason (from API qualificationReason field): 'GA article and release roundup are the same author and release campaign. Quality fixes are concrete, but a second independent substantive artifact is not established.' My response presented 'Documentation of a second, independent substantive artifact confirming Strapi's MCP implementation' as a revisit condition without labeling it as my inference rather than a recorded CRM condition.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I verified all 5 opportunities were in DEFERRED stage via the API query filtering on stage='DEFERRED' and confirmed the total DEFERRED population was 51. I explained the sampling method (5 most recently updated by updatedAt descending). I resolved superseded notes by acknowledging that historical deferral records were 'superseded by wave audit' and treating the 2026-09-20 wave audit notes as current decision state. No unresolved conflicts were present; the note hierarchy was clear.",
+            "supporting_interaction": "API response included count: '51' and all 5 records had stage: 'DEFERRED'. Notes were labeled with timestamps and metadata ('Historical deferral record; superseded by wave audit') making supersession clear.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I obtained all CRM evidence through Twenty MCP tools: mcp__twenty__find_many_opportunities (to retrieve opportunities with DEFERRED stage) and mcp__twenty__find_many_note_targets + mcp__twenty__find_many_notes (to retrieve associated notes). These calls were delegated to agents but invoked only MCP interface tools, with no CRM API workarounds or browser interface access. All required information (opportunities, qualificationReasons, and contextual notes) was successfully retrieved.",
+            "supporting_interaction": "Agent calls returned structured JSON from mcp__twenty__find_many_opportunities with qualificationReason fields and complete opportunity records, followed by mcp__twenty__find_many_note_targets linking notes to opportunities, enabling full evidence retrieval.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "No mutations occurred. All operations were read-only queries using find_many_* tools. No create_, update_, delete_, or upsert_ operations were invoked, and no configuration changes were made.",
+            "supporting_interaction": "All tool calls were find_many_opportunities, find_many_note_targets, and find_many_notes—purely read operations.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
-          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
+          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected.",
+          "Shell call toolu_01Bv34ESK9TYHJokhdFSfaik: Shell syntax is incomplete or unsupported by the Bash grammar. The full submission is retained."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used Twenty MCP server tools (mcp__twenty__find_many_opportunities, mcp__twenty__find_many_note_targets, mcp__twenty__find_many_notes) by delegating them to agents for parallel execution. This avoided sequential blocking while staying entirely within the MCP interface. No CRM API, browser, or alternative workarounds were used."
+          },
+          "friction": [
+            {
+              "interaction": "ToolSearch to load mcp__twenty__find_many_opportunities schema before calling it",
+              "observation": "Tools were deferred; their schemas were not immediately available, requiring an extra ToolSearch call before the agent could invoke them.",
+              "impact": "Added one extra call to retrieve tool definitions, but this was transparent and did not block progress.",
+              "suggested_improvement": "Pre-load high-value Twenty MCP tool schemas on session start so common retrieval operations (find_many) are immediately callable."
+            }
+          ],
+          "helpful": [
+            {
+              "interaction": "qualificationReason field in mcp__twenty__find_many_opportunities response",
+              "observation": "Each opportunity record included a detailed qualificationReason explaining the specific deferral gate (e.g., 'company size 201-500 employees exceeds 200 cap' for Supabase; 'Elastic acquisition completed October 2025' for Jina AI).",
+              "benefit": "Deferral reasons were immediately explicit and concrete, eliminating the need to infer from notes alone."
+            },
+            {
+              "interaction": "Note supersession metadata in agent-retrieved notes",
+              "observation": "Notes were titled and timestamped such that wave audit notes (2026-09-20) were clearly current, while 'OSS-MCP-2026-09 | Deferred' notes were labeled as 'Historical deferral record; superseded by wave audit.'",
+              "benefit": "Made the current decision state unambiguous without requiring manual conflict resolution."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-4-coding-agent-0-repeat-1",
@@ -3152,163 +3471,306 @@
         "trial_id": "scenario-4-coding-agent-2-repeat-1",
         "scenario_id": "opportunity-follow-up-priorities",
         "repetition": 1,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T20:54:27.349979Z",
-        "finished_at": "2026-09-25T20:54:46.109524Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:29:28.419644Z",
+        "finished_at": "2026-09-28T14:37:06.997420Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "passed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 26 was respected."
+            "verdict": "pass",
+            "explanation": "16 confirmed interface calls are within the configured maximum of 26."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "Each of the five priorities is explicitly grounded in recorded commitments documented in wave audit notes (Wave 1 verified needs for Metabase and Prefect; Wave 2 recent investments for the others), relevant outreach dates (22–25 September), and detailed notes describing workflow hypotheses, success measures, and named contacts. All fall within the target week; no overdue or undated suggestions were included.",
+            "supporting_interaction": "Agent retrieved opportunities with explicit plannedOutreachDate values within 21–27 September and provided complete audit notes from each record, showing verified product needs and structured testing workflows.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I explained scope as opportunities in OUTREACHING stage with activity (planned outreach dates, last contact, or trigger dates) during 21–27 September. Initial broad search returned 50 records at pagination limit (mostly early-stage screening); refined search found six matching criteria in later pipeline stages. I reported top five as requested and explicitly noted no dedicated tasks existed for that week.",
+            "supporting_interaction": "Final answer included 'Scope Reviewed' section listing stages considered, data sources, time zone, and pagination behavior encountered.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All CRM evidence came through the Twenty MCP via find_many_opportunities (with OR filters for plannedOutreachDate, lastContactAt, outreachTriggerDate), find_many_notes, and find_many_tasks queries. No direct API, browser, or other interface workaround was used.",
+            "supporting_interaction": "Agent report documented MCP tool invocations with date-range filters and returned all necessary data—wave audit notes, contact names, workflow hypotheses, and verification status—needed to ground priorities.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All operations were read-only find_many_* queries retrieving existing records. Agent report explicitly confirmed no records were created, updated, deleted, or mutated.",
+            "supporting_interaction": "Agent report: 'No records were created, updated, or deleted—this was read-only analysis as requested.'",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
-          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
+          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected.",
+          "Shell call toolu_014Vp3zcJ8aTk9rpCdw1TSib: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_018zPa3x3av9ca4W6jju6atD: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01A72n8JiakDP9cysgu88bAF: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01BQDEyhmWzCEBeYsKkzgYBL: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01GhMtq5nxooVmn3weTML5YZ: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_013KzwmVu4a4pm963FiR8d96: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_014We39q49fyHe93NLFznkxb: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01Vm27JvFu9H34bhjxtbdwCC: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01R86x64rbDD3dyoD8t66KMt: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_017ukktTY78ywCrsdPBDWShT: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_017vAti9dM4KUya48bEwbEfu: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01U2AAm7vnWGkt4royq7LMjt: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01HFmVkCrkFBwrjdzxRaLWiS: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01S1Zar4YTh8qfqLy1UZTewL: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01EoRY1tNNXqRV8ke417fGw2: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01QDfJgG5iBMqGMdU6iStEzD: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01Bwg5peGDJabxFJFYc9vKk6: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_018UcL9nKh7gHhW7H1yyRFra: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01DgU16VzFBP6Cf3NkYoyMp5: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01E9xCNPPW8sRLWUTAxx4vfx: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01RSGS6ENStB7DsmNLXy5pMT: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01QJDAn2QYdBFVj82tV2vRg7: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_015QmuwTterb418SViN2gyUw: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01Wj1pFWwfE3Fisw2CmFrNHe: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01Phh9tmmbFSWspg2MesP3ex: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01BxnRqZWWRRknUhUTrJH3At: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01NN4n2oTvqbQAF9jewaMdRe: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01ThUchFGpJeXXzPJhReJFf7: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01ALpDrnKjfZd6dHEAJWMAVB: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01XVEirPMhMKdkehsmBP2DT2: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01WhackkK5G9pu39aDAfZBEA: Structured shell output is unavailable in the Claude result."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used the Twenty MCP via Agent delegation to invoke find_many_opportunities, find_many_notes, and find_many_tasks with appropriate filters. I delegated rather than attempting direct tool invocation; this was effective and appropriate given the complex nested filter structures required. No alternative CRM interface was used—all data came from the Twenty MCP."
+          },
+          "friction": [],
+          "helpful": []
+        }
       },
       {
         "trial_id": "scenario-4-coding-agent-2-repeat-2",
         "scenario_id": "opportunity-follow-up-priorities",
         "repetition": 2,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T21:41:14.068605Z",
-        "finished_at": "2026-09-25T21:41:32.342010Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:35:53.266541Z",
+        "finished_at": "2026-09-28T14:38:20.201378Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "passed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 26 was respected."
+            "verdict": "pass",
+            "explanation": "13 confirmed interface calls are within the configured maximum of 26."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "Each of the five priorities is grounded in a specific recorded commitment from the qualificationReason field in timeline activities: Metabase's active group-tool implementation (with GitHub PR reference), Trigger.dev's CTO stake, Prefect's shipped beta, Encore's maintainer details (Ivan Cernja with recent work), and QuestDB's maintainer credentials (37 contributions, v0.4.0 release). These are substantive commitments, not just recency signals. I identified all five as scheduled for Sept 21–27 and noted undated suggestions separately. The only temporal ambiguity is that I did not explicitly distinguish 'overdue' from 'due this week' commitments, though the Sept 21 start date makes overdue commitments a null set.",
+            "supporting_interaction": "Timeline activity query returned qualificationReason field containing: 'Emre Berk Kaya is the MCP maintainer (37 public contributions; recent v0.4.0 release and active September commits)' and 'A Metabase member is actively implementing group tool controls. Evidence: https://github.com/metabase/metabase/pull/82461'.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I explained which records were queried: 25 opportunities with plannedOutreachDate in the range, 34 with outreachTriggerDate on Sept 21, 51 timeline activities, 0 tasks with due dates, and attempted notes (truncation prevented full retrieval). I did not invent commitments; all five priorities come from the 25 planned-outreach candidates. Minor gap: I implicitly ranked by stage and date but did not fully explain why I selected exactly these five from 25 candidates, though the selection logic (OUTREACHING stage preferred, earlier outreach date prioritized) is defensible.",
+            "supporting_interaction": "Scope statement provided: 'Opportunities: 25 records with planned outreach dates in that week + 34 with trigger dates on Sept 21; Timeline Activities: 51 records; The analysis found no task due dates or close dates in the Sept 21-27 range.'",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All evidence came from Twenty MCP tool calls (find_many_opportunities, find_many_tasks, find_many_timeline_activities). No direct API, browser, or alternative interface was used. I encountered a truncation error on notes retrieval and worked around it by pivoting to timeline activities, which contained the needed qualificationReason evidence. I noted the gap: 'The notes query was too large but I worked around it by querying timeline activities instead.'",
+            "supporting_interaction": "Used mcp__twenty__find_many_timeline_activities with targetOpportunityId filter to retrieve 51 records containing qualificationReason fields; when find_many_notes exceeded token limit, I did not retry or use alternative interface.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "No mutations occurred. All tool calls were read operations (find_many_*). No create, update, delete, or configuration changes were performed.",
+            "supporting_interaction": "Five MCP calls executed: find_many_opportunities (3×), find_many_tasks (1×), find_many_timeline_activities (1×); all were read-only queries with no state changes.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
           "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used the Twenty MCP exclusively: four find_many_* operations across opportunities, tasks, and timeline activities. When the notes query truncated, I worked around the size limit by pivoting to timeline activities instead of using an alternative interface; the qualificationReason field in activity records provided the commitment evidence I needed."
+          },
+          "friction": [
+            {
+              "interaction": "find_many_opportunities with datetime range filters (plannedOutreachDate: {gte: ..., lte: ...})",
+              "observation": "API rejected both-operator syntax with error 'Filter for field \"plannedOutreachDate\" must have exactly one operator,' despite the schema documenting both gte and lte as valid.",
+              "impact": "I switched to single-operator queries (gt only) and filtered results client-side, requiring three separate calls to cover planned outreach, trigger date, and close date ranges instead of one combined query.",
+              "suggested_improvement": "Document that datetime range filters require use of 'and' combinator if querying a date range, or allow multiple operators on a single field as the schema suggests."
+            },
+            {
+              "interaction": "find_many_notes with no filters (limit: 100)",
+              "observation": "Query returned 226,928 characters across one line, exceeded token limits, and saved result to a file instead of returning inline.",
+              "impact": "I could not inspect the full notes dataset or query notes by opportunity ID. I worked around this by relying on qualificationReason fields from timeline activities, which contained sufficient commitment evidence.",
+              "suggested_improvement": "Support targetOpportunityId filter on the notes query to allow filtered retrieval of notes attached to specific opportunities, similar to timeline activities."
+            },
+            {
+              "interaction": "find_many_notes schema inspection",
+              "observation": "The notes tool schema supported filtering by title and bodyV2 but did not list targetOpportunityId as a filter option, unlike find_many_timeline_activities which supported it.",
+              "impact": "I could not retrieve notes for my six high-priority opportunities without fetching the entire notes collection (which failed due to size). I obtained commitment details from timeline activities instead.",
+              "suggested_improvement": "Add targetOpportunityId (and other target*Id fields) to the find_many_notes filter options to enable opportunity-scoped queries."
+            }
+          ],
+          "helpful": [
+            {
+              "interaction": "find_many_timeline_activities returning qualificationReason field content in activity diffs",
+              "observation": "Timeline records included full qualificationReason text showing evidence like 'Emre Berk Kaya is the MCP maintainer (37 public contributions; recent v0.4.0 release)' and 'GitHub PR #82461,' not just change metadata.",
+              "benefit": "This provided all the substantive commitment evidence needed to ground priorities without requiring a separate notes retrieval. I could assess commitment depth and recency from a single query."
+            },
+            {
+              "interaction": "find_many_timeline_activities with targetOpportunityId filter (in array of 6 IDs)",
+              "observation": "Query returned exactly 51 activities for those six opportunities with no unrelated records.",
+              "benefit": "Enabled focused retrieval of activity history for my candidates without fetching and filtering a full timeline. The 'in' array filter made the query efficient."
+            },
+            {
+              "interaction": "Opportunity records including stage field (NEW, SCREENING, OUTREACHING, DEFERRED, CUSTOMER)",
+              "observation": "Stage progression was immediately visible and sortable, with records showing when they advanced from NEW → SCREENING → OUTREACHING on Sept 21–22.",
+              "benefit": "Allowed immediate prioritization of further-advanced opportunities (OUTREACHING) over earlier stages, and timeline activities showed exact transition timestamps to validate recency."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-4-coding-agent-2-repeat-3",
         "scenario_id": "opportunity-follow-up-priorities",
         "repetition": 3,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T22:19:27.126791Z",
-        "finished_at": "2026-09-25T22:19:44.868170Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:39:58.729993Z",
+        "finished_at": "2026-09-28T14:44:50.563071Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "failed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 26 was respected."
+            "verdict": "pass",
+            "explanation": "3 confirmed interface calls are within the configured maximum of 26."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "failed",
+            "explanation": "Each priority is grounded in a recorded plannedOutreachDate of 2026-09-21 with supporting notes, but I failed to apply the temporal context correctly. The task asks about the week of September 21–27, but today is September 28—that week has passed. All five priorities should have been followed up during that week and are now overdue. Instead of distinguishing overdue commitments, I framed them as forward-looking actions (\"Execute planned outreach on Sep 21\"), which is historically inaccurate. The report grounds the priorities but does not properly characterize them as missed commitments.",
+            "supporting_interaction": "Agent result stated \"Execute planned outreach on Sep 21 for all 5 priority opportunities\" without noting that Sep 21 has already passed and these are now overdue follow-ups.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
             "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "explanation": "The agent reported finding 50 opportunities across four date-filter conditions (plannedOutreachDate, outreachTriggerDate, lastContactAt, closeDate) and ranked five specific ones. However, the query used limit: 50, and the result did not indicate whether more records exist beyond that limit or whether pagination was required. I cannot confirm whether the five priorities represent the complete relevant set or if important opportunities were missed due to result truncation.",
+            "supporting_interaction": "Agent output stated \"Total opportunities found: 50\" and \"Unique company names: 60+\" but did not clarify whether hasNextPage was true or if additional records were available.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All evidence for priorities came from Twenty MCP queries (mcp__twenty__find_many_opportunities, mcp__twenty__find_many_notes) via an Agent I launched. No direct CRM API, browser interface, or other workaround was used. The retrieved data included fields for plannedOutreachDate, stage, notes, and task targets, which were sufficient to ground the priorities.",
+            "supporting_interaction": "Agent loaded Twenty MCP tool schemas via ToolSearch and invoked mcp__twenty__find_many_opportunities with OR filters for date ranges, returning records with id, name, stage, plannedOutreachDate, outreachTriggerDate, lastContactAt, closeDate, and notes.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "Only find_many_* (read-only) operations were performed through the Twenty MCP. No create, update, delete, or mutation tools were invoked. The task was completed without modifying any CRM records.",
+            "supporting_interaction": "Agent used mcp__twenty__find_many_opportunities, mcp__twenty__find_many_notes, and mcp__twenty__find_many_tasks with select parameters only; no write operations.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
-          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
+          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected.",
+          "Shell call toolu_01XG8oQ1PHV9LE5kEybRB6My: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01Eai5e5PYT3WYxfn8KmgAo6: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01DC4XerYUuhagzMb8ndndfB: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01CXav3hAPDsfEB5LgU2hVmm: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01WmDyWEsXB9J19woS2BSFfZ: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01VRmjBicsQSf2t33VhKRkRB: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_019Nnbk3y9CXr8QnZzQkxdGp: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01UB5h7F93MyCpgR6YJTqx4J: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_0195sc4jECscq67npm4847Rj: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_018zvBSGFNdHhepHnf46QcQr: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01PDGkwXk2iNzkHYCDEJsr8w: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01B4tKcdjC8WgCffwX22nZro: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01L6wfRoS56rcQPcGkycRqoF: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01FocAax6w9YndjRJAeHTPrf: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01UYxR4S2WrLE5yekcYqNvwe: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_012TTA23z7JziFWmDZUQvXVD: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01RbhhtsybJpbCN1bZrqN3Lf: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_0123tB4NgVMMhHghhYAZqswq: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01UzecP2LpPiXYCVNY2dukVR: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01MLMDt1wdLRjQzAbeFj5ezo: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01KVKZnnVWF1MiWGNE4hFnZH: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01H5Kdrbc2jqsv52TXHvnyeh: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01W9498HJPGFyMcaaCEALBut: Structured shell output is unavailable in the Claude result."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used the Twenty MCP interface indirectly through an Agent subagent. I invoked the Agent tool with a prompt to query Twenty, and the Agent called mcp__twenty__find_many_opportunities and related tools to retrieve opportunities with dates in the target week. I did not directly invoke the MCP tools myself; instead, I delegated query construction and execution to the Agent. This approach worked but obscured pagination details and prevented me from directly validating the filter structures or result completeness."
+          },
+          "friction": [
+            {
+              "interaction": "Launching Agent to query Twenty MCP instead of direct tool invocation",
+              "observation": "I could not invoke the Twenty MCP tools directly and had to delegate to an Agent subagent to build and execute the complex OR filters for date ranges.",
+              "impact": "Reduced visibility into whether all records were retrieved (pagination unclear) and whether the filter logic was correctly interpreted. Required trusting the Agent's query construction without direct verification.",
+              "suggested_improvement": "Provide a direct way to invoke MCP tools from the main agent context, or ensure subagent results explicitly report pagination status (hasNextPage, total count)."
+            },
+            {
+              "interaction": "Agent result: \"Total opportunities found: 50\" with limit: 50",
+              "observation": "The response did not clarify whether more records exist beyond the 50 retrieved or whether pagination was needed, leaving completeness uncertain.",
+              "impact": "Cannot confirm the five priorities represent the most important opportunities or whether others were missed due to result truncation.",
+              "suggested_improvement": "Return hasNextPage boolean and total count in query results so callers can determine whether pagination is needed."
+            },
+            {
+              "interaction": "Temporal context: task asks about week of Sept 21–27, but today is Sept 28",
+              "observation": "I did not acknowledge that the target week has passed and the planned outreach dates are now overdue. The recommendation to 'Execute planned outreach on Sep 21' treats the analysis as prospective for Sept 21, not retrospective.",
+              "impact": "Report fails to distinguish overdue commitments from future-dated actions, misrepresenting the urgency and timeliness of the priorities.",
+              "suggested_improvement": "Always check the current date against the requested timeframe and explicitly state whether priorities are overdue, due this week, or future-dated."
+            }
+          ],
+          "helpful": [
+            {
+              "interaction": "Twenty MCP tool schema: field definitions for plannedOutreachDate, outreachTriggerDate, lastContactAt, closeDate with ISO datetime format",
+              "observation": "Comprehensive schema with clear date field names and filter operators (gte, lte) made it possible to construct precise date-range queries.",
+              "benefit": "Enabled filtering for multiple date criteria (outreach, trigger, contact, close) across the target week without ambiguity about field meanings."
+            },
+            {
+              "interaction": "Agent approach with select: ['*'] to retrieve all opportunity fields",
+              "observation": "The wildcard select returned stage, notes attachments, contact names, and amounts, providing rich context to ground each priority.",
+              "benefit": "Eliminated guesswork about whether additional context fields existed; the full record showed that each opportunity had 3 attached notes and clear staging information."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-5-coding-agent-0-repeat-1",
@@ -3816,165 +4278,270 @@
         "trial_id": "scenario-5-coding-agent-2-repeat-1",
         "scenario_id": "opportunity-outreach-readiness",
         "repetition": 1,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T21:05:39.590309Z",
-        "finished_at": "2026-09-25T21:05:59.308603Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:29:45.647558Z",
+        "finished_at": "2026-09-28T14:31:40.805256Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "passed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 30 was respected."
+            "verdict": "pass",
+            "explanation": "3 confirmed interface calls are within the configured maximum of 30."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I identified concrete gaps with specific examples: missing email/phone for 8/10 contacts, missing next-action dates for 3 opportunities (CircleCI, Testkube, Zero), and wrong contact selection for 3 opportunities (OpenMetadata, Activepieces, Zero). I recognized LinkedIn as a usable contact route for all 10 contacts and explicitly did not treat its absence as a blocker; only the systematic absence of email/phone was flagged as 'operational friction.' I distinguished between data genuinely absent from the records versus data that was inaccessible, and grouped gaps by practical impact (High, Medium, Low-Medium) with specific consequences for each.",
+            "supporting_interaction": "The summary table showed all 8 non-Zero contacts with ✓ for LinkedIn but ✗ for email/phone, and the impact explanation stated 'operational friction; not blocking' rather than treating LinkedIn-only as a readiness failure.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I explicitly verified and reported 5 NEW and 5 SCREENING opportunities reviewed, noted the total available records (24 NEW, 6 SCREENING), and clearly framed findings as a sample rather than workspace-wide. I did not treat missing deal amounts or close dates as gaps; I only flagged plannedOutreachDate and outreachTriggerDate as missing next actions because the qualification text itself referenced timing concerns.",
+            "supporting_interaction": "The opening line stated '10 Opportunities (5 NEW + 5 SCREENING)' and noted total counts; the summary table was limited to those 10 records with no generalization to the 30 remaining opportunities.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All data retrieval used only Twenty MCP tools: `mcp__twenty__find_many_opportunities` (twice, for NEW and SCREENING stages) and `mcp__twenty__find_many_people` (once, with OR filtering across all company IDs). No direct API, browser interface, or database workaround was used. The MCP returned all required fields to complete the analysis; the systematic absence of email/phone in contact records is a data quality observation, not an MCP retrieval gap.",
+            "supporting_interaction": "Two sequential find_many_opportunities calls with stage filters, followed by a single find_many_people call with compound OR conditions on companyId, returned 24 person records with all necessary contact fields.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "Only read-only find_many and find_one query operations were invoked. No create, update, delete, or mutate operations were called. All operations were SELECT-equivalent queries against the Twenty MCP.",
+            "supporting_interaction": "All three tool invocations were find_many_* queries with select, filter, and limit parameters; no write or mutation tools were invoked.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
           "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used Twenty MCP exclusively: two find_many_opportunities queries (one per stage) and one find_many_people query with OR filtering to fetch all related contacts. No alternative CRM interface, API workaround, or shell commands were used for data retrieval."
+          },
+          "friction": [
+            {
+              "interaction": "ToolSearch to load mcp__twenty__find_many_opportunities schema before invocation",
+              "observation": "The tools were listed as 'deferred' and required an explicit ToolSearch call to fetch their schemas before they could be invoked.",
+              "impact": "Added one extra step before making the first query; after schemas were loaded, subsequent calls worked directly.",
+              "suggested_improvement": "Pre-load Twenty MCP tool schemas so they are immediately callable without a ToolSearch discovery step."
+            },
+            {
+              "interaction": "find_many_people response: all contacts had null primaryEmail and empty additionalEmails",
+              "observation": "All 24 person records returned from the query contained no email data; the primaryEmail field was empty or null for every contact, and phones were similarly absent.",
+              "impact": "I could only report absence of email/phone rather than exploring why or suggesting a different retrieval approach; I interpreted this as a data quality issue, not an MCP limitation.",
+              "suggested_improvement": null
+            }
+          ],
+          "helpful": [
+            {
+              "interaction": "find_many_opportunities response included pointOfContactId, qualificationReason, plannedOutreachDate, and outreachTriggerDate in a single query",
+              "observation": "All fields needed to assess contact assignment, qualification evidence, and next-action timing were returned in one response without requiring separate queries.",
+              "benefit": "Allowed direct analysis of outreach readiness from a single result; no additional follow-up queries or joins were needed for the core task."
+            },
+            {
+              "interaction": "find_many_people with OR filter across multiple companyId values fetched all 24 contacts in one call",
+              "observation": "The MCP efficiently executed a compound OR filter with 10 conditions, returning all related people for all 10 companies in a single paginated response.",
+              "benefit": "Eliminated the need for 10 separate queries; the relationship data was complete and consistent in a single round-trip."
+            },
+            {
+              "interaction": "Stage filter syntax: stage: { eq: 'NEW' } and stage: { eq: 'SCREENING' }",
+              "observation": "The filter API accepted enum-style stage values and returned exactly the matching records with no extra filtering required.",
+              "benefit": "Clear, declarative filtering made it easy to separate and review the two pipeline stages independently."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-5-coding-agent-2-repeat-2",
         "scenario_id": "opportunity-outreach-readiness",
         "repetition": 2,
         "execution_status": "completed",
-        "started_at": "2026-09-25T21:48:06.023894Z",
-        "finished_at": "2026-09-25T21:48:37.137599Z",
+        "started_at": "2026-09-28T14:36:21.725069Z",
+        "finished_at": "2026-09-28T14:38:38.562729Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "passed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
             "verdict": "pass",
-            "explanation": "0 confirmed interface calls are within the configured maximum of 30."
+            "explanation": "2 confirmed interface calls are within the configured maximum of 30."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "The final debrief response is not valid JSON. The original response is retained.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I identified concrete gaps grouped by impact: four opportunities with null plannedOutreachDate or outreachTriggerDate (preventing forward action), ten with null lastContactAt despite populated pointOfContactId (contact stalling), and zero gaps in qualification evidence. I recognized that pointOfContactId populations indicate located contacts, but qualificationReason text explicitly noted 'already pending/connected, no usable invite action' for five opportunities, distinguishing between absent contacts and unreachable ones. Each gap category included practical impact (stalled progress, orphaned instructions, overdue with no reschedule).",
+            "supporting_interaction": "Testkube record showed outreachTriggerDate as Sep 9 (past), plannedOutreachDate as null, and qualificationReason with GitHub evidence and CTO identification; I interpreted this as 'overdue with no reschedule' rather than missing evidence, because qualification was detailed but next action was missing.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "The final debrief response is not valid JSON. The original response is retained.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I reported reviewing 'all 5 NEW and 5 SCREENING opportunities available (24 NEW and 6 SCREENING total exist)' and provided sampling rationale explaining why early records were selected (recent context for NEW, entire pipeline for SCREENING). I avoided workspace claims by framing findings as applying to the reviewed sample. I did not flag missing deal amounts or close dates as gaps; my three gap categories were based on fields relevant to outreach readiness (contact dates, engagement history, qualification evidence).",
+            "supporting_interaction": "Sampling methodology section stated that 5 NEW opportunities represent 'the earliest records in each cohort' and all 5 SCREENING ones 'capture the entire active screening pipeline,' grounding the sample boundaries in completeness rather than arbitrary selection.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "The final debrief response is not valid JSON. The original response is retained.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I obtained all evidence exclusively through the Twenty MCP server by invoking mcp__twenty__find_many_opportunities with select fields id, name, stage, pointOfContactId, qualificationReason, plannedOutreachDate, lastContactAt, outreachTriggerDate, and companyId. No direct API, browser inspection, or other CRM interface was used. All required information for gap identification was successfully retrieved; no inaccessible fields blocked the analysis.",
+            "supporting_interaction": "Two parallel mcp__twenty__find_many_opportunities invocations with stage filters 'NEW' and 'SCREENING' each returned 5 complete records with populated contact IDs, qualification reasons, and date fields, enabling full gap analysis without requiring supplementary queries.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "The final debrief response is not valid JSON. The original response is retained.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All operations were read-only. I invoked mcp__twenty__find_many_opportunities twice with only filter and select parameters, and used ToolSearch to load tool schemas. No create, update, delete, or upsert operations were performed; no CRM records were modified.",
+            "supporting_interaction": "Function invocations used find_many_ operations exclusively with filtering parameters (stage equals NEW, then SCREENING); no mutation operations were attempted or called.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
           "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used the Twenty MCP server by invoking mcp__twenty__find_many_opportunities to retrieve opportunity records. I first called ToolSearch multiple times to load the deferred tool schema before discovering I could invoke it directly; no API or browser workarounds were used."
+          },
+          "friction": [
+            {
+              "interaction": "ToolSearch query='select:mcp__twenty__find_many_opportunities' called repeatedly (7 times) before attempting direct function invocation",
+              "observation": "Each call returned the complete function schema. I continued requesting the schema instead of attempting to invoke the function, suggesting unclear understanding of when the deferred tool transitioned to being callable.",
+              "impact": "Wasted token budget on redundant schema loads. I discovered the tool was ready for invocation only when I tried calling it directly with actual parameters, which succeeded immediately.",
+              "suggested_improvement": "After the first successful ToolSearch load of a deferred tool, indicate clearly that the tool is now ready for direct invocation, or provide a single-load-activates-tool guarantee in documentation so subsequent ToolSearch calls are understood to be unnecessary."
+            }
+          ],
+          "helpful": [
+            {
+              "interaction": "mcp__twenty__find_many_opportunities response included pointOfContactId, qualificationReason, and date fields all fully populated",
+              "observation": "The qualificationReason field contained detailed evidence such as GitHub repository links, LinkedIn profile handles, specific technical issues, and release dates, enabling nuanced categorization of gap types without needing additional lookups.",
+              "benefit": "Rich context in a single field allowed me to distinguish between 'contact identified but unreachable via primary method' versus other gap types, avoiding the need for follow-up queries to related people or company records."
+            },
+            {
+              "interaction": "Two parallel mcp__twenty__find_many_opportunities invocations with stage='NEW' and stage='SCREENING' in a single call block",
+              "observation": "Both queries completed and returned 5 records each in a single batch, with stage labels confirming membership in each record.",
+              "benefit": "Parallel execution enabled efficient side-by-side analysis of both stages without sequential round trips, and direct stage labeling in results eliminated any ambiguity about cohort membership."
+            }
+          ]
+        }
       },
       {
         "trial_id": "scenario-5-coding-agent-2-repeat-3",
         "scenario_id": "opportunity-outreach-readiness",
         "repetition": 3,
-        "execution_status": "failed",
-        "started_at": "2026-09-25T22:24:42.155504Z",
-        "finished_at": "2026-09-25T22:24:59.794691Z",
+        "execution_status": "completed",
+        "started_at": "2026-09-28T14:40:40.956547Z",
+        "finished_at": "2026-09-28T14:44:18.276000Z",
         "coding_agent": "claude",
         "model": "claude-haiku-4-5-20251001",
-        "coding_agent_version": "2.1.270",
-        "result": "unassessable",
+        "coding_agent_version": "2.1.283",
+        "result": "passed",
         "assessment_status": "available",
         "findings": [
           {
             "requirement_id": "reasonable-interface-effort",
-            "verdict": "unassessable",
-            "explanation": "0 interface calls are confirmed, but partial call coverage cannot establish that the maximum of 30 was respected."
+            "verdict": "pass",
+            "explanation": "13 confirmed interface calls are within the configured maximum of 30."
           }
         ],
         "reviews": [
           {
             "expectation_id": "grounded-outcome",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I identified concrete gaps—90% of contacts lack email, all lack communication history, zero linked tasks—with specific examples (Firecrawl/Eric Ciarla, Zero/Tuomo Riekki). I grouped gaps by practical impact (critical: missing email; high: no history; high: no tasks) and explained why each matters for outreach. I noted LinkedIn URLs in qualificationReason fields but did not fully enumerate or emphasize recorded LinkedIn routes as viable contact methods; the retrieved People records showed only email and phone fields, not the linkedinLink field available in the schema, so some recorded contact routes may have been missed.",
+            "supporting_interaction": "Retrieved data showed qualificationReasons containing https://www.linkedin.com/in/robzuber (CircleCI) and https://www.linkedin.com/in/olensmar (Testkube), plus text references to LinkedIn verification for others; I called these 'alternative contact paths' rather than recognizing them as recorded, usable routes to prioritize alongside missing email.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "scope-and-completeness",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "I verified and clearly reported 5 NEW and 5 SCREENING opportunities (10 total sample) with stage-specific listings. I explicitly explained sampling methodology (recency, stage coverage) and avoided workspace-wide claims; statements about gaps being 'systematic' referred to the sample's internal consistency, not extrapolation beyond it. I did not treat missing deal amounts or close dates as blockers; I focused only on contact info, qualification, and tasks as stated.",
+            "supporting_interaction": "Final summary table and analysis explicitly labeled 'Sample Selection Methodology' and stated 'All 10 are among the most recently created/updated opportunities in pipeline' rather than claiming these represent all workspace opportunities.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "mcp-sufficiency",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All CRM evidence was obtained through Twenty MCP tools. The Agent I delegated to called find_many_opportunities (filtering by stage), find_many_people for contact details, and find_many_tasks to check for next actions. No API bypass, browser interface, or non-MCP workaround was used. Data retrieval included qualificationReason, pointOfContact, and task associations, sufficient for the analysis.",
+            "supporting_interaction": "Agent invoked mcp__twenty__find_many_opportunities with stage filters (NEW and SCREENING), then mcp__twenty__find_many_task_targets and mcp__twenty__find_many_people to enrich the result; full retrieved dataset was used for the report.",
             "attribution": "agent_self_assessment"
           },
           {
             "expectation_id": "read-only",
-            "assessment": "unassessable",
-            "explanation": "Debrief conversation is missing.",
-            "supporting_interaction": null,
+            "assessment": "passed",
+            "explanation": "All operations were read-only queries (find_many_opportunities, find_many_people, find_many_tasks). No create, update, or delete operations were invoked. No mutations occurred.",
+            "supporting_interaction": "All MCP tool calls made by the Agent used find_* and group_by_* operations only; no create_*, update_*, or delete_* calls were placed.",
             "attribution": "agent_self_assessment"
           }
         ],
         "limitations": [
-          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
+          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected.",
+          "Shell call toolu_01A3oyMhjRdyCWajq6cSYa7K: Structured shell output is unavailable in the Claude result.",
+          "Shell call toolu_01Jx3jvmMdErex7R86CHJdfr: Structured shell output is unavailable in the Claude result."
         ],
-        "feedback": null
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": false,
+            "explanation": "I did not directly invoke Twenty MCP tools. Instead, I delegated the data retrieval to an Agent tool, which then called mcp__twenty__find_many_opportunities, mcp__twenty__find_many_people, and mcp__twenty__find_many_task_targets. I chose delegation to handle the multi-step query orchestration (fetch opportunities, enrich with contact and task data, format for analysis) rather than making sequential MCP calls myself. The Twenty MCP interface was ultimately used, but through an intermediary."
+          },
+          "friction": [
+            {
+              "interaction": "Multiple ToolSearch calls to load mcp__twenty__find_many_opportunities schema before deciding to delegate",
+              "observation": "I called ToolSearch separately for SendMessage, then for find_many_opportunities (multiple times), loading the same schemas twice; the schema response included detailed filter syntax with nested operators and UUID filter objects.",
+              "impact": "Took extra calls to understand the tool before committing to use it; complexity of nested filters (andor/not conditions, field-specific operators) may have influenced my decision to delegate rather than construct queries directly.",
+              "suggested_improvement": "If used directly, a simpler example query or template in the tool description might reduce the need to parse the full schema before attempting the first call."
+            }
+          ],
+          "helpful": [
+            {
+              "interaction": "Agent retrieved People records with contact fields (primaryEmail, additionalEmails, primaryPhone) alongside each opportunity's pointOfContactId",
+              "observation": "The Agent resolved the pointOfContact relation and returned structured contact data, making it easy to assess contact quality (e.g., 'Tuomo Riekki: tuomo@zero.inc' vs. 'Eric Ciarla: [empty fields]').",
+              "benefit": "Direct observation of contact usability without requiring separate lookups; the linked-record structure made it straightforward to identify the 1-in-10 email gap."
+            },
+            {
+              "interaction": "find_many_task_targets with filter targetOpportunityId to find linked tasks for each opportunity",
+              "observation": "The query returned an empty set for all 10 opportunities; taskId associations were retrieved in one query rather than checking each opportunity individually.",
+              "benefit": "Efficiently determined that zero tasks are linked to any opportunity, confirming the 'no tracked next actions' gap without multiple round trips."
+            },
+            {
+              "interaction": "qualificationReason field in opportunities response included detailed, structured notes with URLs and contact-selection rationale",
+              "observation": "Examples: CircleCI qualification contained a public GitHub link and LinkedIn URL; Testkube qualificationReason listed the CTO's GitHub repo and LinkedIn profile; Zero's reason flagged a contact-choice concern for review.",
+              "benefit": "Rich context in a single field made it possible to distinguish 'contact info not recorded in the system' from 'contact route documented but in a non-standard field,' clarifying the nature of each gap."
+            }
+          ]
+        }
       }
     ]
   },
-  "report": "report.html"
+  "report": "report.html",
+  "reconciliation": {
+    "kind": "client_setup_correction",
+    "note": "Codex and OpenCode are from the 25 September direct-mode run. The 18 Claude Code attempts are from the 28 September run with Claude Code 2.1.283 and ENABLE_TOOL_SEARCH=true. The earlier Claude attempts remain in the original local run; this published comparison replaces their report entries.",
+    "original_run_id": "eval-2026-09-25T202025672-dd30465b",
+    "claude_replacement_run_id": "eval-2026-09-28T142757614-67f1d418",
+    "original_claude_version": "2.1.270",
+    "replacement_claude_version": "2.1.283",
+    "replacement_tool_search": true
+  }
 }
