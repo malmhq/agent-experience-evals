@@ -6,4 +6,4 @@ Run against a local restore of the private CRM snapshot, never the production da
 Keep credentials and raw run evidence outside Git.
 The local Twenty API key is supplied through `TWENTY_EVAL_API_KEY`; it expires on 2026-10-02 and must be renewed before later runs.
 
-The reviewed report is in [`reports/evaluations/twenty-main/`](../../../reports/evaluations/twenty-main/).
+The reviewed report is in [`reports/evaluations/twenty-main-2026-09-25T160039212Z/`](../../../reports/evaluations/twenty-main-2026-09-25T160039212Z/).
