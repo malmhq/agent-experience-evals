@@ -15,15 +15,18 @@ const requiredEnvironment = (name: string): string => {
   return value;
 };
 
-const bucket = requiredEnvironment("REPORTS_BUCKET");
-const prefix = requiredEnvironment("REPORTS_PREFIX").replace(/^\/+|\/+$/g, "");
+const bucket = requiredEnvironment("R2_REPORTS_BUCKET");
+const prefix = requiredEnvironment("R2_REPORTS_PREFIX").replace(
+  /^\/+|\/+$/g,
+  "",
+);
 if (!prefix)
-  throw new Error("REPORTS_PREFIX must name a dedicated object prefix.");
+  throw new Error("R2_REPORTS_PREFIX must name a dedicated object prefix.");
 
 const client = new S3Client({
   region: process.env.AWS_REGION?.trim() || "auto",
   endpoint: requiredEnvironment("AWS_ENDPOINT_URL"),
-  forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
+  forcePathStyle: process.env.R2_REPORTS_FORCE_PATH_STYLE === "true",
   credentials: {
     accessKeyId: requiredEnvironment("AWS_ACCESS_KEY_ID"),
     secretAccessKey: requiredEnvironment("AWS_SECRET_ACCESS_KEY"),
