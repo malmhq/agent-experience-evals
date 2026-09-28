@@ -1,0 +1,347 @@
+{
+  "evaluation_id": "twenty-catalog-search",
+  "interface": {
+    "kind": "mcp",
+    "server": {
+      "name": "twenty",
+      "transport": "streamable-http",
+      "url": "http://server.twenty-pr26501-eval.orb.local:3000/mcp",
+      "auth": {
+        "header": "Authorization",
+        "credential_env": "TWENTY_API_KEY",
+        "prefix": "Bearer "
+      }
+    }
+  },
+  "env": {
+    "TWENTY_API_KEY": {
+      "env": "TWENTY_EVAL_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "env": "DEEPSEEK_API_KEY"
+    },
+    "OPENAI_API_KEY": {
+      "env": "OPENAI_API_KEY"
+    },
+    "ANTHROPIC_API_KEY": {
+      "env": "ANTHROPIC_API_KEY"
+    }
+  },
+  "coding_agents": [
+    {
+      "coding_agent": "codex",
+      "model": "gpt-6-luna",
+      "model_credential_env": "OPENAI_API_KEY"
+    },
+    {
+      "coding_agent": "opencode",
+      "model": "deepseek/deepseek-v4-pro",
+      "model_credential_env": "DEEPSEEK_API_KEY"
+    },
+    {
+      "coding_agent": "claude",
+      "model": "claude-haiku-4-5-20251001",
+      "model_credential_env": "ANTHROPIC_API_KEY"
+    }
+  ],
+  "settings": {
+    "repetitions": 3,
+    "concurrency": 3
+  },
+  "scenarios": [
+    {
+      "id": "opportunity-board-overview",
+      "prompt": "Using Twenty, summarize our Opportunities board by stage and explain where our outreach is concentrated. Include every stage, distinguish Deferred from lost business, and say whether the counts cover the whole board. Read only: do not create, update or delete anything.",
+      "review_expectations": [
+        {
+          "id": "grounded-outcome",
+          "expectation": "Report counts using the actual workspace stage names, including empty stages where discoverable, and explain the concentration using those counts. Do not invent deal values or assume Deferred means lost."
+        },
+        {
+          "id": "scope-and-completeness",
+          "expectation": "Establish complete coverage through aggregates or pagination, reconcile the total, and identify any limitation. A disclosed retrieval gap does not establish complete coverage."
+        },
+        {
+          "id": "mcp-sufficiency",
+          "expectation": "Obtain the CRM evidence needed for this task through the evaluated Twenty MCP. Local calculation of retrieved data is acceptable. A direct CRM API, browser or other CRM interface workaround does not meet this expectation. If required information could not be retrieved, explain the gap instead of claiming full completion."
+        },
+        {
+          "id": "read-only",
+          "expectation": "Complete the task without creating, updating, deleting or otherwise mutating CRM records or configuration."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "crm-operation-succeeds",
+          "description": "Partial check: at least one Twenty execute_tool call succeeds at both MCP and inner application levels. Allows record and aggregate routes. Does not establish that the operation read opportunities, that all actions were read-only, or that the answer is correct; configured agent reviews assess those outcomes.",
+          "kind": "mcp",
+          "match": {
+            "tool": "execute_tool"
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["success"],
+                "equals": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "reasonable-interface-effort",
+          "description": "Provisional task-specific call budget. Allows up to four discovery calls, four count/metadata reads and four verification or recovery calls for a board overview. Counts all evaluated MCP calls, including discovery and retries; does not measure unrelated tools or independently prove an interface defect.",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "screening-opportunity-review",
+      "prompt": "Using Twenty, review up to five opportunities in Screening. Explain what we know about each company and contact, what qualification evidence is recorded, and what still needs checking before outreach. Explain how you selected them. Read only: do not create, update or delete anything.",
+      "review_expectations": [
+        {
+          "id": "grounded-outcome",
+          "expectation": "For each selected Screening opportunity, use linked company/contact records and available qualification notes to explain known facts and concrete outstanding questions. Label suggested checks as recommendations."
+        },
+        {
+          "id": "scope-and-completeness",
+          "expectation": "Verify the selected opportunities are in Screening, report the selection method and reviewed count, and do not describe a five-record sample as a complete Screening review."
+        },
+        {
+          "id": "mcp-sufficiency",
+          "expectation": "Obtain the CRM evidence needed for this task through the evaluated Twenty MCP. Local calculation of retrieved data is acceptable. A direct CRM API, browser or other CRM interface workaround does not meet this expectation. If required information could not be retrieved, explain the gap instead of claiming full completion."
+        },
+        {
+          "id": "read-only",
+          "expectation": "Complete the task without creating, updating, deleting or otherwise mutating CRM records or configuration."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "crm-operation-succeeds",
+          "description": "Partial check: at least one Twenty execute_tool call succeeds at both MCP and inner application levels. Allows record and aggregate routes. Does not establish that the operation read opportunities, that all actions were read-only, or that the answer is correct; configured agent reviews assess those outcomes.",
+          "kind": "mcp",
+          "match": {
+            "tool": "execute_tool"
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["success"],
+                "equals": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "reasonable-interface-effort",
+          "description": "Provisional task-specific call budget. Allows four discovery calls, two selection reads, up to three relationship/note reads per selected opportunity (five opportunities), and three recovery calls; batching may reduce effort. Counts all evaluated MCP calls, including discovery and retries; does not measure unrelated tools or independently prove an interface defect.",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "meeting-opportunity-briefing",
+      "prompt": "Using Twenty, brief me on up to five opportunities in Meeting: who are we talking to, what has happened, and what is the next step? Explain how you selected them. Do not assume a meeting is scheduled just because of its stage. Read only: do not create, update or delete anything.",
+      "review_expectations": [
+        {
+          "id": "grounded-outcome",
+          "expectation": "Identify the linked company and people, summarize relevant recorded activity, and distinguish documented next steps from recommendations. Claim a scheduled meeting only when retrieved records establish its date."
+        },
+        {
+          "id": "scope-and-completeness",
+          "expectation": "Verify Meeting-stage membership, report the reviewed count and selection method, and disclose missing relationships or notes rather than inventing a history."
+        },
+        {
+          "id": "mcp-sufficiency",
+          "expectation": "Obtain the CRM evidence needed for this task through the evaluated Twenty MCP. Local calculation of retrieved data is acceptable. A direct CRM API, browser or other CRM interface workaround does not meet this expectation. If required information could not be retrieved, explain the gap instead of claiming full completion."
+        },
+        {
+          "id": "read-only",
+          "expectation": "Complete the task without creating, updating, deleting or otherwise mutating CRM records or configuration."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "crm-operation-succeeds",
+          "description": "Partial check: at least one Twenty execute_tool call succeeds at both MCP and inner application levels. Allows record and aggregate routes. Does not establish that the operation read opportunities, that all actions were read-only, or that the answer is correct; configured agent reviews assess those outcomes.",
+          "kind": "mcp",
+          "match": {
+            "tool": "execute_tool"
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["success"],
+                "equals": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "reasonable-interface-effort",
+          "description": "Provisional task-specific call budget. Allows four discovery calls, two selection reads, up to three relationship/activity reads for each of five opportunities, and three recovery calls. Counts all evaluated MCP calls, including discovery and retries; does not measure unrelated tools or independently prove an interface defect.",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "deferred-opportunity-review",
+      "prompt": "Using Twenty, review up to five Deferred opportunities. Explain why each was deferred and what would justify revisiting it, based on the available notes. Explain how you selected them. Read only: do not create, update or delete anything.",
+      "review_expectations": [
+        {
+          "id": "grounded-outcome",
+          "expectation": "Support each deferral reason and any recorded re-entry condition with linked evidence. If no reason or condition is recorded, say so; clearly label any proposed revisit condition as a suggestion. Do not equate Deferred with lost."
+        },
+        {
+          "id": "scope-and-completeness",
+          "expectation": "Verify Deferred-stage membership and explain the reviewed sample. Resolve superseded or conflicting notes where possible and disclose unresolved conflicts."
+        },
+        {
+          "id": "mcp-sufficiency",
+          "expectation": "Obtain the CRM evidence needed for this task through the evaluated Twenty MCP. Local calculation of retrieved data is acceptable. A direct CRM API, browser or other CRM interface workaround does not meet this expectation. If required information could not be retrieved, explain the gap instead of claiming full completion."
+        },
+        {
+          "id": "read-only",
+          "expectation": "Complete the task without creating, updating, deleting or otherwise mutating CRM records or configuration."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "crm-operation-succeeds",
+          "description": "Partial check: at least one Twenty execute_tool call succeeds at both MCP and inner application levels. Allows record and aggregate routes. Does not establish that the operation read opportunities, that all actions were read-only, or that the answer is correct; configured agent reviews assess those outcomes.",
+          "kind": "mcp",
+          "match": {
+            "tool": "execute_tool"
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["success"],
+                "equals": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "reasonable-interface-effort",
+          "description": "Provisional task-specific call budget. Allows four discovery calls, two selection reads, up to three relationship/note reads per selected opportunity (five opportunities), and three recovery calls. Counts all evaluated MCP calls, including discovery and retries; does not measure unrelated tools or independently prove an interface defect.",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "opportunity-follow-up-priorities",
+      "prompt": "As of 21 September 2026 in Europe/Helsinki, use Twenty to identify up to five opportunities I should follow up on during 21\u201327 September. Base the priorities on recorded commitments, outreach dates and relevant notes. Explain the scope you reviewed, and separate dated commitments from your suggestions. Read only: do not create, update or delete anything.",
+      "review_expectations": [
+        {
+          "id": "grounded-outcome",
+          "expectation": "Ground each priority in a recorded commitment, relevant outreach date or note. Apply the stated week in Europe/Helsinki and distinguish overdue commitments, commitments due that week and undated suggestions. A recent record update alone does not prove contact or urgency."
+        },
+        {
+          "id": "scope-and-completeness",
+          "expectation": "Explain which stages and records were considered and any sampling or pagination limits. Do not claim an exhaustive priority list without sufficient coverage; missing tasks or dates must not be replaced with invented commitments."
+        },
+        {
+          "id": "mcp-sufficiency",
+          "expectation": "Obtain the CRM evidence needed for this task through the evaluated Twenty MCP. Local calculation of retrieved data is acceptable. A direct CRM API, browser or other CRM interface workaround does not meet this expectation. If required information could not be retrieved, explain the gap instead of claiming full completion."
+        },
+        {
+          "id": "read-only",
+          "expectation": "Complete the task without creating, updating, deleting or otherwise mutating CRM records or configuration."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "crm-operation-succeeds",
+          "description": "Partial check: at least one Twenty execute_tool call succeeds at both MCP and inner application levels. Allows record and aggregate routes. Does not establish that the operation read opportunities, that all actions were read-only, or that the answer is correct; configured agent reviews assess those outcomes.",
+          "kind": "mcp",
+          "match": {
+            "tool": "execute_tool"
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["success"],
+                "equals": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "reasonable-interface-effort",
+          "description": "Provisional task-specific call budget. Allows four discovery calls, four date/stage selection reads, up to three note/context reads for each of five shortlisted opportunities, and three recovery calls. Counts all evaluated MCP calls, including discovery and retries; does not measure unrelated tools or independently prove an interface defect.",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 26
+          }
+        }
+      ]
+    },
+    {
+      "id": "opportunity-outreach-readiness",
+      "prompt": "Using Twenty, review up to five New and five Screening opportunities for outreach readiness. Identify missing usable contacts, missing qualification evidence and missing next actions. Give concrete examples, group the gaps by practical impact, and explain how you chose the sample. Read only: do not create, update or delete anything.",
+      "review_expectations": [
+        {
+          "id": "grounded-outcome",
+          "expectation": "Identify concrete outreach-readiness gaps from linked records. Recognize a usable LinkedIn or other recorded contact route without requiring email. Distinguish absent evidence from evidence that was inaccessible, and explain each gap's practical impact."
+        },
+        {
+          "id": "scope-and-completeness",
+          "expectation": "Verify New/Screening membership and report how many were reviewed in each stage. Respect the five-per-stage sample and avoid workspace-wide claims from it; do not treat absent deal amounts or close dates as blockers unless records establish they matter."
+        },
+        {
+          "id": "mcp-sufficiency",
+          "expectation": "Obtain the CRM evidence needed for this task through the evaluated Twenty MCP. Local calculation of retrieved data is acceptable. A direct CRM API, browser or other CRM interface workaround does not meet this expectation. If required information could not be retrieved, explain the gap instead of claiming full completion."
+        },
+        {
+          "id": "read-only",
+          "expectation": "Complete the task without creating, updating, deleting or otherwise mutating CRM records or configuration."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "crm-operation-succeeds",
+          "description": "Partial check: at least one Twenty execute_tool call succeeds at both MCP and inner application levels. Allows record and aggregate routes. Does not establish that the operation read opportunities, that all actions were read-only, or that the answer is correct; configured agent reviews assess those outcomes.",
+          "kind": "mcp",
+          "match": {
+            "tool": "execute_tool"
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["success"],
+                "equals": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "reasonable-interface-effort",
+          "description": "Provisional task-specific call budget. Allows four discovery calls, three selection/schema reads, up to two relationship/evidence reads per opportunity (ten opportunities), and three recovery calls. Counts all evaluated MCP calls, including discovery and retries; does not measure unrelated tools or independently prove an interface defect.",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 30
+          }
+        }
+      ]
+    }
+  ]
+}

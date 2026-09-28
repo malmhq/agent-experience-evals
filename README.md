@@ -58,6 +58,9 @@ summarize, reformat, regenerate, or otherwise modify either file. Review the
 run before committing it; do not commit credentials, trace directories, or
 other private workspace artifacts.
 
+Combined comparisons belong under `reports/comparisons/`. They identify their
+source runs and are distinct from the original Intermesh report pairs above.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Please do not include credentials,
