@@ -6,10 +6,12 @@
   contract. Do not introduce a parallel evaluation schema.
 - `@malmhq/intermesh-cli` is pinned in `package.json`; use that registry
   package as the validation and execution source of truth.
-- `published/v1/` contains a structural, allowlisted projection of completed
-  Intermesh results. It is presentation data, never evaluation input.
-- Raw Intermesh runs, credentials, customer data, model transcripts, and tool
-  output stay outside Git.
+- `reports/evaluations/<evaluation>-<run-timestamp>/` contains the original
+  `results.json` and `results.html` emitted by a reviewed completed Intermesh
+  run. Copy both byte-for-byte; never transform, summarize, redact, or
+  regenerate either artifact. They are evidence, never evaluation input.
+- Raw Intermesh traces, credentials, workspace state, and per-trial artifacts
+  stay outside Git.
 
 ## Development rules
 
@@ -18,10 +20,11 @@
 - Pin every candidate to an exact package version or full Git commit SHA.
 - Start new evaluations with read-only scenarios. Mutation scenarios require an
   isolated disposable environment, per-trial reset, and documented cleanup.
-- Preserve historical results. Corrections publish a new run projection rather
-  than altering prior evidence.
-- Use structural parsing and allowlists for publication. Do not use regex as a
-  substitute for secret or privacy redaction.
+- Use only a current-generation fast/small model for evaluation agents. Prefer
+  Luna; comparable fast models such as Haiku, Sonnet, or DeepSeek Flash are
+  acceptable when supported by the selected agent.
+- Preserve historical results. Corrections publish a new original report pair
+  rather than altering prior evidence.
 
 ## Required checks
 
