@@ -1,0 +1,47 @@
+name: Publish reports
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "reports/evaluations/**"
+      - "scripts/publish-reports.ts"
+      - "src/report-artifacts.ts"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/publish-reports.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-reports-main
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.21.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.2
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm reports:validate
+      - name: Mirror reports to object storage
+        run: pnpm reports:publish
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.REPORTS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.REPORTS_SECRET_ACCESS_KEY }}
+          AWS_ENDPOINT_URL: ${{ vars.REPORTS_ENDPOINT_URL }}
+          AWS_REGION: ${{ vars.REPORTS_REGION }}
+          REPORTS_BUCKET: ${{ vars.REPORTS_BUCKET }}
+          REPORTS_PREFIX: ${{ vars.REPORTS_PREFIX }}
+          S3_FORCE_PATH_STYLE: ${{ vars.S3_FORCE_PATH_STYLE }}
