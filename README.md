@@ -73,15 +73,15 @@ branch to reconcile the full mirror.
 Configure these repository variables and secrets in GitHub before enabling
 the workflow:
 
-| Name                        | Type     | Purpose                                                                               |
-| --------------------------- | -------- | ------------------------------------------------------------------------------------- |
-| `REPORTS_ENDPOINT_URL`      | Variable | S3-compatible endpoint URL                                                            |
-| `REPORTS_REGION`            | Variable | S3 region; use `auto` for Cloudflare R2                                               |
-| `REPORTS_BUCKET`            | Variable | Destination bucket                                                                    |
-| `REPORTS_PREFIX`            | Variable | Dedicated destination prefix, such as `evaluations`                                   |
-| `S3_FORCE_PATH_STYLE`       | Variable | Set to `true` for providers that require path-style addressing; otherwise leave unset |
-| `REPORTS_ACCESS_KEY_ID`     | Secret   | Object-write credential ID                                                            |
-| `REPORTS_SECRET_ACCESS_KEY` | Secret   | Object-write credential secret                                                        |
+| Name                           | Type     | Purpose                                                                               |
+| ------------------------------ | -------- | ------------------------------------------------------------------------------------- |
+| `REPORTS_ENDPOINT_URL`         | Variable | S3-compatible endpoint URL                                                            |
+| `REPORTS_REGION`               | Variable | S3 region; use `auto` for Cloudflare R2                                               |
+| `REPORTS_BUCKET`               | Variable | Destination bucket                                                                    |
+| `REPORTS_PREFIX`               | Variable | Dedicated destination prefix, such as `evaluations`                                   |
+| `S3_FORCE_PATH_STYLE`          | Variable | Set to `true` for providers that require path-style addressing; otherwise leave unset |
+| `R2_REPORTS_ACCESS_KEY_ID`     | Secret   | Cloudflare R2 object-write credential ID                                              |
+| `R2_REPORTS_SECRET_ACCESS_KEY` | Secret   | Cloudflare R2 object-write credential secret                                          |
 
 For Cloudflare R2, set `REPORTS_ENDPOINT_URL` to
 `https://<account-id>.r2.cloudflarestorage.com`, create a bucket, and create an
