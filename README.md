@@ -61,6 +61,49 @@ other private workspace artifacts.
 Combined comparisons belong under `reports/comparisons/`. They identify their
 source runs and are distinct from the original Intermesh report pairs above.
 
+## Mirroring reports to object storage
+
+The `Publish reports` GitHub Actions workflow mirrors the current contents of
+`reports/evaluations/` whenever that directory changes on `main`. It uploads
+both original artifacts for every report. Edits overwrite the corresponding
+object keys, and removing a report or artifact from Git removes its object on
+the next run. The workflow can also be started manually from the `main`
+branch to reconcile the full mirror.
+
+Configure these repository variables and secrets in GitHub before enabling
+the workflow:
+
+| Name                           | Type     | Purpose                                                                               |
+| ------------------------------ | -------- | ------------------------------------------------------------------------------------- |
+| `R2_REPORTS_ENDPOINT_URL`      | Variable | Cloudflare R2 S3-compatible endpoint URL                                              |
+| `R2_REPORTS_REGION`            | Variable | R2 region; use `auto`                                                                 |
+| `R2_REPORTS_BUCKET`            | Variable | Destination bucket                                                                    |
+| `R2_REPORTS_PREFIX`            | Variable | Dedicated destination prefix, such as `evaluations`                                   |
+| `R2_REPORTS_FORCE_PATH_STYLE`  | Variable | Set to `true` for providers that require path-style addressing; otherwise leave unset |
+| `R2_REPORTS_ACCESS_KEY_ID`     | Secret   | Cloudflare R2 object-write credential ID                                              |
+| `R2_REPORTS_SECRET_ACCESS_KEY` | Secret   | Cloudflare R2 object-write credential secret                                          |
+
+For Cloudflare R2, set `R2_REPORTS_ENDPOINT_URL` to
+`https://<account-id>.r2.cloudflarestorage.com`, create a bucket, and create an
+R2 API token limited to object read and write access for that bucket. Use its
+S3 access key ID and secret as the two GitHub secrets. The same workflow
+supports other S3-compatible stores by changing the endpoint, region, and
+credentials.
+
+For the public archive, connect the bucket to the custom domain
+`reports.malmhq.com` in Cloudflare and set `R2_REPORTS_PREFIX` to `evaluations`.
+An artifact such as
+`reports/evaluations/metabase-mcp-2026-09-26T164619891Z/results.html` will then
+be available at
+`https://reports.malmhq.com/evaluations/metabase-mcp-2026-09-26T164619891Z/results.html`.
+
+`R2_REPORTS_PREFIX` must be a dedicated prefix because the publisher deletes
+objects beneath it that no longer exist in Git. Keep unrelated objects and
+other applications outside that prefix. The mirror contains current object
+keys; provider-side object versioning or backups may retain older versions.
+This workflow uploads objects but does not make the bucket public or configure
+a custom domain.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Please do not include credentials,
