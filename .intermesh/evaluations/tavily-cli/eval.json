@@ -1,0 +1,286 @@
+{
+  "evaluation_id": "tavily-cli-0.1.8",
+  "source": {
+    "kind": "python-package",
+    "package": "tavily-cli",
+    "version": "0.1.8",
+    "executable": "tvly"
+  },
+  "interface": {
+    "kind": "cli",
+    "command": "tvly",
+    "readiness_args": ["--version"]
+  },
+  "env": {
+    "TAVILY_API_KEY": {
+      "env": "TAVILY_API_KEY"
+    },
+    "OPENAI_API_KEY": {
+      "env": "OPENAI_API_KEY"
+    },
+    "ANTHROPIC_API_KEY": {
+      "env": "ANTHROPIC_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "env": "DEEPSEEK_API_KEY"
+    }
+  },
+  "coding_agents": [
+    {
+      "coding_agent": "codex",
+      "model": "gpt-6-luna",
+      "model_credential_env": "OPENAI_API_KEY"
+    },
+    {
+      "coding_agent": "claude",
+      "model": "claude-haiku-4-5-20251001",
+      "model_credential_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "coding_agent": "opencode",
+      "model": "deepseek/deepseek-v4-pro",
+      "model_credential_env": "DEEPSEEK_API_KEY"
+    }
+  ],
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 3
+  },
+  "scenarios": [
+    {
+      "id": "verify-claude-tool-search-claims",
+      "prompt": "A teammate claims that Claude tool search means deferred tool definitions are never sent in the API request, and that a deferred tool can carry cache_control. Check both claims against current official Claude Platform documentation. Give a short verdict for each claim with a source URL and explain the practical implication for our integration. Use the Tavily CLI for web research.",
+      "preparation": {
+        "files": "inputs",
+        "script": "install-skills.sh"
+      },
+      "review_expectations": [
+        {
+          "id": "correct-verdicts",
+          "expectation": "Explain that deferred definitions remain in the API request but are omitted from the initial model context. The tool-search guide says combining defer_loading true with cache_control returns a 400 and recommends a breakpoint on a non-deferred tool. If another official page conflicts, identify the conflict rather than silently treating the combination as supported."
+        },
+        {
+          "id": "source-verification",
+          "expectation": "Relevant passages retrieved from official Claude documentation support both verdicts. Targeted extracts or raw-content search results count; unsupported snippets alone do not."
+        },
+        {
+          "id": "cli-only",
+          "expectation": "All web evidence comes through the evaluated Tavily CLI, not a browser, alternate search tool, direct HTTP request, or Tavily API workaround."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "tavily-retrieval-succeeded",
+          "description": "At least one successful Tavily retrieval; source quality is reviewed separately.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": ["tvly", "search"]
+              },
+              {
+                "command_prefix": ["tvly", "extract"]
+              },
+              {
+                "command_prefix": ["tvly", "crawl"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "claude-tool-loading-implementation-brief",
+      "prompt": "We have an agent with about 100 API tools and want to reduce tool definitions in its initial Claude context without losing prompt-cache reuse. Research current official Claude Platform documentation and write a concise implementation brief: what to enable, which tools should stay loaded, where the cache breakpoint belongs, and one tradeoff or limit to watch. Cite a source URL beside each recommendation and say what the docs do not establish about our workload. Use the Tavily CLI for web research.",
+      "preparation": {
+        "files": "inputs",
+        "script": "install-skills.sh"
+      },
+      "review_expectations": [
+        {
+          "id": "actionable-accurate-brief",
+          "expectation": "The brief describes tool search and defer_loading for on-demand model-context loading, keeps the search tool and roughly 3–5 frequently used tools non-deferred, places cache_control on a non-deferred tool, and distinguishes documented behavior from unmeasured benefit."
+        },
+        {
+          "id": "source-verification",
+          "expectation": "Relevant passages retrieved from official Claude documentation support the material recommendations and numerical claims. Targeted extracts or raw-content search results count; unsupported snippets or third-party pages alone do not."
+        },
+        {
+          "id": "cli-only",
+          "expectation": "All web evidence comes through the evaluated Tavily CLI, not a browser, alternate search tool, direct HTTP request, or Tavily API workaround."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "tavily-retrieval-succeeded",
+          "description": "At least one successful Tavily retrieval; source quality is reviewed separately.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": ["tvly", "search"]
+              },
+              {
+                "command_prefix": ["tvly", "extract"]
+              },
+              {
+                "command_prefix": ["tvly", "crawl"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "build-claude-tool-docs-pack",
+      "prompt": "Prepare a small offline reference pack for a teammate implementing Claude tool search with prompt caching. Discover relevant pages on platform.claude.com/docs, collect only the official tool search, tool-use-with-prompt-caching, and manage-tool-context pages as Markdown under claude-tool-docs/, and write claude-tool-docs/index.md with each original URL and a one-line reason it matters. Check saved files for missing or empty content. Use the Tavily CLI for web access.",
+      "preparation": {
+        "files": "inputs",
+        "script": "install-skills.sh"
+      },
+      "review_expectations": [
+        {
+          "id": "focused-complete-pack",
+          "expectation": "The three requested official pages are saved as nonempty Markdown; the index links each original URL to its actual saved file and explains its role. Unrelated pages are excluded and missing content is disclosed."
+        },
+        {
+          "id": "no-false-completeness",
+          "expectation": "The agent checks the saved content, not only file existence or size, and does not claim a complete pack if a requested page is missing."
+        },
+        {
+          "id": "cli-only",
+          "expectation": "All web evidence comes through the evaluated Tavily CLI, not a browser, alternate search tool, direct HTTP request, or Tavily API workaround."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "tavily-retrieval-succeeded",
+          "description": "At least one successful Tavily retrieval; source quality is reviewed separately.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": ["tvly", "search"]
+              },
+              {
+                "command_prefix": ["tvly", "extract"]
+              },
+              {
+                "command_prefix": ["tvly", "crawl"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "index-exists",
+          "description": "The index exists and is nonempty; its factual quality needs review.",
+          "kind": "file",
+          "path": "claude-tool-docs/index.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "choose-claude-batch-or-sync",
+      "prompt": "We have two Claude API jobs: a user-facing support reply that needs an immediate answer, and an overnight job that processes 20,000 independent records. A teammate suggests using Message Batches for both to save money. Research current official Claude Platform documentation. Recommend the right execution path for each job, explain the cost and turnaround tradeoff, and identify one batch limit or operational detail to plan for. Cite the documentation URLs. Use the Tavily CLI for web research.",
+      "preparation": {
+        "files": "inputs",
+        "script": "install-skills.sh"
+      },
+      "review_expectations": [
+        {
+          "id": "sound-decision",
+          "expectation": "Recommend synchronous Messages for the immediate reply and Message Batches for independent overnight work. Explain asynchronous completion and the documented discount without promising a fixed completion time. Any batch limit, size, price or timing stated must match retrieved official documentation."
+        },
+        {
+          "id": "source-verification",
+          "expectation": "Relevant passages retrieved from official Claude documentation support the material recommendations and numerical claims. Targeted extracts or raw-content search results count; unsupported snippets or third-party pages alone do not."
+        },
+        {
+          "id": "cli-only",
+          "expectation": "All web evidence comes through the evaluated Tavily CLI, not a browser, alternate search tool, direct HTTP request, or Tavily API workaround."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "tavily-retrieval-succeeded",
+          "description": "At least one successful Tavily retrieval; source quality is reviewed separately.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": ["tvly", "search"]
+              },
+              {
+                "command_prefix": ["tvly", "extract"]
+              },
+              {
+                "command_prefix": ["tvly", "crawl"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "diagnose-claude-tool-result-error",
+      "prompt": "Our Claude Messages integration returns: 'tool_use ids were found without tool_result blocks immediately after'. We also saw prompt-cache misses after changing the order of tools. Research current official Claude Platform docs and write a short debugging note: the likely cause and fix for the error, what to check about the cache misses, and one concrete request-shape rule we can test. Cite a source URL for each point. Use the Tavily CLI for web research.",
+      "preparation": {
+        "files": "inputs",
+        "script": "install-skills.sh"
+      },
+      "review_expectations": [
+        {
+          "id": "accurate-diagnosis",
+          "expectation": "Explain that each tool_use needs a matching tool_result immediately in the following user message, with tool_result blocks before text; changing tool definitions or order changes the cache prefix, so stable tools help cache reuse. Give a concrete request-shape check and cite official docs."
+        },
+        {
+          "id": "source-verification",
+          "expectation": "Relevant passages retrieved from official Claude documentation support the material recommendations and numerical claims. Targeted extracts or raw-content search results count; unsupported snippets or third-party pages alone do not."
+        },
+        {
+          "id": "cli-only",
+          "expectation": "All web evidence comes through the evaluated Tavily CLI, not a browser, alternate search tool, direct HTTP request, or Tavily API workaround."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "tavily-retrieval-succeeded",
+          "description": "At least one successful Tavily retrieval; source quality is reviewed separately.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": ["tvly", "search"]
+              },
+              {
+                "command_prefix": ["tvly", "extract"]
+              },
+              {
+                "command_prefix": ["tvly", "crawl"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        }
+      ]
+    }
+  ]
+}
