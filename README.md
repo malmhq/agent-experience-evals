@@ -35,7 +35,7 @@ Intermesh CLI pinned in `package.json`, run:
 pnpm eval:validate
 ```
 
-The current pin is `@malmhq/intermesh-cli@0.4.0`. Evaluation execution and
+The current pin is `@malmhq/intermesh-cli@0.4.2`. Evaluation execution and
 configuration validation are deliberately manual; they do not run in CI. To
 run an evaluation after validating it, use the same pinned CLI:
 
