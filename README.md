@@ -35,7 +35,7 @@ Intermesh CLI pinned in `package.json`, run:
 pnpm eval:validate
 ```
 
-The current pin is `@malmhq/intermesh-cli@0.4.2`. Evaluation execution and
+The current pin is `@malmhq/intermesh-cli@0.4.3`. Evaluation execution and
 configuration validation are deliberately manual; they do not run in CI. To
 run an evaluation after validating it, use the same pinned CLI:
 
@@ -103,6 +103,19 @@ other applications outside that prefix. The mirror contains current object
 keys; provider-side object versioning or backups may retain older versions.
 This workflow uploads objects but does not make the bucket public or configure
 a custom domain.
+
+## Railway MCP results
+
+The read-only MalmHQ production run completed 30 trials with concurrency 3:
+22 passed, 6 failed and 2 unassessable. These outcomes combine deterministic
+route checks with agent self-assessments.
+
+- [HTML report](reports/evaluations/railway-mcp-2026-10-01T122727651Z/results.html)
+- [Results JSON](reports/evaluations/railway-mcp-2026-10-01T122727651Z/results.json)
+- [Evaluation setup](.intermesh/evaluations/railway-mcp/README.md)
+
+After merging, the report mirror will publish the HTML at
+`https://reports.malmhq.com/evaluations/railway-mcp-2026-10-01T122727651Z/results.html`.
 
 ## Contributing
 
