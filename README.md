@@ -61,6 +61,23 @@ other private workspace artifacts.
 Combined comparisons belong under `reports/comparisons/`. They identify their
 source runs and are distinct from the original Intermesh report pairs above.
 
+### Historical report backfill
+
+The identity backfill updated authored `eval.json` configurations only. It did
+not regenerate historical reports or publish their public traces. The current
+publisher still mirrors only the original report pair.
+
+The next backfill will export retained runs through the pinned Intermesh CLI,
+without rerunning agents or changing recorded scores. New exports will live
+under `reports/evaluations/<run-id>/`, alongside only the public trace files
+referenced by their generated `results.json`. Existing historical report pairs
+remain unchanged. No generated files will be hand-edited or remapped here.
+
+Before publication, validation and the publisher must support the complete
+CLI-generated public bundle. Every available trace must exist and match its
+run, trial, and scenario. Runs without retained private evidence remain pending;
+missing evidence must not be reconstructed from HTML or diagnostic logs.
+
 ## Mirroring reports to object storage
 
 The `Publish reports` GitHub Actions workflow mirrors the current contents of

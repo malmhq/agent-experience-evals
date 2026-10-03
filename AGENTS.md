@@ -6,10 +6,14 @@
   contract. Do not introduce a parallel evaluation schema.
 - `@malmhq/intermesh-cli` is pinned in `package.json`; use that registry
   package as the validation and execution source of truth.
-- `reports/evaluations/<evaluation>-<run-timestamp>/` contains the original
-  `results.json` and `results.html` emitted by a reviewed completed Intermesh
-  run. Copy both byte-for-byte; never transform, summarize, redact, or
-  regenerate either artifact. They are evidence, never evaluation input.
+- `reports/evaluations/` contains original artifacts emitted by Intermesh.
+  Copy generated files byte-for-byte; never transform, summarize, redact, or
+  remap them in this repository. They are evidence, never evaluation input.
+- Historical runs may be exported through Intermesh using their retained
+  private evidence. Do not rerun agents or change grading during backfill.
+  Keep the original report pair and save the new export under its run ID.
+- Only public trace artifacts generated and referenced by Intermesh belong
+  beside a new `results.json`. Do not copy private trajectories or logs.
 - Raw Intermesh traces, credentials, workspace state, and per-trial artifacts
   stay outside Git.
 
