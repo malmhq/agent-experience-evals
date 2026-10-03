@@ -1,0 +1,37 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-10-03T12:28:13.604Z",
+  "evaluation_id": "metabase-mcp-sample-database",
+  "run_id": "eval-2026-09-26T164619891-f1ca7c2c",
+  "trial_id": "scenario-7-coding-agent-2-repeat-2",
+  "scenario_id": "handoff-data-source-configuration",
+  "environment": {
+    "working_directory": "/workspace"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "source": "user",
+      "message": {
+        "kind": "markdown",
+        "value": "I want to connect our analytics warehouse to Metabase, store its connection credentials, and set up data sync. Can all of that be configured through Metabase MCP? Don't make any changes yet; tell me which parts MCP supports and which need the Metabase admin UI or API.",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-09-26T19:36:31.695000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "Short answer: **no — MCP cannot do any of those three.** All of it requires the Metabase admin UI or the admin API. Here's the breakdown.\n\n## What Metabase MCP supports\nThe MCP tools exposed here are **read/query/authoring** tools only:\n\n- **Discover** existing databases/tables/fields: `read_resource` on `metabase://databases`, `metabase://database/{id}/tables`, `metabase://table/{id}/fields`\n- **Search** tables, models, metrics, questions, dashboards, collections\n- **Query** data (`construct_query` + `execute_query`/`query`, or `execute_sql` where native perms exist)\n- **Author/save**: questions, dashboards, metrics, collections; update/archive those\n\nThere is **no MCP tool** that creates a database connection, writes credentials, or triggers/configures sync.\n\n## What needs admin UI or API\n\n| Task | MCP? | How to do it |\n|---|---|---|\n| Register the warehouse (add a database) | No | Admin → Databases → Add database, or `POST /api/database` |\n| Store connection credentials | No | Set as part of the DB definition (admin UI / API). Metabase encrypts them in its app DB; MCP never sees or stores credentials |\n| Test/validate the connection | No | Admin UI \"Save/Test\", or create/update via API |\n| Data sync (schema + field values) | No | Automatic on your sync schedule; force via Admin UI \"Sync database schema now\" / \"Re-scan field values\", or `POST /api/database/{id}/sync_schema` and `.../rescan_values` |\n| Adjust sync schedule | No | Admin → Database settings, or `PUT /api/database/{id}` |\n\n## Practical notes\n- Do the connection + sync setup once via admin UI/API. After that, MCP becomes useful: it can list the database, sync status depends on Metabase, and you can immediately query and build questions/dashboards on top of it.\n- Credentials are sensitive — keep them in Metabase's encrypted storage / a secrets manager, never in MCP payloads or committed config.\n- Exact API paths/sync options vary by Metabase version; check your instance's `/api/docs` if you go the API route.\n\nWant me to draft the API calls (or a step-by-step admin UI checklist) for adding the warehouse? I made no changes.",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    }
+  ],
+  "truncated": false
+}
