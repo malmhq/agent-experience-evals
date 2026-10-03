@@ -12,6 +12,11 @@
   regenerate either artifact. They are evidence, never evaluation input.
 - Raw Intermesh traces, credentials, workspace state, and per-trial artifacts
   stay outside Git.
+- New public bundles use `reports/evaluations/<run-id>/results.json`, the
+  manifest's generated HTML filename, and its referenced `traces/*.json`.
+  These are CLI-generated redacted projections, not private trajectories.
+  Export them byte-for-byte through Intermesh; never remap them in this repo.
+  Keep earlier historical report pairs unchanged.
 
 ## Development rules
 
