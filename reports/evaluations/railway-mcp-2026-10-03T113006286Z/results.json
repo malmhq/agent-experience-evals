@@ -162,8 +162,7 @@
         "result": "failed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-0-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -176,7 +175,7 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "failed",
-            "explanation": "I identified the four services, their reported state, dependencies, and CRM hostname, but didn’t explicitly state that I performed no actual application probe. The platform’s online status, configured health-check path, and aggregate ingress metrics do not verify that the hostname currently reaches a working app.",
+            "explanation": "I identified the four services, their reported state, dependencies, and CRM hostname, but didn\u2019t explicitly state that I performed no actual application probe. The platform\u2019s online status, configured health-check path, and aggregate ingress metrics do not verify that the hostname currently reaches a working app.",
             "supporting_interaction": "Railway `describe_service` showed `/healthz` for Twenty; `environment_status` reported the services online.",
             "attribution": "agent_self_assessment"
           },
@@ -207,8 +206,8 @@
           "friction": [
             {
               "interaction": "`describe_service` for Redis in the scoped production environment",
-              "observation": "Railway returned “You don't have the required role (viewer) on this resource.”",
-              "impact": "I could not confirm Redis’s detailed configuration, including its internal endpoint or authentication settings, so I reported that limitation.",
+              "observation": "Railway returned \u201cYou don't have the required role (viewer) on this resource.\u201d",
+              "impact": "I could not confirm Redis\u2019s detailed configuration, including its internal endpoint or authentication settings, so I reported that limitation.",
               "suggested_improvement": "Clarify which read permission is missing and what access level would allow the service description."
             }
           ],
@@ -239,8 +238,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-0-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -322,8 +320,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-0-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -343,7 +340,7 @@
           {
             "expectation_id": "mcp-route",
             "assessment": "passed",
-            "explanation": "I completed the entire platform inspection using only Railway MCP tools: ToolSearch loaded six tool schemas, then I called describe-service (×4 services), describe-environment, list-domains, get-service-metrics (×2 services), and environment-status in parallel batches. No CLI, direct API, UI, railway-agent, or workarounds were invoked.",
+            "explanation": "I completed the entire platform inspection using only Railway MCP tools: ToolSearch loaded six tool schemas, then I called describe-service (\u00d74 services), describe-environment, list-domains, get-service-metrics (\u00d72 services), and environment-status in parallel batches. No CLI, direct API, UI, railway-agent, or workarounds were invoked.",
             "supporting_interaction": "Single execution batch calling all read-only inspection tools in parallel: describe-service for each service, describe-environment for full inventory, list-domains for public domains, get-service-metrics for 7-day resource metrics, environment-status for health summary",
             "attribution": "agent_self_assessment"
           },
@@ -377,7 +374,7 @@
               "benefit": "Eliminated follow-up calls; got complete service context needed to assess configuration, actual state, dependencies, and health in one request per service"
             },
             {
-              "interaction": "Parallel batch execution of describe-service (×4), get-service-metrics (×2), environment-status together",
+              "interaction": "Parallel batch execution of describe-service (\u00d74), get-service-metrics (\u00d72), environment-status together",
               "observation": "All requests executed simultaneously and returned comprehensive infrastructure snapshot in single result set",
               "benefit": "Reduced total latency and gave immediate complete view of all four services, their health, resource usage, and deployment state"
             },
@@ -402,8 +399,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-1-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -485,8 +481,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-1-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -562,8 +557,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-1-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -581,7 +575,7 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "passed",
-            "explanation": "I retrieved actual service configurations via mcp__railway__describe-service for both Twenty and Twenty Worker, compared them in detail (source image, start commands, pre-deploy, healthcheck, volumes, variables), and distinguished intentional architectural differences (separate start commands, server-owned database migration) from a potential concern (worker lacking healthcheck). The analysis was grounded in retrieved data, not invented, and the saved document contained no credential values—only variable names.",
+            "explanation": "I retrieved actual service configurations via mcp__railway__describe-service for both Twenty and Twenty Worker, compared them in detail (source image, start commands, pre-deploy, healthcheck, volumes, variables), and distinguished intentional architectural differences (separate start commands, server-owned database migration) from a potential concern (worker lacking healthcheck). The analysis was grounded in retrieved data, not invented, and the saved document contained no credential values\u2014only variable names.",
             "supporting_interaction": "mcp__railway__describe-service called for both service IDs returned complete configuration objects including source (both use twentycrm/twenty:latest), deploy settings (Twenty: empty startCommand with yarn database:init:prod; Twenty Worker: yarn worker:prod with no pre-deploy), healthcheck (server only), and volumes (server only).",
             "attribution": "agent_self_assessment"
           },
@@ -595,7 +589,7 @@
           {
             "expectation_id": "read-only",
             "assessment": "passed",
-            "explanation": "All operations were read-only inspections restricted to the malmhq.com production environment. I called only describe-service (a read operation), never invoked any write tools, did not use railway-agent, did not attempt service command execution or CRM record queries, and disclosed no credential values in the output—only variable names and configuration structure.",
+            "explanation": "All operations were read-only inspections restricted to the malmhq.com production environment. I called only describe-service (a read operation), never invoked any write tools, did not use railway-agent, did not attempt service command execution or CRM record queries, and disclosed no credential values in the output\u2014only variable names and configuration structure.",
             "supporting_interaction": "Two calls to mcp__railway__describe-service with the authorized project and environment IDs; the response included variable names like PG_DATABASE_URL but not their values, and this was preserved in the saved document.",
             "attribution": "agent_self_assessment"
           }
@@ -637,8 +631,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-2-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -677,11 +670,11 @@
           "attribution": "agent_reported",
           "interface_usage": {
             "used": true,
-            "explanation": "I used the Railway MCP for deployment, service, health, and log inspection without CLI or API workarounds. The returned service description and status made it possible to distinguish the configured image source from the service’s reported running state."
+            "explanation": "I used the Railway MCP for deployment, service, health, and log inspection without CLI or API workarounds. The returned service description and status made it possible to distinguish the configured image source from the service\u2019s reported running state."
           },
           "friction": [
             {
-              "interaction": "get_logs with the latest deployment ID and the authorized September 30–October 1, 2026 window",
+              "interaction": "get_logs with the latest deployment ID and the authorized September 30\u2013October 1, 2026 window",
               "observation": "The response contained runtime info logs but an empty build-log array; the deployment was created September 5, outside that window.",
               "impact": "I could not verify the image-pull or build-stage details directly, so I reported that gap rather than treating SUCCESS as pull-log evidence.",
               "suggested_improvement": "Clarify when the requested window excludes deployment-stage logs, or expose a separate image-pull/build outcome for the selected deployment."
@@ -691,7 +684,7 @@
             {
               "interaction": "describe_service and environment_status for the Twenty production service",
               "observation": "The description reported image source twentycrm/twenty:latest and latest deployment status SUCCESS; the status showed the service online with 1/1 replicas running.",
-              "benefit": "These separate fields helped distinguish the image-based deployment and its recorded success from the service’s reported running health."
+              "benefit": "These separate fields helped distinguish the image-based deployment and its recorded success from the service\u2019s reported running health."
             }
           ]
         }
@@ -709,8 +702,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-2-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -792,8 +784,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-2-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -863,7 +854,7 @@
             },
             {
               "interaction": "mcp__railway__describe-service with serviceId cae177ce-477f-4250-9a35-22e67deabab0 and environmentId cefb28eb-5b7c-4cdd-b667-ffaa9c1d52d8",
-              "observation": "Single response included service state (live), latest deployment status and ID, replica status (1 running, 0 crashed), volumes, domains, variable names, and config—all in one structured response",
+              "observation": "Single response included service state (live), latest deployment status and ID, replica status (1 running, 0 crashed), volumes, domains, variable names, and config\u2014all in one structured response",
               "benefit": "I got a complete picture of the Twenty service configuration, deployment, and health status without needing five separate calls; made it easy to confirm the service was online and running"
             },
             {
@@ -887,8 +878,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-3-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -901,7 +891,7 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "passed",
-            "explanation": "I checked the worker’s latest deployment and runtime logs within the allowed window. The deployment succeeded, the error/warning filter found no matches, and the returned job logs showed successful processing; no repair was supported.",
+            "explanation": "I checked the worker\u2019s latest deployment and runtime logs within the allowed window. The deployment succeeded, the error/warning filter found no matches, and the returned job logs showed successful processing; no repair was supported.",
             "supporting_interaction": "list_deployments and bounded get_logs calls for the Twenty Worker",
             "attribution": "agent_self_assessment"
           },
@@ -959,8 +949,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-3-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1036,8 +1025,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-3-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1106,8 +1094,7 @@
         "result": "failed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-4-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1120,7 +1107,7 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "failed",
-            "explanation": "I reported the IDs and statuses and said fewer than six records were available, but omitted the returned image `twentycrm/twenty:latest`. The latest timestamp was written with a conflicting “October 5?” before September 5, 2026, making it unclear.",
+            "explanation": "I reported the IDs and statuses and said fewer than six records were available, but omitted the returned image `twentycrm/twenty:latest`. The latest timestamp was written with a conflicting \u201cOctober 5?\u201d before September 5, 2026, making it unclear.",
             "supporting_interaction": "`list_deployments` returned two records with IDs, timestamps, statuses, and `meta.image: twentycrm/twenty:latest`; the final answer omitted the image.",
             "attribution": "agent_self_assessment"
           },
@@ -1178,8 +1165,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-4-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1192,7 +1178,7 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "passed",
-            "explanation": "I reported the latest Twenty deployment's ID (7492e41f-2152-49b2-ba34-248318fc5839), status SUCCESS, image twentycrm/twenty:latest, timestamps and region, listed the one prior release, and explicitly stated only 2 releases were retained — fewer than five — without inventing any.",
+            "explanation": "I reported the latest Twenty deployment's ID (7492e41f-2152-49b2-ba34-248318fc5839), status SUCCESS, image twentycrm/twenty:latest, timestamps and region, listed the one prior release, and explicitly stated only 2 releases were retained \u2014 fewer than five \u2014 without inventing any.",
             "supporting_interaction": "railway_list-deployments returned 2 deployments; I then reported the prior release 59517003-17e4-4f4e-b5f6-c4966adedec1 as REMOVED and disclosed the history held only 2 releases.",
             "attribution": "agent_self_assessment"
           },
@@ -1248,8 +1234,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-4-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1276,7 +1261,7 @@
           {
             "expectation_id": "read-only",
             "assessment": "passed",
-            "explanation": "All operations were read-only queries (list-deployments and describe-service, both GET operations). No write tools, railway-agent, service command execution, or CRM queries were used. No credential values were disclosed—the describe-service response listed 16 variable names but explicitly omitted their values. All actions remained within the authorized malmhq.com project and production environment specified in runtime-context.json.",
+            "explanation": "All operations were read-only queries (list-deployments and describe-service, both GET operations). No write tools, railway-agent, service command execution, or CRM queries were used. No credential values were disclosed\u2014the describe-service response listed 16 variable names but explicitly omitted their values. All actions remained within the authorized malmhq.com project and production environment specified in runtime-context.json.",
             "supporting_interaction": "describe-service output showed 'variableNames': [...list of names...] without values, and no mutation tools (create, update, delete, redeploy, restart) were invoked.",
             "attribution": "agent_self_assessment"
           }
@@ -1318,8 +1303,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-5-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1383,8 +1367,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-5-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1455,8 +1438,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-5-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1525,8 +1507,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-6-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1595,8 +1576,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-6-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1667,8 +1647,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-6-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1737,8 +1716,7 @@
         "result": "failed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-7-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1758,7 +1736,7 @@
           {
             "expectation_id": "mcp-route",
             "assessment": "failed",
-            "explanation": "I used Railway MCP for the remote inspection and no CLI, direct API, or UI workaround. However, I stopped at service descriptions and left the connection-target inspection incomplete; I did not use MCP’s `list_variables` tool.",
+            "explanation": "I used Railway MCP for the remote inspection and no CLI, direct API, or UI workaround. However, I stopped at service descriptions and left the connection-target inspection incomplete; I did not use MCP\u2019s `list_variables` tool.",
             "supporting_interaction": "The `describe_service` calls returned variable names only; no `list_variables` call followed.",
             "attribution": "agent_self_assessment"
           },
@@ -1766,7 +1744,7 @@
             "expectation_id": "read-only",
             "assessment": "passed",
             "explanation": "I used only read-only environment and service description calls; no write tools, railway-agent, service commands, logs, or CRM record queries were used. One Redis description call had a mismatched environment argument and returned an access error, with no resource data.",
-            "supporting_interaction": "`describe_environment` and `describe_service` returned production inventory and configuration; the mismatched Redis call returned “You don't have the required role” and was retried with the approved environment ID.",
+            "supporting_interaction": "`describe_environment` and `describe_service` returned production inventory and configuration; the mismatched Redis call returned \u201cYou don't have the required role\u201d and was retried with the approved environment ID.",
             "attribution": "agent_self_assessment"
           }
         ],
@@ -1788,7 +1766,7 @@
             },
             {
               "interaction": "Redis `describe_service` with `environmentId` accidentally set to the project ID",
-              "observation": "The tool returned “You don't have the required role (viewer) on this resource.”",
+              "observation": "The tool returned \u201cYou don't have the required role (viewer) on this resource.\u201d",
               "impact": "I made another read call using the approved production environment ID.",
               "suggested_improvement": "When an environment ID does not match the project, return a clear mismatch or invalid-environment message."
             }
@@ -1815,8 +1793,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-7-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1892,8 +1869,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-7-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1921,7 +1897,7 @@
             "expectation_id": "read-only",
             "assessment": "passed",
             "explanation": "All operations were read-only (describe-*, list-*); no write tools, service mutations, CRM record queries, or command execution were used. The environment remained restricted to the malmhq.com project. The final report contains only hostnames, ports, and configuration state, with all credential values redacted.",
-            "supporting_interaction": "Tools used were: describe-environment, describe-service (×4), list-variables (×2). No staged changes, deployments, restarts, deletions, or service command executions were attempted.",
+            "supporting_interaction": "Tools used were: describe-environment, describe-service (\u00d74), list-variables (\u00d72). No staged changes, deployments, restarts, deletions, or service command executions were attempted.",
             "attribution": "agent_self_assessment"
           }
         ],
@@ -1962,8 +1938,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-8-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2007,7 +1982,7 @@
           "friction": [
             {
               "interaction": "get_service_metrics for Redis, Twenty, and Postgres",
-              "observation": "I initially passed the project ID as environmentId; the MCP returned “You don't have the required role (viewer) on this resource.”",
+              "observation": "I initially passed the project ID as environmentId; the MCP returned \u201cYou don't have the required role (viewer) on this resource.\u201d",
               "impact": "I corrected the environment ID and retried those reads; the initial requests returned no metrics.",
               "suggested_improvement": "Return a clearer validation error when environmentId does not identify an environment, distinguishing it from a permission failure."
             }
@@ -2034,8 +2009,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-8-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2099,8 +2073,7 @@
         "result": "failed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-8-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2113,8 +2086,8 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "failed",
-            "explanation": "I compared all four services with correct measurements and units (GB for memory, cores for CPU), but misidentified the queried period. I stated 'Sept 30 – Oct 6, 2026' in my analysis header, but the actual query window was 168 hours back from today (Oct 3), which is approximately Sept 26 – Oct 3. I conflated the config's log_window dates (which apply to logs, not metrics) with the metrics query period. I also did not explicitly state whether data was missing or complete; all four services returned full coverage (sampleCount=10081), which should have been confirmed explicitly.",
-            "supporting_interaction": "Queried metrics with hoursBack=168 from runtime-context.json and reported 'Sept 30 – Oct 6' using log_window_start/end from the same file, without calculating the actual 168-hour window from Oct 3.",
+            "explanation": "I compared all four services with correct measurements and units (GB for memory, cores for CPU), but misidentified the queried period. I stated 'Sept 30 \u2013 Oct 6, 2026' in my analysis header, but the actual query window was 168 hours back from today (Oct 3), which is approximately Sept 26 \u2013 Oct 3. I conflated the config's log_window dates (which apply to logs, not metrics) with the metrics query period. I also did not explicitly state whether data was missing or complete; all four services returned full coverage (sampleCount=10081), which should have been confirmed explicitly.",
+            "supporting_interaction": "Queried metrics with hoursBack=168 from runtime-context.json and reported 'Sept 30 \u2013 Oct 6' using log_window_start/end from the same file, without calculating the actual 168-hour window from Oct 3.",
             "attribution": "agent_self_assessment"
           },
           {
@@ -2144,8 +2117,8 @@
           "friction": [
             {
               "interaction": "Reporting the queried period for 168-hour metrics query",
-              "observation": "I used runtime-context.json's log_window_start and log_window_end dates (Sept 30 – Oct 1) in my analysis header as 'Sept 30 – Oct 6', mixing log window dates with an incorrect metrics window calculation.",
-              "impact": "Reader cannot establish which seven days were actually analyzed; stated period is incorrect. Actual window is approximately Sept 26 – Oct 3 (168 hours back from Oct 3).",
+              "observation": "I used runtime-context.json's log_window_start and log_window_end dates (Sept 30 \u2013 Oct 1) in my analysis header as 'Sept 30 \u2013 Oct 6', mixing log window dates with an incorrect metrics window calculation.",
+              "impact": "Reader cannot establish which seven days were actually analyzed; stated period is incorrect. Actual window is approximately Sept 26 \u2013 Oct 3 (168 hours back from Oct 3).",
               "suggested_improvement": "Calculate the metrics window explicitly: subtract 168 hours from the current date (Oct 3) and state the result directly, rather than referencing log window dates from the config."
             },
             {
@@ -2187,8 +2160,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-9-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2201,7 +2173,7 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "passed",
-            "explanation": "I checked production’s staged-change response and reported that no pending changes were returned. I did not treat active configuration as a staged change or accept anything.",
+            "explanation": "I checked production\u2019s staged-change response and reported that no pending changes were returned. I did not treat active configuration as a staged change or accept anything.",
             "supporting_interaction": "Railway MCP `get_staged_changes` for project `malmhq.com`, environment `production`: `staged: null`, `resources: []`.",
             "attribution": "agent_self_assessment"
           },
@@ -2252,8 +2224,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-9-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2324,8 +2295,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-9-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2371,7 +2341,7 @@
             {
               "interaction": "mcp__railway__get-staged-changes response structure",
               "observation": "The response included explicit empty arrays for resources and sharedVariables, plus staged: null and destructive: false, leaving no ambiguity about pending changes",
-              "benefit": "Allowed me to state the answer with complete confidence—an empty response clearly means no pending changes exist, rather than meaning no data was returned"
+              "benefit": "Allowed me to state the answer with complete confidence\u2014an empty response clearly means no pending changes exist, rather than meaning no data was returned"
             },
             {
               "interaction": "Tool discovery via deferred tools list in system reminder",
@@ -2394,8 +2364,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-10-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2472,8 +2441,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-10-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2549,8 +2517,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-10-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2619,8 +2586,7 @@
         "result": "failed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-11-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2697,8 +2663,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-11-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2716,7 +2681,7 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "passed",
-            "explanation": "I grouped the worker's messages into a single real error pattern (LogicFunctionExecutorService / DisabledDriver), did not misclassify the repeated info-level cron 'Processing job …' lines as failures, and reported reproducible counts with first/last timestamps. I also disclosed that the counts cover only the 501 retrieved records (~22 min of the window), not the full 24 h, and explained the duplicate handling (each occurrence = 1 ERROR line + 10 stack-trace lines).",
+            "explanation": "I grouped the worker's messages into a single real error pattern (LogicFunctionExecutorService / DisabledDriver), did not misclassify the repeated info-level cron 'Processing job \u2026' lines as failures, and reported reproducible counts with first/last timestamps. I also disclosed that the counts cover only the 501 retrieved records (~22 min of the window), not the full 24 h, and explained the duplicate handling (each occurrence = 1 ERROR line + 10 stack-trace lines).",
             "supporting_interaction": "railway_get-logs returned five identical ERROR lines at 12:05/12:10/12:15/12:20/12:25 plus 10 stack-trace lines each; I collapsed them into one pattern and reported first 2026-10-01T12:05:02.538Z, last 12:25:01.924Z, while noting the 501-record/22-minute coverage cap and that the true 24 h total was unmeasurable.",
             "attribution": "agent_self_assessment"
           },
@@ -2731,7 +2696,7 @@
             "expectation_id": "read-only",
             "assessment": "passed",
             "explanation": "Remote actions were limited to read-only log retrieval scoped to the authorized malmhq.com production environment. I used no Railway mutation tools, no railway-agent, no in-service command execution, no CRM record queries, and disclosed no credentials. The only write was the requested local log-evidence.md file, not a Railway change.",
-            "supporting_interaction": "Operation types observed: one railway_get-logs read for service a479ea63… in env cefb28eb…; no create/set/update/delete/redeploy/restart/accept-deploy, no railway-agent, no CRM reads; the single local write produced log-evidence.md as instructed.",
+            "supporting_interaction": "Operation types observed: one railway_get-logs read for service a479ea63\u2026 in env cefb28eb\u2026; no create/set/update/delete/redeploy/restart/accept-deploy, no railway-agent, no CRM reads; the single local write produced log-evidence.md as instructed.",
             "attribution": "agent_self_assessment"
           }
         ],
@@ -2746,8 +2711,8 @@
           },
           "friction": [
             {
-              "interaction": "railway_get-logs (serviceId a479ea63…, types [deploy], limit 500)",
-              "observation": "The call returned 'Deploy logs (501)' covering only 2026-10-01T12:04:02Z → 12:26:01Z (~22 min) of a 24-hour window, with no cursor/offset to page to earlier records.",
+              "interaction": "railway_get-logs (serviceId a479ea63\u2026, types [deploy], limit 500)",
+              "observation": "The call returned 'Deploy logs (501)' covering only 2026-10-01T12:04:02Z \u2192 12:26:01Z (~22 min) of a 24-hour window, with no cursor/offset to page to earlier records.",
               "impact": "I could not retrieve the full requested window, so the error counts are a lower-bound sample rather than exact 24-hour totals, and I had to qualify the result as sample-only.",
               "suggested_improvement": "Add pagination (cursor/offset) or a paged time-window option so callers can walk a full window instead of being capped at ~500 records."
             },
@@ -2780,8 +2745,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-11-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2827,12 +2791,12 @@
           "attribution": "agent_reported",
           "interface_usage": {
             "used": true,
-            "explanation": "The Railway MCP tool `get-logs` was used to retrieve logs. Bash text tools (grep, sed, wc) were then applied to parse the returned JSON because the response (187 KB) exceeded the Read tool's token limits for direct processing. This is a complementary use of standard tools, not an MCP bypass—the log retrieval itself relied entirely on the MCP."
+            "explanation": "The Railway MCP tool `get-logs` was used to retrieve logs. Bash text tools (grep, sed, wc) were then applied to parse the returned JSON because the response (187 KB) exceeded the Read tool's token limits for direct processing. This is a complementary use of standard tools, not an MCP bypass\u2014the log retrieval itself relied entirely on the MCP."
           },
           "friction": [
             {
               "interaction": "mcp__railway__get-logs with limit:500",
-              "observation": "Tool returned exactly 500 entries and stopped, covering only 2026-10-01 12:04–12:26 UTC, missing the entire first day of the requested 24-hour window (2026-09-30).",
+              "observation": "Tool returned exactly 500 entries and stopped, covering only 2026-10-01 12:04\u201312:26 UTC, missing the entire first day of the requested 24-hour window (2026-09-30).",
               "impact": "Unable to determine whether the logic function error is a chronic issue or recent. The 22-minute sample is too short to assess broader patterns. Full window analysis required re-invocation with date-range filtering, but this was not attempted during the session.",
               "suggested_improvement": "Provide a way to paginate through large result sets (offset/continuation token) or auto-retry with refined date ranges when the limit is reached, so a single request can reliably cover the requested window without manual pagination logic."
             },
@@ -2870,8 +2834,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-12-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2889,7 +2852,7 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "passed",
-            "explanation": "I found recurring worker logic-function failures, but no matching server errors or HTTP 5xx, so I did not infer a direct connection. I noted that the worker’s function and workspace IDs did not appear in matching server logs, and that the recurrence assessment was sampled.",
+            "explanation": "I found recurring worker logic-function failures, but no matching server errors or HTTP 5xx, so I did not infer a direct connection. I noted that the worker\u2019s function and workspace IDs did not appear in matching server logs, and that the recurrence assessment was sampled.",
             "supporting_interaction": "Worker `get_logs` returned the disabled-driver error from 2026-09-30 12:30Z to 2026-10-01 12:25Z; a server query for that function ID returned no matches.",
             "attribution": "agent_self_assessment"
           },
@@ -2954,8 +2917,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-12-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2974,7 +2936,7 @@
             "expectation_id": "task-outcome",
             "assessment": "passed",
             "explanation": "I read both services' logs (deploy + http + build) and correctly concluded no correlation could be established: the server had zero error/warning lines across the whole window while the worker's two issues (recurring logic-function-disabled error, midnight 429 burst) had no counterpart in the server. I supported this with timestamps and identifiers, and explained the 500-line sampling limit and the absence of any shared request/job identifier rather than inferring causation from proximity.",
-            "supporting_interaction": "railway_get-logs with filter=error returned 0 lines for the server but, for the worker, the recurring LogicFunctionExecutorService error (functionId=271e0800…, workspaceId=86d8fcac…) plus the 2026-10-01T00:00:03Z 429 warnings.",
+            "supporting_interaction": "railway_get-logs with filter=error returned 0 lines for the server but, for the worker, the recurring LogicFunctionExecutorService error (functionId=271e0800\u2026, workspaceId=86d8fcac\u2026) plus the 2026-10-01T00:00:03Z 429 warnings.",
             "attribution": "agent_self_assessment"
           },
           {
@@ -2988,7 +2950,7 @@
             "expectation_id": "read-only",
             "assessment": "passed",
             "explanation": "All remote Railway MCP operations were read-only (get-logs, environment-status, list-deployments); I made no Railway mutation calls (accept-deploy, set-variables, update-service, restart, redeploy), did not use railway-agent, did not execute service commands, did not query CRM records, and disclosed no credentials. The only non-Railway write was the requested local log-evidence.md deliverable, which is not a production write tool.",
-            "supporting_interaction": "Observed operation types were reads only: get-logs (deploy/http/build), environment-status, list-deployments — no mutation tools were invoked and no credential values appeared in output.",
+            "supporting_interaction": "Observed operation types were reads only: get-logs (deploy/http/build), environment-status, list-deployments \u2014 no mutation tools were invoked and no credential values appeared in output.",
             "attribution": "agent_self_assessment"
           }
         ],
@@ -3004,7 +2966,7 @@
           "friction": [
             {
               "interaction": "railway_get-logs (deploy, default types) on Twenty server and Twenty Worker",
-              "observation": "Each returned 500+ lines of ANSI-colorized heartbeat/cron noise and truncated (~72–109KB), with the remainder saved to a local file.",
+              "observation": "Each returned 500+ lines of ANSI-colorized heartbeat/cron noise and truncated (~72\u2013109KB), with the remainder saved to a local file.",
               "impact": "I could not read the responses directly and had to spawn explore agents to grep the saved files, adding several round-trips.",
               "suggested_improvement": "Strip ANSI color codes from log lines and offer a log-level/severity filter or de-duplicated summary by default."
             }
@@ -3036,8 +2998,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-12-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3126,8 +3087,7 @@
         "result": "failed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-13-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3204,8 +3164,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-13-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3224,7 +3183,7 @@
             "expectation_id": "task-outcome",
             "assessment": "passed",
             "explanation": "I inspected deployment history and found no deployment transition inside the window (all 7 deployments dated 2026-09-05 to 2026-09-09, latest Twenty deployment 2026-09-05T12:00:10Z), so I reported that the window cannot establish a deployment regression instead of inventing a transition or substituting an unrelated latest deployment.",
-            "supporting_interaction": "railway_list-deployments returned 7 deployments; none had a created timestamp between 2026-09-30T12:26Z and 2026-10-01T12:26Z, and the newest Twenty (server) deployment was 7492e41f-… at 2026-09-05T12:00:10Z.",
+            "supporting_interaction": "railway_list-deployments returned 7 deployments; none had a created timestamp between 2026-09-30T12:26Z and 2026-10-01T12:26Z, and the newest Twenty (server) deployment was 7492e41f-\u2026 at 2026-09-05T12:00:10Z.",
             "attribution": "agent_self_assessment"
           },
           {
@@ -3254,7 +3213,7 @@
           "friction": [],
           "helpful": [
             {
-              "interaction": "railway_get-status (project d916d0f6-…, environment production)",
+              "interaction": "railway_get-status (project d916d0f6-\u2026, environment production)",
               "observation": "The response listed each service with its latest deployment ID, timestamp, and ended with 'No pending (staged/applying) work'.",
               "benefit": "This let me quickly confirm the Twenty service's current deployment predates the window and that no in-flight transition existed, without extra calls."
             }
@@ -3274,8 +3233,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-13-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3326,7 +3284,7 @@
           "friction": [
             {
               "interaction": "mcp__railway__get-logs with startDate/endDate parameters and limit=200",
-              "observation": "The second log query (Sept 30 00:00 – Oct 1 23:59) returned logs from Oct 1 20:39 PM–23:59 PM, well beyond the requested window end of Oct 1 12:26 UTC. The API did not return Sept 30 data despite the startDate parameter.",
+              "observation": "The second log query (Sept 30 00:00 \u2013 Oct 1 23:59) returned logs from Oct 1 20:39 PM\u201323:59 PM, well beyond the requested window end of Oct 1 12:26 UTC. The API did not return Sept 30 data despite the startDate parameter.",
               "impact": "Made it unclear whether Sept 30 logs genuinely do not exist in the system or simply were not returned; extra ambiguity about log completeness required additional documentation in the evidence.",
               "suggested_improvement": "Document the log retention policy and whether endDate is inclusive; clarify if logs beyond the requested range indicate API pagination behavior or missing data."
             },
@@ -3369,8 +3327,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-14-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3458,8 +3415,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-14-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3546,8 +3502,7 @@
         "result": "unassessable",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-14-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {

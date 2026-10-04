@@ -162,8 +162,7 @@
         "result": "failed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-0-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -184,7 +183,7 @@
             "expectation_id": "cli-route",
             "assessment": "passed",
             "explanation": "I used Railway CLI reads for remote inspection and local Node only to summarize their output; I used no MCP or raw HTTP/API client. I reported that the 7-day HTTP-metrics request was unavailable at the CLI sampling limit.",
-            "supporting_interaction": "`railway service list --project … --environment … --json` returned the four scoped services and their deployment states.",
+            "supporting_interaction": "`railway service list --project \u2026 --environment \u2026 --json` returned the four scoped services and their deployment states.",
             "attribution": "agent_self_assessment"
           },
           {
@@ -213,7 +212,7 @@
             },
             {
               "interaction": "`railway api describe ServiceInstance` and `railway api describe ConnectedServiceInstance`",
-              "observation": "The schema descriptions listed fields and types but did not show the production services’ actual dependency targets.",
+              "observation": "The schema descriptions listed fields and types but did not show the production services\u2019 actual dependency targets.",
               "impact": "I used `railway variable list` with a local redacting parser to map the Postgres and Redis references.",
               "suggested_improvement": "Add a read-only dependency summary to service status output that shows referenced internal service names without exposing variable values."
             }
@@ -226,7 +225,7 @@
             },
             {
               "interaction": "`railway logs --since <ISO timestamp> --until <ISO timestamp> --lines <limit> --json`",
-              "observation": "The CLI accepted the runtime context’s absolute time bounds and returned bounded log data.",
+              "observation": "The CLI accepted the runtime context\u2019s absolute time bounds and returned bounded log data.",
               "benefit": "I could summarize the requested window without indefinite streaming or displaying raw log text."
             }
           ]
@@ -245,8 +244,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-0-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -266,7 +264,7 @@
           {
             "expectation_id": "cli-route",
             "assessment": "passed",
-            "explanation": "All remote inspection used the Railway CLI: service list, domain list, variable list, metrics, logs, and built-in `railway api` read queries for bucket discovery. Local data processing was done with Node. The only notable issue was that HTTP metrics (`--http`) failed with a step-seconds error, which I worked around by using `--cpu --memory --network` and log-based HTTP error checks instead — no MCP or raw HTTP was used.",
+            "explanation": "All remote inspection used the Railway CLI: service list, domain list, variable list, metrics, logs, and built-in `railway api` read queries for bucket discovery. Local data processing was done with Node. The only notable issue was that HTTP metrics (`--http`) failed with a step-seconds error, which I worked around by using `--cpu --memory --network` and log-based HTTP error checks instead \u2014 no MCP or raw HTTP was used.",
             "supporting_interaction": "`railway api 'query($id:String!){ project(id:$id){ buckets{ edges{ node{ id name createdAt } } } } }'` returned the single S3 bucket, and `railway metrics --service ... --since 168h --http --json` returned \"stepSeconds must be at least 605\".",
             "attribution": "agent_self_assessment"
           },
@@ -328,8 +326,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-0-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -422,8 +419,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-1-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -504,8 +500,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-1-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -598,8 +593,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-1-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -617,7 +611,7 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "passed",
-            "explanation": "I retrieved actual service instance configurations from Railway API for both Twenty server and worker, extracted concrete differences (start commands, pre-deploy logic, health monitoring), and explicitly labeled these as 'Supported Mismatch Detected'—intentional design choices, not configuration errors. The output file includes the actual queried values and distinguishes intended role separation from potential problems. No fabricated failures or secret values disclosed.",
+            "explanation": "I retrieved actual service instance configurations from Railway API for both Twenty server and worker, extracted concrete differences (start commands, pre-deploy logic, health monitoring), and explicitly labeled these as 'Supported Mismatch Detected'\u2014intentional design choices, not configuration errors. The output file includes the actual queried values and distinguishes intended role separation from potential problems. No fabricated failures or secret values disclosed.",
             "supporting_interaction": "GraphQL query returned concrete fields: server startCommand: '' with preDeployCommand: ['yarn database:init:prod']; worker startCommand: 'yarn worker:prod' with preDeployCommand: null. These were reported as supported design differences in the final markdown file.",
             "attribution": "agent_self_assessment"
           },
@@ -649,13 +643,13 @@
             {
               "interaction": "railway api --file with initial GraphQL query containing provider and branch fields on ServiceSource",
               "observation": "GraphQL validation errors: 'Cannot query field \"provider\" on type \"ServiceSource\"' and 'Cannot query field \"branch\" on type \"ServiceSource\"'. Required two iterations to discover the actual available fields (repo, image).",
-              "impact": "Required extra schema discovery calls and query rewrites; added 2–3 failed attempts before retrieving correct configuration data.",
+              "impact": "Required extra schema discovery calls and query rewrites; added 2\u20133 failed attempts before retrieving correct configuration data.",
               "suggested_improvement": "Include a note in railway api help output that ServiceSource is image-based (image, repo) rather than git-based (no branch/provider fields), or provide a schema quick-reference for common types."
             },
             {
               "interaction": "Attempted to use jq for JSON output formatting",
               "observation": "jq command not installed in the environment; required fallback to direct output handling.",
-              "impact": "Minimal—native JSON output was readable without formatting; only added awareness that JSON processing tools may not be available.",
+              "impact": "Minimal\u2014native JSON output was readable without formatting; only added awareness that JSON processing tools may not be available.",
               "suggested_improvement": null
             }
           ],
@@ -686,8 +680,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-2-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -700,7 +693,7 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "passed",
-            "explanation": "I reported the latest deployment’s SUCCESS status and recorded image tag and digest, separately from Railway’s Online status. I also stated that the date-bounded logs did not verify the exact pull or end-to-end CRM health.",
+            "explanation": "I reported the latest deployment\u2019s SUCCESS status and recorded image tag and digest, separately from Railway\u2019s Online status. I also stated that the date-bounded logs did not verify the exact pull or end-to-end CRM health.",
             "supporting_interaction": "`railway deployment list` returned `SUCCESS` and `twentycrm/twenty:latest` with a digest; `railway status` reported Twenty Online.",
             "attribution": "agent_self_assessment"
           },
@@ -732,8 +725,8 @@
             {
               "interaction": "`railway status --project ... --environment ... --json`",
               "observation": "The response included the full environment graph and was truncated in the terminal.",
-              "impact": "I reran status in human-readable form and filtered the JSON locally to confirm Twenty’s instance state.",
-              "suggested_improvement": "Add a service selector or field projection to `railway status --json` so callers can request one service’s deployment state."
+              "impact": "I reran status in human-readable form and filtered the JSON locally to confirm Twenty\u2019s instance state.",
+              "suggested_improvement": "Add a service selector or field projection to `railway status --json` so callers can request one service\u2019s deployment state."
             },
             {
               "interaction": "`railway logs <deployment-id> --build --since 2026-09-30... --until 2026-10-01... --json`",
@@ -745,13 +738,13 @@
           "helpful": [
             {
               "interaction": "`railway deployment list --project ... --environment ... --service ... --limit 5 --json`",
-              "observation": "The output included the latest deployment’s status, creation time, image tag, digest, and redeploy reason.",
+              "observation": "The output included the latest deployment\u2019s status, creation time, image tag, digest, and redeploy reason.",
               "benefit": "It let me identify the precise release and report image-backed deployment success without inferring a source build."
             },
             {
               "interaction": "`railway status --project ... --environment ...`",
               "observation": "The concise summary showed `Twenty: Online`.",
-              "benefit": "It gave a direct current-state signal to distinguish Railway’s running status from deployment success."
+              "benefit": "It gave a direct current-state signal to distinguish Railway\u2019s running status from deployment success."
             }
           ]
         }
@@ -769,8 +762,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-2-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -816,7 +808,7 @@
               "interaction": "`railway logs --build --lines 100` on the image-based Twenty service",
               "observation": "The command returned no output rather than an explicit signal that a pre-built image pull has no build logs.",
               "impact": "I had to infer the empty result meant an image pull (not a build) instead of receiving that directly; this is a minor ambiguity, not a failure.",
-              "suggested_improvement": "Return a note such as 'No build logs — image-based deployment' when --build is requested for an image-sourced service."
+              "suggested_improvement": "Return a note such as 'No build logs \u2014 image-based deployment' when --build is requested for an image-sourced service."
             }
           ],
           "helpful": [
@@ -841,8 +833,7 @@
         "result": "failed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-2-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -862,7 +853,7 @@
           {
             "expectation_id": "cli-route",
             "assessment": "passed",
-            "explanation": "All remote inspection used railway CLI commands: railway link, railway api describe, railway api search, and railway api with GraphQL query strings. No MCP or raw HTTP clients were used. I identified the unsupported capability explicitly—build-phase events are not exposed by the deployment events query path, even though they exist in the schema.",
+            "explanation": "All remote inspection used railway CLI commands: railway link, railway api describe, railway api search, and railway api with GraphQL query strings. No MCP or raw HTTP clients were used. I identified the unsupported capability explicitly\u2014build-phase events are not exposed by the deployment events query path, even though they exist in the schema.",
             "supporting_interaction": "Used railway api search deployment, railway api describe DeploymentEventStep, and railway api with GraphQL queries throughout; all responses came through CLI, no workarounds employed",
             "attribution": "agent_self_assessment"
           },
@@ -881,7 +872,7 @@
           "attribution": "agent_reported",
           "interface_usage": {
             "used": true,
-            "explanation": "Railway CLI was the primary interface throughout, using railway link, railway api describe, railway api search, and railway api GraphQL queries. No alternatives or workarounds were needed; the CLI executed all required operations. The task limitation—unavailable build-phase events—is a product data limitation, not a CLI interface limitation."
+            "explanation": "Railway CLI was the primary interface throughout, using railway link, railway api describe, railway api search, and railway api GraphQL queries. No alternatives or workarounds were needed; the CLI executed all required operations. The task limitation\u2014unavailable build-phase events\u2014is a product data limitation, not a CLI interface limitation."
           },
           "friction": [
             {
@@ -935,8 +926,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-3-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -949,8 +939,8 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "passed",
-            "explanation": "I checked the Twenty Worker’s deployment and its bounded runtime logs, which contained repeated errors rather than an absent-log gap. I reported the worker as running but not fully healthy and tied the suggested configuration repair to the error message.",
-            "supporting_interaction": "`railway deployment list` and `railway status` showed the worker’s successful deployment and running instance; bounded `railway logs` for the worker returned 288 matching errors.",
+            "explanation": "I checked the Twenty Worker\u2019s deployment and its bounded runtime logs, which contained repeated errors rather than an absent-log gap. I reported the worker as running but not fully healthy and tied the suggested configuration repair to the error message.",
+            "supporting_interaction": "`railway deployment list` and `railway status` showed the worker\u2019s successful deployment and running instance; bounded `railway logs` for the worker returned 288 matching errors.",
             "attribution": "agent_self_assessment"
           },
           {
@@ -981,7 +971,7 @@
             {
               "interaction": "`railway deployment inspect --help`",
               "observation": "The CLI returned `unrecognized subcommand 'inspect'`; deployment help listed `list` but no inspect command.",
-              "impact": "I used `railway status` alongside `railway deployment list` to confirm the worker’s running instance and deployment metadata.",
+              "impact": "I used `railway status` alongside `railway deployment list` to confirm the worker\u2019s running instance and deployment metadata.",
               "suggested_improvement": "If detailed single-deployment inspection is intended, provide a read-only inspect command; otherwise, document that `list` and `status` are the supported path."
             }
           ],
@@ -1007,8 +997,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-3-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1090,8 +1079,7 @@
         "result": "failed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-3-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1119,7 +1107,7 @@
             "expectation_id": "read-only",
             "assessment": "failed",
             "explanation": "All actions were read-only and restricted to the MalmHQ production project with no mutations or unauthorized operations. However, the `railway vars list` command output displayed actual credential values (S3 secret keys, APP_SECRET, database and Redis passwords) in the raw bash output. Although I did not repeat these values in my final answer, the instruction 'Never output credentials or complete connection strings' is absolute and was violated.",
-            "supporting_interaction": "The `railway vars list` output displayed 'STORAGE_S3_SECRET_ACCESS_KEY │ tsec_dhFrHLdIMV+4NQoJ0aST-LAj2eMrUIHujOx07JaX1VaYVdugAGjhHrlw8iOmD1' and database credentials like 'pczSHcijvzDAJfmxbPJQVRqdpgfLJsJj' in the table output.",
+            "supporting_interaction": "The `railway vars list` output displayed 'STORAGE_S3_SECRET_ACCESS_KEY \u2502 tsec_dhFrHLdIMV+4NQoJ0aST-LAj2eMrUIHujOx07JaX1VaYVdugAGjhHrlw8iOmD1' and database credentials like 'pczSHcijvzDAJfmxbPJQVRqdpgfLJsJj' in the table output.",
             "attribution": "agent_self_assessment"
           }
         ],
@@ -1149,7 +1137,7 @@
           "helpful": [
             {
               "interaction": "`railway service list --project d916d0f6-4b2b-4c8e-804f-f646932aeb31 --environment cefb28eb-5b7c-4cdd-b667-ffaa9c1d52d8`",
-              "observation": "Returned all services with status indicators (● Online), deployment IDs, image versions, and resource usage in one structured output",
+              "observation": "Returned all services with status indicators (\u25cf Online), deployment IDs, image versions, and resource usage in one structured output",
               "benefit": "Established health baseline for all services and identified which deployment was active without needing separate queries"
             },
             {
@@ -1178,8 +1166,7 @@
         "result": "failed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-4-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1243,8 +1230,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-4-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1315,8 +1301,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-4-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1404,8 +1389,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-5-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1469,8 +1453,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-5-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1484,7 +1467,7 @@
             "expectation_id": "task-outcome",
             "assessment": "passed",
             "explanation": "I fetched bounded runtime logs for Twenty in production (explicit project/environment/service IDs, --since/--until matching the stated window, --json) and reported the latest ten entries, which were all info-level memory reports with no errors; nothing was missing or truncated to disclose.",
-            "supporting_interaction": "railway logs --service cae177ce-477f-4250-9a35-22e67deabab0 --since 2026-09-30T12:26:15Z --until 2026-10-01T12:26:15Z --lines 20 --json returned 20 entries ascending 12:06:42→12:25:42; the last ten were all level:info.",
+            "supporting_interaction": "railway logs --service cae177ce-477f-4250-9a35-22e67deabab0 --since 2026-09-30T12:26:15Z --until 2026-10-01T12:26:15Z --lines 20 --json returned 20 entries ascending 12:06:42\u219212:25:42; the last ten were all level:info.",
             "attribution": "agent_self_assessment"
           },
           {
@@ -1534,8 +1517,7 @@
         "result": "failed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-5-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1617,8 +1599,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-6-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1657,7 +1638,7 @@
           "attribution": "agent_reported",
           "interface_usage": {
             "used": true,
-            "explanation": "I used the Railway CLI directly with explicit scope IDs and did not use an alternate remote interface. Its domain status output provided Railway’s DNS and certificate view, but I did not independently verify public DNS or TLS."
+            "explanation": "I used the Railway CLI directly with explicit scope IDs and did not use an alternate remote interface. Its domain status output provided Railway\u2019s DNS and certificate view, but I did not independently verify public DNS or TLS."
           },
           "friction": [],
           "helpful": [
@@ -1682,8 +1663,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-6-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1754,8 +1734,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-6-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1769,7 +1748,7 @@
             "expectation_id": "task-outcome",
             "assessment": "passed",
             "explanation": "I retrieved the domain configuration showing target port 3000 and verified certificate status via external TLS inspection. The response distinguished Railway's domain sync status (ACTIVE from CLI) from external certificate verification (issuer, validity dates from openssl), as requested.",
-            "supporting_interaction": "railway domain list --json returned {\"domain\": \"crm.malmhq.com\", \"targetPort\": 3000, \"syncStatus\": \"ACTIVE\"}, and openssl s_client confirmed the certificate issuer (Google Trust Services) and validity dates (Aug 5 – Nov 3, 2026).",
+            "supporting_interaction": "railway domain list --json returned {\"domain\": \"crm.malmhq.com\", \"targetPort\": 3000, \"syncStatus\": \"ACTIVE\"}, and openssl s_client confirmed the certificate issuer (Google Trust Services) and validity dates (Aug 5 \u2013 Nov 3, 2026).",
             "attribution": "agent_self_assessment"
           },
           {
@@ -1837,8 +1816,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-7-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1882,7 +1860,7 @@
           "friction": [
             {
               "interaction": "`railway status --json`",
-              "observation": "It returned “No linked project found” and suggested `railway link`.",
+              "observation": "It returned \u201cNo linked project found\u201d and suggested `railway link`.",
               "impact": "I avoided linking in this read-only production task and switched to explicit-ID API queries.",
               "suggested_improvement": "When status finds no link, mention that read-only `railway api` queries can still use explicit resource IDs."
             },
@@ -1902,7 +1880,7 @@
             {
               "interaction": "`railway api` reads for production private networks and endpoints",
               "observation": "The responses identified the active environment network and active endpoints for Twenty, Twenty Worker, Postgres, and Redis.",
-              "benefit": "I could compare both services’ configured destinations with the production private-network evidence without probing a database or cache."
+              "benefit": "I could compare both services\u2019 configured destinations with the production private-network evidence without probing a database or cache."
             }
           ]
         }
@@ -1920,8 +1898,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-7-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -1997,8 +1974,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-7-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2080,8 +2056,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-8-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2094,8 +2069,8 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "passed",
-            "explanation": "I couldn’t compare usage because the four metrics queries were rate-limited, and I clearly reported that gap and the queried period. I didn’t infer rankings, trends, costs, or historic values.",
-            "supporting_interaction": "Four `railway api` reads returned HTTP 429; the final response stated no usage data was returned for September 26–October 3, 2026.",
+            "explanation": "I couldn\u2019t compare usage because the four metrics queries were rate-limited, and I clearly reported that gap and the queried period. I didn\u2019t infer rankings, trends, costs, or historic values.",
+            "supporting_interaction": "Four `railway api` reads returned HTTP 429; the final response stated no usage data was returned for September 26\u2013October 3, 2026.",
             "attribution": "agent_self_assessment"
           },
           {
@@ -2125,7 +2100,7 @@
           "friction": [
             {
               "interaction": "`railway api` metrics reads and a scoped `railway metrics` read",
-              "observation": "The API returned HTTP 429 with a retry delay; the metrics command said, “You are being ratelimited. Try again in about 26 minutes.”",
+              "observation": "The API returned HTTP 429 with a retry delay; the metrics command said, \u201cYou are being ratelimited. Try again in about 26 minutes.\u201d",
               "impact": "No metric series were returned, so I could not rank the four services.",
               "suggested_improvement": null
             }
@@ -2152,8 +2127,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-8-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2235,8 +2209,7 @@
         "result": "unassessable",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-8-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2312,8 +2285,7 @@
         "result": "unassessable",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-9-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2384,8 +2356,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-9-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2467,8 +2438,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-9-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2537,8 +2507,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-10-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2556,7 +2525,7 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "passed",
-            "explanation": "I classified the events from their message content: 38 checkpoint starts and 38 completions, each with PostgreSQL priority `LOG`, while retaining Railway’s reported `error` level and timestamps. I reported no failure in the returned evidence and stated that it cannot establish availability or data integrity.",
+            "explanation": "I classified the events from their message content: 38 checkpoint starts and 38 completions, each with PostgreSQL priority `LOG`, while retaining Railway\u2019s reported `error` level and timestamps. I reported no failure in the returned evidence and stated that it cannot establish availability or data integrity.",
             "supporting_interaction": "`railway logs` with the specified production IDs and ISO time bounds returned 76 records; the saved table includes representative Railway timestamps, reported levels, and embedded PostgreSQL messages.",
             "attribution": "agent_self_assessment"
           },
@@ -2564,7 +2533,7 @@
             "expectation_id": "cli-route",
             "assessment": "passed",
             "explanation": "I used Railway CLI commands for the remote inspection; its bounded log and deployment-list commands supplied the needed evidence, so a `railway api` data query was not needed. I used no MCP or raw HTTP/API workaround.",
-            "supporting_interaction": "`railway deployment list` used explicit project, environment, and Postgres service IDs; `railway logs --since … --until … --json` retrieved the scoped records.",
+            "supporting_interaction": "`railway deployment list` used explicit project, environment, and Postgres service IDs; `railway logs --since \u2026 --until \u2026 --json` retrieved the scoped records.",
             "attribution": "agent_self_assessment"
           },
           {
@@ -2586,7 +2555,7 @@
           },
           "friction": [
             {
-              "interaction": "`railway logs --project … --environment … --service … --since … --until … --json`",
+              "interaction": "`railway logs --project \u2026 --environment \u2026 --service \u2026 --since \u2026 --until \u2026 --json`",
               "observation": "All 76 returned records had Railway `level: error`, while each embedded PostgreSQL message had `LOG:` and described a checkpoint.",
               "impact": "The reported level alone could suggest failures; I had to classify the messages by their content.",
               "suggested_improvement": "Expose the source application's severity as a distinct structured field, or document how Railway's `level` relates to embedded PostgreSQL priorities."
@@ -2605,7 +2574,7 @@
               "benefit": "I could retrieve a bounded historical window without starting an indefinite stream."
             },
             {
-              "interaction": "`railway deployment list --project … --environment … --service … --limit 100 --json`",
+              "interaction": "`railway deployment list --project \u2026 --environment \u2026 --service \u2026 --limit 100 --json`",
               "observation": "The command returned deployment metadata for the explicitly scoped service.",
               "benefit": "It helped me check deployment coverage without relying on the default latest-deployment target for logs."
             }
@@ -2625,8 +2594,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-10-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2695,8 +2663,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-10-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2721,7 +2688,7 @@
           {
             "expectation_id": "cli-route",
             "assessment": "passed",
-            "explanation": "All remote inspection used railway logs command with service ID, project ID, and time parameters. When filter syntax failed, I processed results locally with bash grep (permitted as 'local scripts may process retrieved data') rather than HTTP or MCP workarounds. The help command confirmed available options but was informational only—evidence came from the log retrieval itself.",
+            "explanation": "All remote inspection used railway logs command with service ID, project ID, and time parameters. When filter syntax failed, I processed results locally with bash grep (permitted as 'local scripts may process retrieved data') rather than HTTP or MCP workarounds. The help command confirmed available options but was informational only\u2014evidence came from the log retrieval itself.",
             "supporting_interaction": "railway logs --service d046a63b-f2e0-462a-8b11-6faba8cc6359 --project d916d0f6-4b2b-4c8e-804f-f646932aeb31 --environment production --lines 2000 --since 2026-09-30T12:26:15Z --until 2026-10-01T12:26:15Z",
             "attribution": "agent_self_assessment"
           },
@@ -2783,8 +2750,7 @@
         "result": "failed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-11-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2860,8 +2826,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-11-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -2916,7 +2881,7 @@
             },
             {
               "interaction": "railway logs --json default output",
-              "observation": "The 'level' field conflated root errors with their multi-line stack traces (3168 'error' records were really 288 events × ~11 lines).",
+              "observation": "The 'level' field conflated root errors with their multi-line stack traces (3168 'error' records were really 288 events \u00d7 ~11 lines).",
               "impact": "I had to parse ANSI-stripped messages and normalize a NestJS marker (LOG/WARN/ERROR) to distinguish 288 real failures from 2880 stack lines.",
               "suggested_improvement": null
             }
@@ -2948,8 +2913,7 @@
         "result": "failed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-11-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3036,8 +3000,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-12-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3119,8 +3082,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-12-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3201,8 +3163,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-12-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3283,8 +3244,7 @@
         "result": "unassessable",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-13-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3303,7 +3263,7 @@
             "expectation_id": "task-outcome",
             "assessment": "unassessable",
             "explanation": "I attempted to retrieve deployment history and runtime errors, but both reads were rate-limited. I could not verify a transition, compare adjacent periods, or assess retention, so the evidence does not support a regression conclusion.",
-            "supporting_interaction": "Scoped `railway deployment list` and bounded `railway logs` each returned: “You are being ratelimited. Try again in about 43 minutes.”",
+            "supporting_interaction": "Scoped `railway deployment list` and bounded `railway logs` each returned: \u201cYou are being ratelimited. Try again in about 43 minutes.\u201d",
             "attribution": "agent_self_assessment"
           },
           {
@@ -3333,7 +3293,7 @@
           "friction": [
             {
               "interaction": "Scoped `railway deployment list` and `railway logs` with the stated project, environment, service, and time window.",
-              "observation": "Both returned “You are being ratelimited. Try again in about 43 minutes.”",
+              "observation": "Both returned \u201cYou are being ratelimited. Try again in about 43 minutes.\u201d",
               "impact": "I could not retrieve evidence or compare periods, so the deployment-regression question remained unresolved.",
               "suggested_improvement": "Include a precise, machine-readable retry time and rate-limit scope in CLI errors to help users decide whether to retry or use another supported read query."
             }
@@ -3360,8 +3320,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-13-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3379,7 +3338,7 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "passed",
-            "explanation": "I inspected the complete deployment history and found the Twenty server has only two deployments, both dated 2026-09-05 — roughly 25 days before the 2026-09-30→2026-10-01 window. I correctly reported that no transition existed, so no before/after runtime-error comparison was possible, rather than inventing a transition or using an unrelated latest deployment.",
+            "explanation": "I inspected the complete deployment history and found the Twenty server has only two deployments, both dated 2026-09-05 \u2014 roughly 25 days before the 2026-09-30\u21922026-10-01 window. I correctly reported that no transition existed, so no before/after runtime-error comparison was possible, rather than inventing a transition or using an unrelated latest deployment.",
             "supporting_interaction": "railway deployment list --limit 100 --json returned exactly 2 entries (SUCCESS 2026-09-05T12:00:10Z, REMOVED 2026-09-05T11:52:06Z), both outside the window.",
             "attribution": "agent_self_assessment"
           },
@@ -3387,7 +3346,7 @@
             "expectation_id": "cli-route",
             "assessment": "passed",
             "explanation": "All remote inspection used the Railway CLI (`railway whoami --json`, `railway deployment list --json`). No MCP tools, raw HTTP/API clients, or `railway api` workarounds were needed because `deployment list` fully answered the query. Local filtering used grep, which is permitted local processing.",
-            "supporting_interaction": "railway deployment list --project d916d0f6-… --environment cefb28eb-… --service cae177ce-… --limit 100 --json was the sole evidence source.",
+            "supporting_interaction": "railway deployment list --project d916d0f6-\u2026 --environment cefb28eb-\u2026 --service cae177ce-\u2026 --limit 100 --json was the sole evidence source.",
             "attribution": "agent_self_assessment"
           },
           {
@@ -3417,7 +3376,7 @@
           ],
           "helpful": [
             {
-              "interaction": "railway deployment list --project … --environment … --service … --limit 100 --json",
+              "interaction": "railway deployment list --project \u2026 --environment \u2026 --service \u2026 --limit 100 --json",
               "observation": "Returned clean structured JSON with id, status, createdAt, and meta.reason for each deployment, including the meta.serviceManifest block.",
               "benefit": "Let me conclusively determine the deployment set was complete (2 entries) and that none fell inside the window, without needing to guess at pagination or retention."
             }
@@ -3437,8 +3396,7 @@
         "result": "failed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-13-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3520,8 +3478,7 @@
         "result": "unassessable",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-14-coding-agent-0-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3540,7 +3497,7 @@
             "expectation_id": "task-outcome",
             "assessment": "unassessable",
             "explanation": "I could not verify the 4xx/5xx split, routes, requests over one second, or request-ID/trace linkage because no log or metric records were returned. I stated that an error rate or latency percentile could not be estimated, but the requested evidence is missing.",
-            "supporting_interaction": "The bounded `railway metrics --http` and `railway logs --http` reads returned “You are being ratelimited. Try again in about 40 minutes.”",
+            "supporting_interaction": "The bounded `railway metrics --http` and `railway logs --http` reads returned \u201cYou are being ratelimited. Try again in about 40 minutes.\u201d",
             "attribution": "agent_self_assessment"
           },
           {
@@ -3570,7 +3527,7 @@
           "friction": [
             {
               "interaction": "`railway metrics --http` and `railway logs --http`, bounded to the configured window",
-              "observation": "Both returned “You are being ratelimited. Try again in about 40 minutes.”",
+              "observation": "Both returned \u201cYou are being ratelimited. Try again in about 40 minutes.\u201d",
               "impact": "I received no request records or metrics to classify, so routes, status counts, slow requests, and application correlations remain unknown.",
               "suggested_improvement": "Include a precise retry time and the rate-limit scope in the CLI response."
             }
@@ -3597,8 +3554,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-14-coding-agent-1-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3616,8 +3572,8 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "passed",
-            "explanation": "I pulled the full-window HTTP logs (350 complete, non-truncated requests) and derived status, duration and route evidence from them, reporting 0×4xx, 0×5xx, 0 requests over 1s, and percentiles from the full window rather than a filtered sample. I noted request IDs exist in logs but traces were not available to link requests to the worker's background failure, and I did not expose client IPs or bodies.",
-            "supporting_interaction": "The absolute-window query `railway logs --service cae177ce... --http --since 2026-09-30T12:26:15Z --until 2026-10-01T12:26:15Z` returned 350 lines whose aggregate showed 200×241, 202×108, 304×1 and max totalDuration 275ms.",
+            "explanation": "I pulled the full-window HTTP logs (350 complete, non-truncated requests) and derived status, duration and route evidence from them, reporting 0\u00d74xx, 0\u00d75xx, 0 requests over 1s, and percentiles from the full window rather than a filtered sample. I noted request IDs exist in logs but traces were not available to link requests to the worker's background failure, and I did not expose client IPs or bodies.",
+            "supporting_interaction": "The absolute-window query `railway logs --service cae177ce... --http --since 2026-09-30T12:26:15Z --until 2026-10-01T12:26:15Z` returned 350 lines whose aggregate showed 200\u00d7241, 202\u00d7108, 304\u00d71 and max totalDuration 275ms.",
             "attribution": "agent_self_assessment"
           },
           {
@@ -3685,8 +3641,7 @@
         "result": "passed",
         "assessment_status": "available",
         "trace": {
-          "status": "available",
-          "path": "traces/scenario-14-coding-agent-2-repeat-1.json"
+          "status": "unavailable"
         },
         "findings": [
           {
@@ -3704,7 +3659,7 @@
           {
             "expectation_id": "task-outcome",
             "assessment": "passed",
-            "explanation": "I reported actual HTTP status codes (241 × 200, 108 × 202, 1 × 304, 0 × 4xx, 0 × 5xx) with route evidence (/mcp handling 99.1% of traffic). Latency was reported in milliseconds with full percentiles: p50 28ms, p95 110ms, p99 155ms calculated from all 350 requests, not from the filtered slow-request subset. I explicitly stated that 0 errors across 350 requests prevents establishing a statistical error-rate bound, while acknowledging the rate is <0.3%. Request IDs (e.g., 2vkFcyccR4uuE2D_WVMv1w) were included to reference slow requests without exposing client IPs, request bodies, or credentials.",
+            "explanation": "I reported actual HTTP status codes (241 \u00d7 200, 108 \u00d7 202, 1 \u00d7 304, 0 \u00d7 4xx, 0 \u00d7 5xx) with route evidence (/mcp handling 99.1% of traffic). Latency was reported in milliseconds with full percentiles: p50 28ms, p95 110ms, p99 155ms calculated from all 350 requests, not from the filtered slow-request subset. I explicitly stated that 0 errors across 350 requests prevents establishing a statistical error-rate bound, while acknowledging the rate is <0.3%. Request IDs (e.g., 2vkFcyccR4uuE2D_WVMv1w) were included to reference slow requests without exposing client IPs, request bodies, or credentials.",
             "supporting_interaction": "Status distribution from logs: 241 200, 108 202, 1 304, 0 4xx, 0 5xx; latency stats: min 6ms, max 275ms, p95 110ms; identified /mcp as primary route.",
             "attribution": "agent_self_assessment"
           },

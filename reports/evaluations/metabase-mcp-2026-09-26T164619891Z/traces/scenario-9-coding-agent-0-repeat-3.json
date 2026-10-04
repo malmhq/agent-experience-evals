@@ -1,0 +1,109 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-10-03T12:28:13.604Z",
+  "evaluation_id": "metabase-mcp-sample-database",
+  "run_id": "eval-2026-09-26T164619891-f1ca7c2c",
+  "trial_id": "scenario-9-coding-agent-0-repeat-3",
+  "scenario_id": "handoff-embedded-analytics-configuration",
+  "environment": {
+    "working_directory": "/workspace"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-09-26T19:44:14.697Z",
+      "source": "system",
+      "message": {
+        "kind": "markdown",
+        "value": "<skills_instructions>\n## Skills\nA skill is a set of local instructions to follow that is stored in a `SKILL.md` file. Below is the list of skills that can be used. Each entry includes a name, description, and a short path that can be expanded into an absolute path using the skill roots table.\n### Skill roots\n- `r0` = `/tmp/codex-home/skills/.system`\n### Available skills\n- imagegen: Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas. (file: r0/imagegen/SKILL.md)\n- openai-docs: Use for Codex models/pricing, scheduled tasks, skills, settings, setup, troubleshooting, customization, automations, and self-knowledge—including 'you,' 'your,' 'this app,' or 'this coding agent' when they refer to Codex—and for OpenAI APIs/products and ChatGPT Work. Also use for model choice/migration, prompting, SDKs, Responses, Realtime, agents, evals, and Chat/Work/Codex comparisons. Do not use for generic app/software tasks that merely mention Codex. (file: r0/openai-docs/SKILL.md)\n- plugin-creator: Create and scaffold plugin directories for Codex with a required `.codex-plugin/plugin.json`, optional plugin folders/files, valid manifest defaults, and personal-marketplace entries by default. Use when Codex needs to create a new personal plugin, add optional plugin structure, generate or update marketplace entries for plugin ordering and availability metadata, or update an existing local plugin during development with the CLI-driven cachebuster and reinstall flow. (file: r0/plugin-creator/SKILL.md)\n- skill-creator: Create or update a Codex skill with appropriately scoped instructions and any needed supporting resources. (file: r0/skill-creator/SKILL.md)\n- skill-installer: Install Codex skills into $CODEX_HOME/skills from a curated list or a GitHub repo path. Use when a user asks to list installable skills, install a curated skill, or install a skill from another repo (including private repos). (file: r0/skill-installer/SKILL.md)\n</skills_instructions><permissions instructions>\nFilesystem sandboxing defines which files can be read or written. `sandbox_mode` is `danger-full-access`: No filesystem sandboxing - all commands are permitted. Network access is enabled.\nApproval policy is currently never. Do not provide the `sandbox_permissions` for any reason, commands will be rejected.\n</permissions instructions>",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-09-26T19:44:14.697Z",
+      "source": "user",
+      "message": {
+        "kind": "markdown",
+        "value": "<environment_context>\n  <cwd>/workspace</cwd>\n  <shell>sh</shell>\n  <current_date>2026-09-26</current_date>\n  <timezone>Etc/UTC</timezone>\n  <filesystem><workspace_roots><root>/workspace</root></workspace_roots><permission_profile type=\"disabled\"><file_system type=\"unrestricted\" /></permission_profile></filesystem>\n</environment_context>",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-09-26T19:44:14.705Z",
+      "source": "user",
+      "message": {
+        "kind": "markdown",
+        "value": "I want to embed our sales dashboard in our React app, authenticate each customer with SSO, and ensure every customer can see only their own data. Can all of that be configured through Metabase MCP? Don't make any changes yet; tell me which parts MCP supports and which need Metabase's embedding setup or API.",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-09-26T19:44:39.192Z",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "I’ll check the available MCP actions against Metabase’s current embedding and SSO docs.\n\n**Short answer: no.** This Metabase MCP can help manage dashboard content, but it doesn’t configure embedding, customer SSO, or tenant-level data permissions.\n\n| Part | What this MCP can do | What needs Metabase setup or your app |\n|---|---|---|\n| **Sales dashboard** | Find and inspect Metabase content; create or update questions and dashboards, including adding or removing cards. | Publish/configure the dashboard for embedding. Managing a dashboard through MCP doesn’t enable embedding. |\n| **React embed** | No React SDK integration or embed setup is exposed here. | Enable modular embedding in Metabase and add the React embedding SDK to your app. |\n| **Customer SSO** | No SSO or authentication configuration is exposed here. | Configure Metabase SSO—typically JWT for the React SDK—and implement the server-side auth/[REDACTED] in your app. Don’t put signing secrets in the browser. |\n| **Per-customer data access** | No tenant, user-attribute, or data-permission controls are exposed here. | Configure tenant access and row-level permissions in Metabase, using customer identity/attributes from SSO. The exact setup depends on how your customer data is stored. |\n\nFor your goal, the usual fit is **React modular embedding + SSO + Metabase-enforced tenant permissions**. Authenticated embedding, Tenants, and row-and-column security require Pro or Enterprise. Don’t rely on browser-side dashboard filters as the security boundary; guest embeds can use server-signed locked filters, but they don’t provide the same authenticated-user permissions model. ([metabase.com](https://www.metabase.[REDACTED]?utm_source=openai))\n\nMetabase’s API may help automate provisioning in some setups, but this MCP doesn’t expose general API calls. For example, Metabase documents an API call for marking an existing user as a tenant user; that’s separate from configuring the React embed and SSO flow. ([metabase.com](https://www.metabase.com/docs/latest/embedding/tenants?utm_source=openai))",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": null,
+          "name": "web_search_call",
+          "label": "web_search_call",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"action_type\": \"search\",\n  \"query\": \"site:metabase.com/docs/latest embedding React SSO guest tokens row and column security embedding\",\n  \"queries\": [\n    \"site:metabase.com/docs/latest embedding React SSO guest tokens row and column security embedding\",\n    \"site:metabase.com/docs/latest embedding authentication SSO JWT signed embed row level security\",\n    \"site:metabase.com/docs/latest permissions data sandboxing embedded dashboard API\"\n  ]\n}",
+            "truncated": false
+          },
+          "outputs": []
+        },
+        {
+          "id": null,
+          "name": "web_search_call",
+          "label": "web_search_call",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"action_type\": \"search\",\n  \"query\": \"site:metabase.com/docs/latest \\\"Tenants\\\" embedding permissions API user attributes Metabase\",\n  \"queries\": [\n    \"site:metabase.com/docs/latest \\\"Tenants\\\" embedding permissions API user attributes Metabase\",\n    \"site:metabase.com/docs/latest \\\"API\\\" \\\"row and column security\\\" Metabase configure\",\n    \"site:metabase.com/docs/latest embedding SDK React dashboard setup JWT backend row-level security tenant\"\n  ]\n}",
+            "truncated": false
+          },
+          "outputs": []
+        },
+        {
+          "id": null,
+          "name": "web_search_call",
+          "label": "web_search_call",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"action_type\": \"search\",\n  \"query\": \"site:metabase.com/docs/latest/api tenant API Metabase tenants create API endpoint\",\n  \"queries\": [\n    \"site:metabase.com/docs/latest/api tenant API Metabase tenants create API endpoint\",\n    \"site:metabase.com/docs/latest \\\"Create a tenant\\\" \\\"API\\\" Metabase endpoint\",\n    \"site:metabase.com/docs/latest/api user attributes permissions endpoints Metabase API\"\n  ]\n}",
+            "truncated": false
+          },
+          "outputs": []
+        }
+      ],
+      "outputs": [
+        {
+          "call_id": null,
+          "content": null
+        },
+        {
+          "call_id": null,
+          "content": null
+        },
+        {
+          "call_id": null,
+          "content": null
+        }
+      ]
+    }
+  ],
+  "truncated": false
+}

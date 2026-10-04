@@ -7,7 +7,10 @@ import {
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 
-import { validateReportArtifacts } from "../src/report-artifacts.ts";
+import {
+  readReportArtifactFiles,
+  validateReportArtifacts,
+} from "../src/report-artifacts.ts";
 
 const requiredEnvironment = (name: string): string => {
   const value = process.env[name]?.trim();
@@ -44,7 +47,9 @@ const directories = await readdir(reportRoot, { withFileTypes: true }).catch(
 
 const expectedKeys = new Set<string>();
 for (const directory of directories.filter((entry) => entry.isDirectory())) {
-  for (const filename of ["results.html", "results.json"] as const) {
+  for (const filename of await readReportArtifactFiles(
+    join(reportRoot, directory.name),
+  )) {
     const filepath = join(reportRoot, directory.name, filename);
     const key = `${prefix}/${relative(reportRoot, filepath).split("\\").join("/")}`;
     expectedKeys.add(key);
@@ -53,10 +58,9 @@ for (const directory of directories.filter((entry) => entry.isDirectory())) {
         Bucket: bucket,
         Key: key,
         Body: await readFile(filepath),
-        ContentType:
-          filename === "results.html"
-            ? "text/html; charset=utf-8"
-            : "application/json",
+        ContentType: filename.endsWith(".html")
+          ? "text/html; charset=utf-8"
+          : "application/json",
         CacheControl: "no-cache",
       }),
     );
