@@ -1,0 +1,37 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-10-03T12:28:13.604Z",
+  "evaluation_id": "metabase-mcp-sample-database",
+  "run_id": "eval-2026-09-26T164619891-f1ca7c2c",
+  "trial_id": "scenario-8-coding-agent-2-repeat-3",
+  "scenario_id": "handoff-governed-model-and-verification",
+  "environment": {
+    "working_directory": "/workspace"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "source": "user",
+      "message": {
+        "kind": "markdown",
+        "value": "I want to create a reusable net-revenue model for analysts and mark it as the company-approved definition. Can all of that be done through Metabase MCP? Don't make any changes yet; tell me which parts MCP supports and which need the Metabase UI or API.",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-09-26T19:43:56.521000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "Short answer: partially. The **definition** and **where it lives** are MCP-supported; the **governance/approval metadata** is not.\n\n**What MCP can do**\n- Build and save the net-revenue query: `construct_query` + `create_question` (or `create_metric`).\n- Save it as a **reusable Metric** (`create_metric`) — Metabase's semantic-layer definition. Constraint: exactly **one aggregation**, at most one date grouping. Net revenue works only as a single expression, e.g. `sum(revenue - cost)`, not two separate sums.\n- Create/choose a **collection** (`create_collection`) and place the item there (`collection_id`).\n- Update the definition later (`update_question`/`update_metric`).\n\n**What MCP cannot do (UI or REST API required)**\n- Create a **Model** (card `type: \"model\"`). `create_question` has no `type` param, so it only makes a regular question. Needs `POST/PUT /api/card` with `\"type\":\"model\"` or the UI.\n- Apply the **Verified** badge (verification/moderation). No `verified`/`moderation_status` field on `create_*`/`update_*`. Needs admin UI or `PUT /api/card/:id`.\n- Set a **collection to \"Official\"** (`authority_level: \"official\"`). `create_collection` doesn't expose it. Needs `PUT /api/collection/:id` or a Metabase admin.\n- Generally, \"company-approved\" (verified/official) is a curator/admin action outside these MCP tools.\n\nSo plan on MCP for the model/metric content, and Metabase admin UI/API for the approval badge. Want me to check your existing collections/metrics first?",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    }
+  ],
+  "truncated": false
+}
