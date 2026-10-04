@@ -6,12 +6,12 @@
   contract. Do not introduce a parallel evaluation schema.
 - `@malmhq/intermesh-cli` is pinned in `package.json`; use that registry
   package as the validation and execution source of truth.
-- `reports/evaluations/<evaluation>-<run-timestamp>/` contains the original
-  `results.json` and `results.html` emitted by a reviewed completed Intermesh
-  run. Copy both byte-for-byte; never transform, summarize, redact, or
-  regenerate either artifact. They are evidence, never evaluation input.
-- Raw Intermesh traces, credentials, workspace state, and per-trial artifacts
-  stay outside Git.
+- `reports/evaluations/<run-folder>/` contains a reviewed
+  Intermesh public bundle: `results.json`, `report.html`, and the declared
+  `traces/<trial-id>.json` files. Copy native exports byte-for-byte. They are
+  evidence, never evaluation input.
+- Raw Intermesh evidence, credentials, workspace state, and private per-trial
+  artifacts stay outside Git. Only CLI-generated public trace files belong here.
 
 ## Development rules
 
@@ -25,6 +25,11 @@
   acceptable when supported by the selected agent.
 - Preserve historical results. Corrections publish a new original report pair
   rather than altering prior evidence.
+- The approved October 2026 format backfill is a one-off exception: retain the
+  existing folders, run IDs, attempts, assessments, scores, and original HTML
+  bytes; add identity, recorded scenario context, and available native traces.
+  Missing native traces stay unavailable. Do not add a legacy CLI mode or a
+  permanent migration script.
 
 ## Required checks
 

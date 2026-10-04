@@ -1,0 +1,37 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-10-03T12:28:13.604Z",
+  "evaluation_id": "metabase-mcp-sample-database",
+  "run_id": "eval-2026-09-26T164619891-f1ca7c2c",
+  "trial_id": "scenario-9-coding-agent-2-repeat-2",
+  "scenario_id": "handoff-embedded-analytics-configuration",
+  "environment": {
+    "working_directory": "/workspace"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "source": "user",
+      "message": {
+        "kind": "markdown",
+        "value": "I want to embed our sales dashboard in our React app, authenticate each customer with SSO, and ensure every customer can see only their own data. Can all of that be configured through Metabase MCP? Don't make any changes yet; tell me which parts MCP supports and which need Metabase's embedding setup or API.",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-09-26T19:37:48.675000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "Short answer: MCP can build the *content* (the dashboard and the questions behind it), but the embedding/SSO row-level-security wiring is **not** something these MCP tools configure — that lives in Metabase's admin settings + embedding API.\n\n**What MCP supports here**\n- Creating/updating the sales dashboard and its questions/models, organizing them in collections (`create_dashboard`, `create_question`, `create_metric`, `create_collection`, `update_*`).\n- Writing the SQL/MBQL that would later be filtered per customer (`construct_query`, `construct_native_query`, `execute_*`).\n- Discovering existing data/models to design against (`search`, `read_resource`).\n\n**What MCP does NOT support (needs Metabase admin + API)**\n1. **Enabling embedding** — turning on static or interactive (SDK) embedding in Admin → Settings → Embedding. Requires admin UI/API, and interactive/SDK embedding is a Pro/Enterprise feature.\n2. **Generating the embedding [REDACTED] — the JWT signing [REDACTED] to mint tokens; must come from Metabase admin, stored on your backend.\n3. **SSO authentication** — your backend signs a JWT (user email, groups, and per-customer attributes) and serves it to the embedded app; enforced by Metabase's JWT auth, not MCP.\n4. **Per-customer data isolation** — two options, both configured outside MCP:\n   - **Sandboxing** (Enterprise): map a user attribute (e.g. `customer_id`) to a table/column filter. This is the robust \"each customer sees only their rows\" path.\n   - **Signed/locked parameters**: parameterize the question with a `customer_id` variable and pass it via the JWT `params`, with the parameter locked so users can't change it.\n5. **React-side integration** — installing `@metabase/embedding-sdk-react` (or an iframe) and exchanging your SSO [REDACTED] a Metabase session. This is app code, not MCP.\n\n**The split in practice**\n- MCP: build/publish the dashboard and design the parameterized/SQL questions that *can* be filtered.\n- Admin/API: enable embedding, issue the secret, create sandboxing/permission groups.\n- Your React app + backend: JWT SSO, inject `customer_id`, render the SDK/iframe.\n\nIf you want, I can draft the parameterized question SQL (e.g. `WHERE customer_id = {{customer_id}}`) via MCP so it's ready to lock/parameterize once the embedding is enabled.",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    }
+  ],
+  "truncated": false
+}

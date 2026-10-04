@@ -8,7 +8,8 @@ Contributions are welcome through issues and pull requests.
 - Discuss significant evaluation methodology changes before implementation.
 - Never include credentials or private workspace artifacts in an issue or pull
   request. The only completed-run artifacts committed to this repository are
-  the reviewed, original `results.json` and `results.html` files.
+  the reviewed public `results.json`, `report.html`, and declared CLI-generated
+  `traces/<trial-id>.json` files. Raw trajectories and diagnostic logs stay private.
 
 ## Development
 
@@ -31,9 +32,10 @@ repository does not reimplement it.
 3. Use read-only access by default. Any mutating scenario must use a disposable
    test environment with reset and cleanup steps.
 4. Run the evaluation manually on an authorized machine.
-5. Copy the completed run's original `results.json` and `results.html`
-   byte-for-byte into `reports/evaluations/<evaluation>-<run-timestamp>/`.
-   Do not modify either file.
+5. Export the completed run's public bundle with the pinned CLI into
+   `reports/evaluations/<run-folder>/`. Commit `results.json`,
+   `report.html`, and only the trace files declared in the manifest. Do not
+   modify native exports or copy private evidence directories.
 
 ## Pull requests
 
