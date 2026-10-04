@@ -134,3 +134,19 @@ customer data, or raw model traces in issues, pull requests, or result files.
 ## License
 
 Licensed under the [Apache License 2.0](LICENSE).
+
+## Railway reports
+
+- [CLI report](reports/evaluations/railway-cli-2026-10-03T110816900Z/report.html)
+- [MCP report](reports/evaluations/railway-mcp-2026-10-03T113006286Z/report.html)
+
+## Search-provider comparison
+
+Latest 84-trial outcomes: [interactive comparison](reports/comparisons/search-research-suite-2026-10-04/results.html) and [results JSON](reports/comparisons/search-research-suite-2026-10-04/results.json).
+
+Latest per-provider reports (21 trials each; source run IDs included):
+
+- Tavily: [HTML](reports/evaluations/tavily-research-suite-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/tavily-research-suite-2026-10-04T151004081Z/results.json)
+- Exa: [HTML](reports/evaluations/exa-research-suite-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/exa-research-suite-2026-10-04T151004081Z/results.json)
+- Linkup: [HTML](reports/evaluations/linkup-research-suite-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/linkup-research-suite-2026-10-04T151004081Z/results.json)
+- Parallel: [HTML](reports/evaluations/parallel-research-suite-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/parallel-research-suite-2026-10-04T151004081Z/results.json)
