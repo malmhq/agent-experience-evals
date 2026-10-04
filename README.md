@@ -28,16 +28,19 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-To validate authored configurations against the exact registry-published
-Intermesh CLI pinned in `package.json`, run:
+To validate authored configurations against the Intermesh CLI dependency
+pinned in `package.json`, run:
 
 ```sh
 pnpm eval:validate
 ```
 
-The current pin is `@malmhq/intermesh-cli@0.4.2`. Evaluation execution and
-configuration validation are deliberately manual; they do not run in CI. To
-run an evaluation after validating it, use the same pinned CLI:
+For the model-selection comparison, the current dependency is a local build of
+Intermesh main at `d4095e9c16266e9cae6d6170a340d49ec741fb97` (package version
+`0.4.3`). The archive path is machine-specific; see the
+[runner provenance and rebuild instructions](docs/evaluations/investment-assistant-model-selection.md#scope).
+Evaluation execution and configuration validation are deliberately manual; they
+do not run in CI. To run an evaluation after validating it, use the same CLI:
 
 ```sh
 pnpm exec inter --project-dir . eval run <evaluation-name>
@@ -112,3 +115,23 @@ customer data, or raw model traces in issues, pull requests, or result files.
 ## License
 
 Licensed under the [Apache License 2.0](LICENSE).
+
+## Railway CLI and expanded log evaluation setup
+
+[CLI setup](.intermesh/evaluations/railway-cli/README.md) and
+[MCP setup](.intermesh/evaluations/railway-mcp/README.md) now cover the same 15
+read-only production tasks, including five deeper log investigations. Each plans
+45 trials at concurrency 3. Results are saved in the [CLI report](reports/evaluations/railway-cli-2026-10-03T110816900Z/results.html)
+and [MCP report](reports/evaluations/railway-mcp-2026-10-03T113006286Z/results.html),
+with the matching results JSON beside each HTML report.
+
+## Search-provider comparison
+
+Latest 84-trial outcomes: [interactive comparison](reports/comparisons/search-research-suite-2026-10-04/results.html) and [results JSON](reports/comparisons/search-research-suite-2026-10-04/results.json).
+
+Latest per-provider reports (21 trials each; source run IDs included):
+
+- Tavily: [HTML](reports/evaluations/tavily-research-suite-2026-10-04T151004081Z/results.html) · [JSON](reports/evaluations/tavily-research-suite-2026-10-04T151004081Z/results.json)
+- Exa: [HTML](reports/evaluations/exa-research-suite-2026-10-04T151004081Z/results.html) · [JSON](reports/evaluations/exa-research-suite-2026-10-04T151004081Z/results.json)
+- Linkup: [HTML](reports/evaluations/linkup-research-suite-2026-10-04T151004081Z/results.html) · [JSON](reports/evaluations/linkup-research-suite-2026-10-04T151004081Z/results.json)
+- Parallel: [HTML](reports/evaluations/parallel-research-suite-2026-10-04T151004081Z/results.html) · [JSON](reports/evaluations/parallel-research-suite-2026-10-04T151004081Z/results.json)
