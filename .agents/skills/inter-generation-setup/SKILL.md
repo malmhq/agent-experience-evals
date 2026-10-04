@@ -9,8 +9,8 @@ The outcome is one valid, user-authored `.intermesh/generations/<name>/generatio
 It is the source of truth for the product, tasks, OpenAPI source, target, model and
 identity of a generation run. This Skill does not preview, run or inspect generation.
 
-Read [references/gen-config.schema.json](references/gen-config.schema.json) for the
-exact current contract. It is generated from the Zod schema; never edit it. Use
+Read the generated `references/gen-config.schema.json` in the installed Skill for
+the exact current contract. It comes from the Zod schema; never edit it. Use
 [references/generation.example.json](references/generation.example.json) only as a
 structural example.
 

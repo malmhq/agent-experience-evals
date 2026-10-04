@@ -1,6 +1,6 @@
 ---
 name: inter-evaluation
-description: Authorize and run an Intermesh CLI or MCP interface evaluation, inspect saved results and logs, or recover from execution blockers. Use for run scope, safe --yes authorization, assessment coverage and execution failures. Use inter-eval-setup to create or repair eval.json; do not edit evaluation configuration here.
+description: Authorize and run an Intermesh CLI, MCP or plugin interface evaluation, inspect saved results and logs, or recover from execution blockers. Use for run scope, safe --yes authorization, assessment coverage and execution failures. Use inter-eval-setup to create or repair eval.json; do not edit evaluation configuration here.
 ---
 
 # Execute an evaluation
@@ -75,8 +75,8 @@ Do not use `--dry-run` with `inter eval results`: results are already read-only.
 
 ## Inspect results and logs
 
-Interpret results as evidence about the agent experience of the evaluated CLI or
-MCP: discovery, understanding, use, recovery and verification of realistic tasks.
+Interpret results as evidence about the agent experience of the evaluated CLI, MCP
+or plugin: discovery, understanding, use, recovery and verification of realistic tasks.
 A passing attempt may still expose interface friction. A failed requirement can
 reflect agent behavior, an interface limitation or an unsuitable requirement;
 missing evidence and grader errors need separate diagnosis.
@@ -92,10 +92,11 @@ known outcome gaps and activity outside the evaluated interface's call count.
 
 ```sh
 inter eval results <name>
-inter eval results <name> --run <run-id>
+inter eval results --run <run-id>
 inter eval results <name> --scenario <scenario-id>
-inter eval results <name> --run <run-id> --scenario <scenario-id> --logs --tail 100
-inter eval results <name> --run <run-id> --export <directory>
+inter eval results --run <run-id> --scenario <scenario-id> --logs --tail 100
+inter eval results --run <run-id> --export <directory>
+inter eval run <name> --yes --export <directory>
 ```
 
 Default results select the latest run. Scenario-only selection shows its saved
@@ -109,7 +110,7 @@ Explain execution status separately from scenario verdicts, run pass rate and co
 Each scenario attempt has a verdict, not a percentage. Run and coding-agent summaries
 count attempts equally: pass rate is passed / (passed + failed), and coverage is
 (passed + failed) / scheduled attempts. Always show counts alongside percentages;
-unassessable, error and not-graded attempts reduce coverage. Keep historical runs separate.
+unassessable, error and not-graded attempts reduce coverage. Rerunning a trial replaces its result in the same run; other runs remain separate.
 Results include saved candidate/runtime identity, individual trial verdicts, recorded
 failures, task/debrief durations, Harbor-reported per-phase usage/cost, and evidence
 collection summaries. Usage may be cumulative for resumed sessions, so do not total
@@ -127,18 +128,18 @@ sources can arrive late or use collection time when their timestamp is missing.
 Original Harbor and coding-agent histories remain private evidence links.
 Inspect them locally when needed, and do not paste secrets into reports or chat.
 
-Every finalized run writes `results/report.html` and `results/results.json` from
-the same saved result snapshot. The JSON is a portable summary: it excludes raw
-observations, evidence paths, credentials and machine-local paths. `--export`
-copies only these two files into `<directory>/<run-id>/` and refuses to overwrite
-an existing run folder. Export is a copy for review, not proof that customer
-prompts, findings or agent feedback are safe to publish.
+Every finalized run writes `results/report.html`, `results/results.json` and redacted public traces. The versioned JSON excludes raw observations, evidence paths, credentials and machine-local paths.
+`--export` copies these artifacts into `<directory>/<run-id>/` without overwriting an existing run. Use it with `eval run` for immediate export or `eval results` for a saved run. Review content before publishing.
 
 ## Current implementation boundary
 
 Execution supports Codex, Claude Code and OpenCode. Run uses the candidate
 prepared by setup; it does not fetch or rebuild its source. If source files,
 source identity or build settings change, use `inter-eval-setup` and prepare again.
+Plugins require a compatible native format for every configured coding agent.
+Declared skills, MCP servers and extension folders are inventory, not proof of
+activation. Inspect recorded calls and output files to establish observed use;
+configured review expectations remain agent self-assessment.
 For source selection, installation limits or preparation failures, follow that
 Skill's candidate-source reference rather than changing configuration here.
 Scenario preparation copies declared input files into each isolated trial and runs
@@ -166,3 +167,44 @@ a workaround. They depend on the retired plan and approval workflow.
 | `EVAL_RUN_FAILED` | Read the reported prerequisite and dry-run again after correcting it. Inspect saved results if a run was created. Do not retry paid/live execution without authorization. |
 | `EVAL_RESULTS_READ_FAILED` | Check evaluation/run/scenario selection and saved-file permissions. Preserve evidence; results do not repair records. |
 | `EVAL_LOG_TAIL_INVALID` | Use --logs --tail with an integer from 1 to 10000. |
+
+## Run one cell or replace saved results
+
+For a new selected run, use:
+
+```sh
+inter --json --dry-run eval run <name> --scenario <scenario-id> --coding-agent <agent> --model <model> --repetitions 1
+inter --json eval run <name> --scenario <scenario-id> --coding-agent <agent> --model <model> --repetitions 1 --yes
+```
+
+For an existing scenario and agent/model cell, use the report's copy button. This
+reruns all saved repetitions in that cell, replaces their results and evidence,
+then regenerates the full run's public result artifacts:
+
+```sh
+inter --json --dry-run eval run --run <run-id> --scenario <scenario-id> --coding-agent <agent> --model <model>
+inter --json eval run --run <run-id> --scenario <scenario-id> --coding-agent <agent> --model <model> --yes
+```
+
+To replace only one attempt, use its trial ID:
+
+```sh
+inter --json eval run --run <run-id> --trial <trial-id> --yes
+inter --json eval results --run <run-id> --trial <trial-id>
+```
+
+Run-ID commands do not need an evaluation name or the original eval.json.
+Reruns use saved configuration, the recorded candidate image and retained preparation
+inputs. Supply required credentials through exported environment variables.
+The replacement is recorded even if execution fails or is cancelled. Only one
+execution operation can modify a run at a time. An active or locked run must finish
+before another rerun can start. A failed prerequisite check preserves the old result.
+
+If report generation fails, recover without another execution:
+
+```sh
+inter eval results --run <run-id> --refresh
+```
+
+The report's Copy rerun command action copies this same CLI operation. Reload the
+local report after completion. Previously exported copies do not update automatically.

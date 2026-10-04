@@ -19,7 +19,7 @@ not guess tasks, OpenAPI source, target, model or identity.
 Ask the user to review `generation.json`. Then run:
 
 ```text
-inter --json generate --name <name> --dry-run
+inter --json generate run --name <name> --dry-run
 ```
 
 Dry-run checks the selected file, OpenAPI, target, model choice, and intended output without writing, loading saved secrets, or calling a model. Fix reported field paths before proceeding. A successful preview does not prove that the API supports every task.
@@ -29,7 +29,7 @@ Dry-run checks the selected file, OpenAPI, target, model choice, and intended ou
 Start generation only under existing user authorization:
 
 ```text
-inter --json generate --name <name>
+inter --json generate run --name <name>
 ```
 
 One invocation captures the reviewed configuration and OpenAPI, builds the selected interface, and verifies the package. The builder chooses which API operations satisfy each requested task; a task with no supporting operation surfaces as a `GENERATION_FAILED` result. Show the reported reason, help the user edit `generation.json` or `openapi.json` with `inter-generation-setup`, and stop. Do not weaken tasks, build a supported subset, or retry unchanged input.

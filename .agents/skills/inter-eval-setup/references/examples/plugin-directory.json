@@ -1,0 +1,38 @@
+{
+  "evaluation_id": "acme-plugin",
+  "subject": {
+    "company": { "id": "acme", "name": "Acme", "logo_url": "https://acme.example/logo.svg" },
+    "product": { "id": "acme-plugin", "name": "Acme Plugin" }
+  },
+  "source": {
+    "kind": "local-directory",
+    "path": "./acme-plugin",
+    "include": ["plugin.json", "skills"]
+  },
+  "interface": { "kind": "plugin", "format": "agent-plugins" },
+  "env": { "OPENAI_API_KEY": { "env": "OPENAI_API_KEY" } },
+  "coding_agents": [
+    { "coding_agent": "codex", "model": "gpt-5.5", "model_credential_env": "OPENAI_API_KEY" }
+  ],
+  "settings": { "repetitions": 1, "concurrency": 1 },
+  "scenarios": [
+    {
+      "id": "monthly-summary",
+      "prompt": "Use the Acme reporting guidance to write a monthly summary to summary.md.",
+      "requirements": [
+        {
+          "id": "summary-file",
+          "kind": "file",
+          "path": "summary.md",
+          "expect": { "nonempty": true }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "reporting-guidance",
+          "expectation": "The summary follows the Acme plugin reporting guidance."
+        }
+      ]
+    }
+  ]
+}

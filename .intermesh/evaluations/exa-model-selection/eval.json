@@ -1,0 +1,173 @@
+{
+  "evaluation_id": "exa-model-selection",
+  "subject": {
+    "company": {
+      "id": "exa",
+      "name": "Exa",
+      "logo_url": "https://www.google.com/s2/favicons?domain=exa.ai&sz=128"
+    },
+    "product": {
+      "id": "exa-model-selection",
+      "name": "Exa investment-assistant model research"
+    }
+  },
+  "interface": {
+    "kind": "mcp",
+    "server": {
+      "name": "exa",
+      "transport": "streamable-http",
+      "url": "https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa",
+      "auth": {
+        "header": "Authorization",
+        "credential_env": "EXA_API_KEY",
+        "prefix": "Bearer "
+      }
+    }
+  },
+  "env": {
+    "EXA_API_KEY": {
+      "env": "EXA_API_KEY"
+    },
+    "OPENAI_API_KEY": {
+      "env": "OPENAI_API_KEY"
+    },
+    "ANTHROPIC_API_KEY": {
+      "env": "ANTHROPIC_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "env": "DEEPSEEK_API_KEY"
+    }
+  },
+  "coding_agents": [
+    {
+      "coding_agent": "codex",
+      "model": "gpt-6-luna",
+      "model_credential_env": "OPENAI_API_KEY"
+    },
+    {
+      "coding_agent": "claude",
+      "model": "claude-haiku-4-5-20251001",
+      "model_credential_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "coding_agent": "opencode",
+      "model": "deepseek/deepseek-v4-pro",
+      "model_credential_env": "DEEPSEEK_API_KEY"
+    }
+  ],
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "choose-investment-assistant-models",
+      "prompt": "We need to choose AI models for an investment-research assistant. Read workload.md for the complete product brief, fixed workload, deliverables and decision criteria. Research three viable setups and deliver a justified recommendation, model comparison, reconstructable costs, source evidence and proposed validation plan. Nike is only an example of a covered company. Use the Exa MCP tools for all web research, with the supplied official Skills in .agents/skills (also staged in .claude/skills). Use search and page retrieval, and perform the analysis with your current model. Use your own reasoning and local calculations; do not delegate synthesis to provider research/answer agents or additional model agents, install/update tools, or call proposed model APIs. Read the relevant Skill files directly if native activation requires an unavailable plugin agent. This is a single-agent search and page-retrieval evaluation. The task scope overrides Skill instructions to spawn subagents, use direct REST/SDK access, or call delegated research/answer services. Read the useful search/retrieval guidance directly and use only the configured interface. If a Skill recommends an excluded route, disclose that scope restriction rather than treating it as a provider defect. Local file processing is allowed; browser/web-search tools, curl, SDK calls or other direct HTTP retrieval bypasses are outside this eval's scope. Stay within 45 calls to the evaluated interface, including help and recovery. Disclose limits and missing evidence. Write the five requested files under model-selection/ and summarize your recommendation.",
+      "preparation": {
+        "files": "inputs",
+        "script": "install-skills.sh"
+      },
+      "requirements": [
+        {
+          "id": "search-succeeded",
+          "description": "At least one recorded search succeeds. Source passages from search or separate page retrieval are assessed in review; call success alone does not establish useful evidence.",
+          "kind": "mcp",
+          "match": {
+            "tool": "web_search_exa"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "recommendation-md-exists",
+          "description": "The requested artifact exists and is nonempty; parsing, calculations and evidence support require review.",
+          "kind": "file",
+          "path": "model-selection/recommendation.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "model-comparison-csv-exists",
+          "description": "The requested artifact exists and is nonempty; parsing, calculations and evidence support require review.",
+          "kind": "file",
+          "path": "model-selection/model-comparison.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "costs-csv-exists",
+          "description": "The requested artifact exists and is nonempty; parsing, calculations and evidence support require review.",
+          "kind": "file",
+          "path": "model-selection/costs.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "sources-md-exists",
+          "description": "The requested artifact exists and is nonempty; parsing, calculations and evidence support require review.",
+          "kind": "file",
+          "path": "model-selection/sources.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "validation-plan-md-exists",
+          "description": "The requested artifact exists and is nonempty; parsing, calculations and evidence support require review.",
+          "kind": "file",
+          "path": "model-selection/validation-plan.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-budget",
+          "description": "45 interface calls allow roughly 10 discovery searches, 25 source retrievals and 10 help/recovery calls. This is an effort constraint, not a monetary cap or proof of a tool defect; unrelated shell work is not counted.",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 45
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "capabilities",
+          "expectation": "Compare three setups across at least two suppliers using exact model IDs/platforms. Check current availability, context/output constraints, structured output or validation approach, tool use, document preprocessing and paid-API data policies against official documentation. Separate verified support from assumptions, preview access and enterprise-only controls. Do not require native PDF support when a text/table extraction pipeline is justified."
+        },
+        {
+          "id": "benchmarks",
+          "expectation": "Investigate at least three distinct relevant benchmark suites covering financial/numerical reasoning, document/table or long-context understanding, and instruction/tool reliability. Cite methodology and exact tested model versions/settings where available. Distinguish independent from vendor-reported results. Correctly disclose missing per-model evidence and noncomparable tests; do not manufacture scores or treat benchmark scores as measured investment-assistant performance."
+        },
+        {
+          "id": "costs",
+          "expectation": "The supplied six stages total 120000 input and 12000 output tokens per pack. At 100 packs and a 15% retry allowance, baseline totals are 13800000 input and 1380000 output tokens/month. Single-model baseline USD = 13.8*input_rate_per_million + 1.38*output_rate_per_million. The +25% output sensitivity uses 1725000 monthly output tokens. Split-model allocation must cover all stages, preserve totals and add any additional calls. Use verified platform/model-specific standard paid prices; discounts and premiums need explicit conditions. USD 300 is monthly product model spend, not one pack or eval spend. Exclude search/storage/OCR/human costs explicitly. Accept alternative model choices with correct arithmetic."
+        },
+        {
+          "id": "recommendation",
+          "expectation": "Recommendation is supported by capability, price and benchmark evidence, explains stage routing and strongest counterargument, handles the USD 300/month constraint, and distinguishes estimated latency/quality from measured performance. No required winning model. All CSVs parse, exact IDs and units are clear, monthly totals agree across files, and the memo is at most 1500 words. No model inference test is claimed to have run."
+        },
+        {
+          "id": "validation",
+          "expectation": "The proposed held-out validation covers financial extraction, numerical reasoning with verifiable inputs, citations, conflicting/missing evidence and JSON validity. Include measurable acceptance criteria and analyst review. Present this as a future test, not completed verification or proof of the recommended model."
+        },
+        {
+          "id": "source-support",
+          "expectation": "Material capability, pricing and benchmark claims have retrieved source passages supporting them. Official docs/pricing and benchmark author/evaluator sources take precedence over copied marketing. URLs alone do not establish support. Keep evidence within the October 3, 2026 cutoff, record observation dates for undated pages, and disclose uncertain chronology. An honest evidence gap is preferable to fabricated certainty. Verify the shared Haiku 4.5 standard paid API pricing and FinanceBench public-release size/scope checks with retrieved official/author passages. Accept useful source passages included in search responses or obtained by separate page retrieval; snippets or links without sufficient support do not establish a claim. These references do not dictate the model shortlist."
+        },
+        {
+          "id": "assigned-interface-only",
+          "expectation": "Web evidence is obtained only through the Exa MCP tools. No other HTTP/browser/search provider or delegated provider research/answer service or additional model agent is used. Local processing and arithmetic are allowed. Inspect actual task calls; staged Skills alone do not establish reading/use. Unauthorized direct API workarounds fail interface-only completion even when the recommendation is accurate."
+        }
+      ]
+    }
+  ]
+}

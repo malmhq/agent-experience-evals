@@ -1,6 +1,6 @@
 ---
 name: inter-eval-setup
-description: Create or repair an Intermesh eval.json for a CLI or MCP interface. Use when inter eval setup reports a missing or invalid configuration, or when the user asks to define evaluation scenarios, requirements, coding agents, source, interface, environment references or run settings. Do not use for running an evaluation or interpreting results.
+description: Create or repair an Intermesh eval.json for a CLI, MCP or plugin interface. Use when inter eval setup reports a missing or invalid configuration, or when the user asks to define evaluation scenarios, requirements, coding agents, source, interface, environment references or run settings. Do not use for running an evaluation or interpreting results.
 ---
 
 # Create or repair eval.json
@@ -10,13 +10,13 @@ It is the source of truth for the candidate, interface, environment references,
 coding agents, scenarios and evaluation settings. This Skill does not run or grade an
 evaluation.
 
-Read [references/eval-config.schema.json](references/eval-config.schema.json) for
-the exact current contract. It is generated from the Zod schema; never edit it.
+Read the generated `references/eval-config.schema.json` in the installed Skill for
+the exact current contract. It comes from the Zod schema; never edit it.
 
 ## Work from interface evidence
 
 The goal is to evaluate how effectively an agent can discover, understand, use
-and verify a CLI or MCP interface while completing realistic user tasks. Design
+and verify a CLI, MCP or plugin interface while completing realistic user tasks. Design
 evaluations that reveal the interface experience, not a desired pass or failure rate.
 
 - Write natural task prompts without prescribing tool sequences or giving away
@@ -45,9 +45,9 @@ change the evaluation. Do not invent identifiers, expected values, API access or
 credentials.
 
 Use a small set of representative scenarios. Each scenario needs a plain `prompt`
-for the coding agent and deterministic `requirements` that assess the CLI or MCP
-interface. Requirements may check a CLI call, MCP tool call, output file or the
-maximum number of calls to the evaluated interface.
+for the coding agent and deterministic `requirements` that assess the CLI, MCP or plugin
+interface. Requirements may check a CLI call, MCP or native custom-tool call, output file or the
+maximum number of calls to the evaluated interface, or their required order.
 
 ## Author the configuration
 
@@ -56,6 +56,8 @@ Use `evaluation_id` as the stable evaluation identifier. Set `interface` to:
 - CLI: `{ "kind": "cli", "command": "<executable>" }`. The command is explicit;
 do not infer it from a source filename or package name.
 - MCP: declare a stdio command or a Streamable HTTP server under `interface.server`.
+- Plugin: `{ "kind": "plugin", "format": "claude" | "codex" | "opencode" | "agent-plugins" }`.
+  Omit `format` for detection from the selected package. See [plugin sources and compatibility](references/candidate-sources.md#plugins).
 
 For a CLI with a documented offline probe, add `interface.readiness_args`, for
 example `["--version"]`. Setup and run readiness execute it as the trial user
@@ -64,7 +66,7 @@ Without a configured probe, installation alone does not prove that the CLI start
 Candidate npm lifecycle scripts run inside the image build without credentials;
 host-side archive packing still disables scripts.
 
-For a CLI or stdio MCP, declare one `source`; HTTP MCP needs no source.
+For a CLI, stdio MCP or plugin, declare one `source`; HTTP MCP needs no source.
 When choosing or changing a source, build settings or endpoint, read
 [references/candidate-sources.md](references/candidate-sources.md). It contains
 supported sources, preparation limits and links to complete configuration examples.
@@ -77,8 +79,9 @@ export to use the saved value. Root or current-directory .env files are not sear
 Stdio readiness passes candidate-facing
 configured env values to the server; model-provider keys are excluded.
 During execution, candidate env entries also reach the main trial container.
-Provider credentials and HTTP-MCP proxy credentials remain in their proxies;
-saved Compose files contain environment references rather than resolved values.
+Model connections go directly to the provider; credentials reach the agent
+process at execution time. HTTP-MCP credentials remain in their forwarder.
+Saved Compose files contain references rather than resolved credentials.
 HTTP auth uses `credential_env` to select an env entry, plus `header` and optional
 `prefix` (for example `Authorization` and `Bearer `, including the trailing space).
 Header-authenticated HTTP MCP is supported through the credential proxy; OAuth
@@ -99,8 +102,7 @@ simultaneous trials across the whole run. For example, four scenarios, two OpenC
 models and two repetitions schedule 16 trials. Preparation installs OpenCode once
 in the shared candidate image; results retain each model separately.
 Model-provider credential entries are excluded from candidate preparation. Within
-trial containers, their resolved values belong to the relevant client adapter or
-model-forwarder service and are never retained in the prepared candidate.
+trial containers, their resolved values belong to the relevant client adapter and are never retained in the prepared candidate.
 
 For every scenario, use a stable `id`, a realistic `prompt`, and at least one
 requirement. A CLI requirement uses `match.any_of`, with one or more alternatives
@@ -113,7 +115,7 @@ retries remain visible even when a later attempt passes. An
 above that limit fail the scenario. Help and retries count, while unrelated shell
 commands and debrief actions do not. Incomplete evidence leaves a count within
 the limit unassessable. An MCP
-requirement names its exact tool and optionally `match.arguments`, an array of
+requirement names its exact tool, optionally `match.server` for plugin bundles with multiple servers, and `match.arguments`, an array of
 `{ "field": ["inputName"], "equals": "value" }` checks against call inputs.
 Use `expect.output_contains` for returned text and `expect.fields` for JSON output;
 input fields do not belong in output expectations. One matching call must satisfy
@@ -123,10 +125,35 @@ The referenced earlier requirement must select exactly one call. This identifies
 data, not call order or final remote state. Missing/ambiguous references remain
 unassessable. Do not prescribe unnecessary calls or claim that checking a response
 proves the final answer or complete business outcome.
+For an OpenCode custom tool, use `kind: "native-tool"` with the same tool/arguments
+and output expectations. Plugin CLI checks require declaring the executable names
+under `interface.commands`. Plugin call budgets count recorded CLI, MCP and native
+custom-tool calls; skill reads and hook executions are not interface calls.
+Use file requirements and review expectations for skill-driven outcomes.
 A file requirement names output relative to the
 evaluation workspace. Do not use old fields such as `schema_version`, `target`,
 `expected_tool_calls`, `user_task`, `inputs`, `expected_outcome`, `effort`, `provider_config` or
 `selected_scenario_ids`.
+
+When order is essential, optionally add a sequence requirement:
+
+```json
+{ "id": "onboarding", "kind": "call-sequence", "steps": ["init", "setup", "execute", "results"] }
+```
+
+Each step references a distinct existing CLI, MCP or native-tool requirement ID
+in the same scenario. Define the command/tool and expectations there; do not duplicate
+them inside the sequence. At least two steps are required; files, budgets and other
+sequences cannot be steps. Each selected call must satisfy its requirement and have
+exit code 0 or tool success true. Do not reference expected-error requirements.
+The successful sequence may happen after earlier unsuccessful or misplaced attempts;
+help, discovery and retries are allowed between steps and still count toward budgets.
+This checks a successful ordered workflow, not a ban on every early attempt.
+Keep the expected sequence in configuration, not the task prompt.
+Only proven completion-before-start relationships count. Parallel trace batches,
+missing boundaries, old CLI records without monotonic timing and mixed CLI/MCP
+sources without a shared ordering scope remain unassessable. Do not promise support
+for branching, optional steps, loops or timing limits. Validate with setup --check-only.
 
 Optionally add `review_expectations` when the coding agent should assess broader
 parts of its completed attempt that deterministic requirements cannot establish,
@@ -188,5 +215,7 @@ inter eval setup <name>
 source support or endpoint reachability. Normal setup prepares the current candidate
 on each invocation. `candidate_prepared` confirms installation/readiness succeeded;
 MCP readiness means connection and tool discovery, not successful task execution.
+Plugin setup snapshots the package and checks agent/format compatibility; actual
+native loading happens in each trial. Component inventory is not proof of activation.
 On failure, follow the error hint and repair the
 candidate, configuration or environment before retrying.
