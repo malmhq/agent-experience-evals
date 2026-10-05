@@ -152,6 +152,22 @@ Licensed under the [Apache License 2.0](LICENSE).
 - [CLI report](reports/evaluations/railway-2026-10-03T110816900Z/report.html)
 - [MCP report](reports/evaluations/railway-2026-10-03T113006286Z/report.html)
 
+## Mandatory task metrics backfill
+
+All 16 public evaluation bundles (783 trials) use results format 0.2.0 and require
+task-only duration, input/cached/output tokens and recorded USD cost. Cached
+tokens are included in input tokens; missing measurements are null, never zero.
+Original task-step values are retained wherever available. Missing values were
+recovered from the same trial's original HTML: time is recorded to 0.1 seconds,
+USD cost to four decimals, and token counts are exact. HTML trial/run identities
+match all 783 trials; raw measurements agree with their displayed precision.
+Duration is available for all 783 trials, token measurements for 778 and cost for 718. Remaining measurements stay null. Preparation/debrief usage and provider
+price estimates are excluded; rounded displays never replace raw measurements.
+Run/trial identities, outcomes and scores are unchanged. All 16 original HTML
+reports and 502 trace files retain identical bytes; trace format remains 0.1.0.
+Coordinate publication with Intermesh #93 and the matching website consumer;
+this change does not publish to R2, rerun evaluations or regrade results.
+
 ## Search-provider comparison
 
 Latest 84-trial outcomes: [interactive comparison](reports/comparisons/search-research-suite-2026-10-04/results.html) and [results JSON](reports/comparisons/search-research-suite-2026-10-04/results.json).
