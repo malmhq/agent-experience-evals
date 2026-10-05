@@ -3,19 +3,12 @@
   "type": "object",
   "properties": {
     "evaluation_id": { "type": "string", "minLength": 1 },
-    "subject": {
+    "company": {
       "type": "object",
       "properties": {
-        "company": {
-          "type": "object",
-          "properties": {
-            "id": { "type": "string", "minLength": 1 },
-            "name": { "type": "string", "minLength": 1 },
-            "logo_url": { "type": "string", "format": "uri" }
-          },
-          "required": ["id", "name", "logo_url"],
-          "additionalProperties": false
-        },
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "logo_url": { "type": "string", "format": "uri" },
         "product": {
           "type": "object",
           "properties": {
@@ -26,7 +19,7 @@
           "additionalProperties": false
         }
       },
-      "required": ["company", "product"],
+      "required": ["id", "name", "logo_url", "product"],
       "additionalProperties": false,
       "description": "The product and company being evaluated, for result artifacts and product UI."
     },
@@ -664,7 +657,16 @@
                       "type": "object",
                       "properties": {
                         "server": { "type": "string", "minLength": 1 },
-                        "tool": { "type": "string", "minLength": 1 },
+                        "tool": {
+                          "anyOf": [
+                            { "type": "string", "minLength": 1 },
+                            {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": { "type": "string", "minLength": 1 }
+                            }
+                          ]
+                        },
                         "arguments": {
                           "minItems": 1,
                           "type": "array",
@@ -706,7 +708,7 @@
                       },
                       "required": ["tool"],
                       "additionalProperties": false,
-                      "description": "At least one call matching the tool and specified input fields must satisfy every expectation."
+                      "description": "At least one call matching the tool (or any listed alternative) and specified input fields must satisfy every expectation."
                     },
                     "expect": {
                       "type": "object",
@@ -771,7 +773,16 @@
                     "match": {
                       "type": "object",
                       "properties": {
-                        "tool": { "type": "string", "minLength": 1 },
+                        "tool": {
+                          "anyOf": [
+                            { "type": "string", "minLength": 1 },
+                            {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": { "type": "string", "minLength": 1 }
+                            }
+                          ]
+                        },
                         "arguments": {
                           "minItems": 1,
                           "type": "array",
@@ -936,7 +947,7 @@
       }
     }
   },
-  "required": ["evaluation_id", "subject", "interface", "coding_agents", "settings", "scenarios"],
+  "required": ["evaluation_id", "company", "interface", "coding_agents", "settings", "scenarios"],
   "additionalProperties": false,
   "$defs": {
     "__schema0": {

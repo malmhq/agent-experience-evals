@@ -22,8 +22,10 @@ export const reportManifestSchema = z.object({
   report: z.literal("report.html"),
   run: z.object({
     run_id: text,
-    subject: z.object({
-      company: z.object({ id: text, name: text, logo_url: z.httpUrl() }),
+    company: z.object({
+      id: text,
+      name: text,
+      logo_url: z.httpUrl(),
       product: z.object({ id: text, name: text }),
     }),
     scenarios: z.array(z.object({ id: text, task: text })),
