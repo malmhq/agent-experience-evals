@@ -74,8 +74,9 @@ IDs; do not copy those values. Keep each `evaluation_id` separate from this mapp
    supported by the selected agent. Follow `AGENTS.md` before execution.
 2. **Validate:** run
    `pnpm exec inter --project-dir . eval setup <name> --check-only`
-   against the pinned Intermesh CLI. This checks only your case's configuration
-   and credential availability; it does not prepare or execute the candidate.
+   against the pinned Intermesh CLI. This validates your case's configuration
+   and reports missing local credential values. It does not authenticate credentials,
+   verify endpoint reachability, prepare or execute the candidate.
    Fix configuration errors before preparation. Repository-wide
    `pnpm eval:validate` remains a merge gate, not this case-scoped check.
 3. **Prepare:** on an authorized machine, run
