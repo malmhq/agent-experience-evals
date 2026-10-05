@@ -45,8 +45,8 @@ Use Node.js 22+ and pnpm 11.21.0, then install the pinned dependencies:
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm exec inter --json eval setup intermesh-cli --check-only
-pnpm exec inter eval setup intermesh-cli
+pnpm exec inter --json eval setup intermesh-2026-10-05T222926000Z --check-only
+pnpm exec inter eval setup intermesh-2026-10-05T222926000Z
 ```
 
 Interactive setup can privately collect credentials and save them beside
@@ -57,9 +57,9 @@ Intermesh evaluation runtime.
 Start with one Codex/Luna trial:
 
 ```sh
-pnpm exec inter --json --dry-run eval run intermesh-cli --scenario discover-cli-workflows --coding-agent codex --model gpt-6-luna --repetitions 1
-pnpm exec inter --json eval run intermesh-cli --scenario discover-cli-workflows --coding-agent codex --model gpt-6-luna --repetitions 1 --yes
-pnpm exec inter eval results intermesh-cli
+pnpm exec inter --json --dry-run eval run intermesh-2026-10-05T222926000Z --scenario discover-cli-workflows --coding-agent codex --model gpt-6-luna --repetitions 1
+pnpm exec inter --json eval run intermesh-2026-10-05T222926000Z --scenario discover-cli-workflows --coding-agent codex --model gpt-6-luna --repetitions 1 --yes
+pnpm exec inter eval results intermesh-2026-10-05T222926000Z
 ```
 
 `--yes` authorizes the selected execution and its model-provider API usage.
