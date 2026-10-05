@@ -1,6 +1,6 @@
-# Sure MCP: synthetic household
+# Sure MCP: Finnish synthetic household
 
-A reproducible local Sure instance and an eight-scenario, read-only Intermesh evaluation. The application uses Sure **v0.7.6-alpha.2**, the `latest` image checked on **2026-10-05**, at commit [`3832d6c42c7cf0c9258466d14584f07356e225ca`](https://github.com/we-promise/sure/tree/3832d6c42c7cf0c9258466d14584f07356e225ca). `compose.yaml` pins its published multi-platform image digest and the PostgreSQL/Redis image digests. Ruby and Rails run inside that image; no host Ruby installation or separate Sure checkout is required.
+A reproducible local Sure instance and a nine-scenario, read-only Intermesh evaluation. The application uses Sure **v0.7.6-alpha.2**, the `latest` image checked on **2026-10-05**, at commit [`3832d6c42c7cf0c9258466d14584f07356e225ca`](https://github.com/we-promise/sure/tree/3832d6c42c7cf0c9258466d14584f07356e225ca). `compose.yaml` pins its published multi-platform image digest and the PostgreSQL/Redis image digests. Ruby and Rails run inside that image; no host Ruby installation or separate Sure checkout is required.
 
 ## Start from a fresh checkout
 
@@ -23,27 +23,35 @@ node .intermesh/evaluations/sure-2026-10-05T154418000Z/scripts/local.mjs setup
 
 `setup` creates random local credentials, starts the three services, waits for health checks, seeds an empty database, checks the real HTTP MCP endpoint, and saves a database baseline. Repeating setup preserves the data and original baseline. Seeding refuses a database with an unrelated family or a different fixture version. All Docker commands use the fixed Compose project `sure-mcp-eval` in the currently selected Docker context; use one instance per machine/context.
 
-When upgrading from the earlier image in this PR, run `local.mjs destroy --yes` followed by `local.mjs setup` using the paths below. This recreates the disposable sample database and its baseline for the new application version. The digest captures the current `latest` image; future pulls of this repository continue to use this exact build.
+When upgrading from the earlier image or US household in this PR, run `local.mjs destroy --yes` followed by `local.mjs setup` using the paths below. This recreates the disposable sample database and its baseline for the new application version. The digest captures the current `latest` image; future pulls of this repository continue to use this exact build.
 
-Open **http://localhost:3040**. The upstream synthetic demo login is `user@example.com` / `Password1!`; its partner account is `partner_user@example.com` with the same demo password. These are public demo credentials for this local-only instance, not personal accounts. The MCP token acts as the primary demo user, whose preview tools are enabled.
+Open **http://localhost:3040**. The Finnish synthetic household login is `finland@example.com` / `Password1!`; its partner account is `partner_finland@example.com` with the same demo password. These are public demo credentials for this local-only instance, not personal accounts. The MCP token acts as the primary demo user, whose preview tools are enabled.
 
 The web port binds to `127.0.0.1`. PostgreSQL and Redis publish no host ports. No real bank connection, mail provider, model provider, or market-data credential is configured in the application. Background workers are omitted: the seed materializes balances synchronously, while queued jobs are not processed. This setup evaluates MCP against a stable dataset, not live bank sync or asynchronous document processing.
 
 ## What is seeded
 
-`seed.rb` wraps Sure's built-in `Demo::Generator` plus a small set of additional fixtures in one database transaction. The seed materializes balances and holdings directly: generated transfers are already paired, so provider imports and transfer auto-matching are skipped during fixture creation. The running Sure application is unmodified. Random seed **42** and reference date **2026-10-05** make amounts and historical periods reproducible. Fresh reseeds generate new record UUIDs; reset restores the original UUIDs. Current-date metadata continues to use the application's actual clock. Use the explicit historical dates in the scenarios; recurring schedules can become overdue as time passes.
+`seed.rb` creates a fictional Finnish household through Sure's Rails models, using the account, transaction, trade, transfer, opening-balance and materialization APIs used by the application. Sure's built-in demo generator creates a US household, so this Finnish dataset is explicitly authored rather than renaming that US history. The running Sure application is unmodified.
 
-| Area              | Sample coverage                                                                                                              |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Bank and cash     | USD checking/savings, EUR checking, Apple Cash wallets, manual Cash Wallet                                                   |
-| Credit cards      | Amex Gold, Chase Sapphire, Apple Card, purchases and paired payments                                                         |
-| Investments       | Brokerage, retirement, HSA and GBP ISA accounts; VTI/VXUS/BND trades and holdings; empty investment account                  |
-| Other assets/debt | Property, vehicles, USDC account, mortgage, auto/student loans, line of credit                                               |
-| Reporting         | Multi-year history, USD/EUR/GBP conversion, categorized spending, October budget and savings goals                           |
-| Added edge cases  | $24.50 cash groceries, $8 cash coffee, $100 checking-to-wallet transfer, $42.75 card refund, $125 dinner tagged Reimbursable |
-| Recurring items   | Active Netflix/electricity/salary, inactive gym, electricity range $65–$110                                                  |
+The household is based in **Finland**, uses **EUR**, the **Europe/Helsinki** timezone and day-month-year dates. Its fictional users are Aino and Mika Virtanen. The reference date is **2026-10-05** and random seed **42**. All historical entries run from **2026-04-01 through 2026-10-05**. Fresh reseeds generate new UUIDs; reset restores the original UUIDs. Use explicit historical dates because recurring schedules become overdue as time passes.
 
-Prices are synthetic fixed daily marks (VTI $200, VXUS $60, BND $80), and FX is synthetic (EUR $1.10, GBP $1.30). They support deterministic valuation/currency checks and must not be treated as historical market prices or investment performance. The recurring entries are sample schedules, not proof of settled payments. Preview tools are discoverable, but Statement Vault uploads/documents are not seeded or evaluated in this initial suite.
+| Account                  | Closing balance | Coverage                                                                 |
+| ------------------------ | --------------: | ------------------------------------------------------------------------ |
+| Nordea Finland Checking  |       €7,132.50 | Salary, rent, groceries, electricity, phone, transit, investment funding |
+| Revolut EUR Checking     |       €2,500.00 | Coffee, restaurants, subscriptions, shopping, transfers from Nordea      |
+| Cash Wallet              |         €367.50 | Cash groceries, coffee, €100 funding transfer                            |
+| Revolut Investments      |      €15,000.00 | 150 units of the synthetic global equity fund                            |
+| Trading 212 Investments  |      €25,000.00 | 200 equity-fund units and 100 bond-fund units                            |
+| Nordea Credit Card       |           €0.00 | €125 reimbursable dinner, €42.75 refund, €82.25 paired payment           |
+| Empty Investment Account |           €0.00 | Explicit empty-portfolio case                                            |
+
+**Totals at the reference date: €10,000 liquid cash, €40,000 investments, €0 debt and €50,000 net worth.** Investment accounts contain zero uninvested cash. Starting checking balances are derived from the transaction ledger to reach these closing totals; no artificial income or final balance adjustment is inserted. The seed checks that checking accounts were never overdrawn.
+
+Everyday descriptions include S-market, K-Market, Lidl, Prisma, Robert's Coffee, Espresso House, Cafe Regatta, Wolt, HSL, Helen, Elisa, Stockmann and Yliopiston Apteekki. These are illustrative synthetic transactions, not actual purchases or provider imports. Monthly salary is €2,300; rent is €950; Nordea funds Revolut and contributes €300 monthly to each investment portfolio from April through September. Transfers are explicitly paired so they do not become new income or household spending.
+
+The fictional securities are **FIXWORLD** (Synthetic Global Equity Fund, fixed €100 per unit) and **FIXBOND** (Synthetic Euro Bond Fund, fixed €50). They are not real quoted products, prices or investment returns. All accounts are manual accounts labeled with the institutions: **no Nordea, Revolut or Trading 212 bank connection/API credential is installed**, and no real balances are accessed.
+
+The household also has an October EUR budget, an emergency-fund goal, active Netflix/electricity/salary schedules and an inactive gym schedule. Electricity has an expected €65–€110 range. A schedule is not proof of a settled payment. Preview tools are discoverable, but Statement Vault uploads/documents are not seeded or evaluated.
 
 ## Lifecycle and checks
 
@@ -75,16 +83,17 @@ The helper can run from any working directory because it resolves the Compose/sc
 
 ## Evaluation scope
 
-`eval.json` is the sole authored evaluation contract. It connects to `http://host.docker.internal:3040/mcp` with bearer authentication. It schedules **8 scenarios × 1 Codex / gpt-6-luna × 1 repetition = 8 trials**, sequentially:
+`eval.json` is the sole authored evaluation contract. It connects to `http://host.docker.internal:3040/mcp` with bearer authentication. It schedules **9 scenarios × 1 Codex / gpt-6-luna × 1 repetition = 9 trials**, sequentially:
 
-1. Account inventory, classification and currencies.
+1. Finnish account inventory and EUR cash/investment totals.
 2. Cash purchases versus wallet funding.
 3. Card refund and reimbursable dinner discovery.
-4. Brokerage holdings and an empty portfolio.
+4. Revolut and Trading 212 holdings and an empty portfolio.
 5. September income/expenses compared with August.
 6. October budget tracking with partial-month caveats.
 7. Active/inactive recurring items and expected payment dates.
 8. Internal transfer accounting and net worth.
+9. September everyday spending across Nordea and Revolut.
 
 Deterministic requirements check meaningful tool responses, selected date/filter inputs and interface-call budgets. They do not independently grade every conclusion. Final-answer correctness, use of MCP alone, and preservation of read-only state are explicitly labeled agent self-assessment in the debrief. Call budgets allow discovery and recovery, and do not measure unrelated tool activity or total effort. Sure's bearer token still exposes write tools; read-only prompts and review expectations are not permission enforcement.
 
@@ -101,7 +110,7 @@ node .intermesh/evaluations/sure-2026-10-05T154418000Z/scripts/local.mjs inter e
 # Review scope and prerequisites without starting trials.
 node .intermesh/evaluations/sure-2026-10-05T154418000Z/scripts/local.mjs inter --json --dry-run eval run sure-2026-10-05T154418000Z
 
-# After reviewing the eight-trial scope, run with interactive confirmation.
+# After reviewing the nine-trial scope, run with interactive confirmation.
 node .intermesh/evaluations/sure-2026-10-05T154418000Z/scripts/local.mjs inter eval run sure-2026-10-05T154418000Z
 ```
 

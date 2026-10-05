@@ -3,19 +3,28 @@ require "net/http"
 require "json"
 expected_sha = "3832d6c42c7cf0c9258466d14584f07356e225ca"
 raise "Unexpected Sure image" unless ENV.fetch("BUILD_COMMIT_SHA") == expected_sha
-user = User.find_by!(email: "user@example.com")
+user = User.find_by!(email: "finland@example.com")
 family = user.family
-raise "Fixture not initialized" unless family.name == "Intermesh Sure Fixture v1 (2026-10-05)"
-%w[Depository CreditCard Investment Loan Crypto Property Vehicle].each do |type|
+raise "Fixture not initialized" unless family.name == "Intermesh Finland Fixture v2 (2026-10-05)"
+%w[Depository CreditCard Investment].each do |type|
   raise "Missing #{type}" unless family.accounts.exists?(accountable_type: type)
 end
+raise "Unexpected household location" unless family.country == "FI" && family.currency == "EUR" && family.timezone == "Europe/Helsinki"
+raise "Unexpected account count" unless family.accounts.count == 7
+{"Nordea Finland Checking" => "7132.50", "Revolut EUR Checking" => "2500", "Revolut Investments" => "15000", "Trading 212 Investments" => "25000", "Nordea Credit Card" => "0"}.each do |name, amount|
+  a = family.accounts.find_by!(name: name)
+  raise "Unexpected balance for #{name}" unless a.balance == BigDecimal(amount) && a.currency == "EUR"
+end
+raise "Unexpected liquid cash" unless family.accounts.where(accountable_type: "Depository").sum(:balance) == 10_000
+raise "Unexpected investments" unless family.accounts.where(accountable_type: "Investment").sum(:balance) == 40_000
+raise "Insufficient daily spending history" unless family.entries.where(entryable_type: "Transaction").count > 200
 raise "Missing cash wallet" unless family.accounts.exists?(name: "Cash Wallet")
 raise "Missing trades" unless Entry.where(account: family.accounts, entryable_type: "Trade").exists?
 raise "Missing transfers" unless Transfer.joins(outflow_transaction: :entry).where(entries: {account_id: family.accounts.select(:id)}).exists?
 raise "Missing budget" unless family.budgets.exists?(start_date: Date.new(2026, 10, 1))
 raise "Missing goals" unless family.goals.exists?
 raise "Unexpected wallet balance" unless family.accounts.find_by!(name: "Cash Wallet").balance == BigDecimal("367.50")
-financial_models = [Account, Entry, Transaction, Budget, BudgetCategory, Holding, Goal, RecurringTransaction]
+financial_models = [Account, Entry, Transaction, Trade, Transfer, Budget, BudgetCategory, Holding, Goal, RecurringTransaction]
 state_signature = lambda { financial_models.map { |model| [model.name, model.count, model.maximum(:updated_at)] } }
 before_reads = state_signature.call
 
@@ -42,7 +51,7 @@ tools = rpc.call("tools/list", {}).fetch("tools").map { |tool| tool.fetch("name"
 checks = {
   "get_accounts" => [{}, "accounts"],
   "get_transactions" => [{"page" => 1, "accounts" => ["Cash Wallet"]}, "transactions"],
-  "get_holdings" => [{"page" => 1, "accounts" => ["Charles Schwab Brokerage"]}, "holdings"],
+  "get_holdings" => [{"page" => 1, "accounts" => ["Revolut Investments", "Trading 212 Investments"]}, "holdings"],
   "get_recurring_transactions" => [{"status" => "all"}, "recurring_transactions"],
   "get_budget" => [{"month" => "2026-10"}, "months"],
   "get_income_statement" => [{"start_date" => "2026-09-01", "end_date" => "2026-09-30"}, "income"],

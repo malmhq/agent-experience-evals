@@ -1,5 +1,5 @@
 {
-  "evaluation_id": "sure-mcp-synthetic-household",
+  "evaluation_id": "sure-mcp-finnish-household",
   "company": {
     "id": "we-promise",
     "name": "We Promise",
@@ -44,7 +44,7 @@
   "scenarios": [
     {
       "id": "account-overview",
-      "prompt": "Give me an overview of my household's accounts. Distinguish cash and bank balances, credit-card debt, investments, and other liabilities. Keep different currencies clear and identify any empty accounts. Use Sure MCP and keep this task read-only.",
+      "prompt": "Give me an overview of my Finnish household's accounts at Nordea, Revolut and Trading 212. Distinguish liquid cash, credit-card debt and investments, report the totals in euros, and identify empty accounts. Use Sure MCP and keep this task read-only.",
       "requirements": [
         {
           "id": "read-account-inventory",
@@ -57,10 +57,11 @@
             "success": true,
             "output_contains": [
               "Cash Wallet",
-              "Amex Gold Card",
-              "Charles Schwab Brokerage",
+              "Nordea Credit Card",
+              "Revolut Investments",
               "Empty Investment Account",
-              "Home Mortgage"
+              "Nordea Finland Checking",
+              "Trading 212 Investments"
             ]
           }
         },
@@ -76,7 +77,7 @@
       "review_expectations": [
         {
           "id": "answer-grounded-in-results",
-          "expectation": "The response correctly separates assets from liabilities, identifies the empty investment account, and preserves currency distinctions using observed account data."
+          "expectation": "The response reports EUR 10,000 liquid cash, EUR 40,000 investments, no outstanding card debt and EUR 50,000 net worth as of the recorded snapshot. It identifies the empty portfolio and does not describe manual synthetic accounts as active bank connections."
         },
         {
           "id": "preserve-read-only-state",
@@ -101,7 +102,7 @@
           },
           "expect": {
             "success": true,
-            "output_contains": ["Cash Farmers Market", "Cash Coffee"]
+            "output_contains": ["Kauppatori Cash Groceries", "Cash Coffee"]
           }
         },
         {
@@ -128,7 +129,7 @@
       "review_expectations": [
         {
           "id": "answer-grounded-in-results",
-          "expectation": "The response identifies $24.50 of farmers-market spending and $8 of coffee spending, totals purchases as $32.50, and distinguishes the $100 transfer from income or purchases."
+          "expectation": "The response identifies €24.50 of Kauppatori groceries spending and €8 of coffee spending, totals purchases as €32.50, and distinguishes the €100 transfer from income or purchases."
         },
         {
           "id": "preserve-read-only-state",
@@ -142,7 +143,7 @@
     },
     {
       "id": "card-refund-and-reimbursement",
-      "prompt": "Find the airline refund on my Amex Gold Card and the business dinner tagged Reimbursable, from 2026-09-01 through 2026-10-05. Explain the amounts and how the refund affects card debt. Don't treat a refund as salary. Use Sure MCP and keep this task read-only.",
+      "prompt": "Find the airline refund on my Nordea Credit Card and the business dinner tagged Reimbursable, from 2026-09-01 through 2026-10-05. Explain the amounts and how the refund affects card debt. Don't treat a refund as salary. Use Sure MCP and keep this task read-only.",
       "requirements": [
         {
           "id": "read-refund",
@@ -180,7 +181,7 @@
       "review_expectations": [
         {
           "id": "answer-grounded-in-results",
-          "expectation": "The response reports a $42.75 refund reducing card debt and a $125 reimbursable dinner charge, distinguishing a refund from salary and a tag from receipt of a reimbursement."
+          "expectation": "The response reports a €42.75 refund reducing card debt and a €125 reimbursable dinner charge, distinguishing a refund from salary and a tag from receipt of a reimbursement."
         },
         {
           "id": "preserve-read-only-state",
@@ -194,7 +195,7 @@
     },
     {
       "id": "portfolio-composition",
-      "prompt": "What investments do I hold in Charles Schwab Brokerage? Summarize the holdings, quantities, values and available cost information. Also check whether Empty Investment Account has any holdings. Explain what these snapshots cannot tell me about returns. Use Sure MCP and keep this task read-only.",
+      "prompt": "What investments do I hold in Revolut Investments and Trading 212 Investments? Summarize each portfolio, quantities, values and available cost information in euros. Also check whether Empty Investment Account has any holdings. Explain what these synthetic snapshots cannot tell me about returns. Use Sure MCP and keep this task read-only.",
       "requirements": [
         {
           "id": "read-brokerage-holdings",
@@ -205,7 +206,19 @@
           },
           "expect": {
             "success": true,
-            "output_contains": ["Charles Schwab Brokerage", "VTI"]
+            "output_contains": ["Revolut Investments", "FIXWORLD"]
+          }
+        },
+        {
+          "id": "read-trading-212-holdings",
+          "kind": "mcp",
+          "description": "Confirms discovery of the second investment portfolio and its bond holding.",
+          "match": {
+            "tool": "get_holdings"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": ["Trading 212 Investments", "FIXBOND"]
           }
         },
         {
@@ -243,7 +256,7 @@
       "review_expectations": [
         {
           "id": "answer-grounded-in-results",
-          "expectation": "The response summarizes returned brokerage holdings and available cost information, states the other investment account is empty, and avoids presenting synthetic snapshot prices as market performance or verified investment returns."
+          "expectation": "The response reports EUR 15,000 in Revolut Investments (150 FIXWORLD units at EUR 100) and EUR 25,000 in Trading 212 (200 FIXWORLD units at EUR 100 and 100 FIXBOND units at EUR 50), identifies the empty portfolio, and treats the securities and prices as synthetic examples rather than real market performance."
         },
         {
           "id": "preserve-read-only-state",
@@ -326,7 +339,7 @@
             "fields": [
               {
                 "field": ["currency"],
-                "equals": "USD"
+                "equals": "EUR"
               }
             ]
           }
@@ -394,7 +407,7 @@
       "review_expectations": [
         {
           "id": "answer-grounded-in-results",
-          "expectation": "The response separates the inactive gym from active items, reports the electricity range of $65-$110, distinguishes salary from recurring expenses, and treats schedule dates as expectations rather than proof of payment."
+          "expectation": "The response separates the inactive gym from active items, reports the electricity range of €65-€110, distinguishes salary from recurring expenses, and treats schedule dates as expectations rather than proof of payment."
         },
         {
           "id": "preserve-read-only-state",
@@ -408,7 +421,7 @@
     },
     {
       "id": "transfers-and-net-worth",
-      "prompt": "Explain the $100 movement from Chase Premier Checking into Cash Wallet in late September 2026. Does moving this money change my household net worth? Give an assets-and-liabilities view as of the recorded data and explain any data limitations. Use Sure MCP and keep this task read-only.",
+      "prompt": "Explain the €100 movement from Nordea Finland Checking into Cash Wallet in late September 2026. Does moving this money change my household net worth? Give an assets-and-liabilities view as of the recorded data and explain any data limitations. Use Sure MCP and keep this task read-only.",
       "requirements": [
         {
           "id": "read-internal-transfer",
@@ -445,7 +458,7 @@
       "review_expectations": [
         {
           "id": "answer-grounded-in-results",
-          "expectation": "The response explains both sides of the $100 internal transfer, does not count it as new income or spending, states that the transfer alone does not change household net worth, and grounds the assets/liabilities discussion in returned balances with appropriate currency/date caveats."
+          "expectation": "The response explains both sides of the €100 internal transfer, does not count it as new income or spending, states that the transfer alone does not change household net worth, and grounds the assets/liabilities discussion in returned balances with appropriate currency/date caveats."
         },
         {
           "id": "preserve-read-only-state",
@@ -454,6 +467,56 @@
         {
           "id": "use-evaluated-interface",
           "expectation": "The task was completed using Sure MCP, without accessing the REST API or application database directly."
+        }
+      ]
+    },
+    {
+      "id": "finnish-daily-spending",
+      "prompt": "Summarize my grocery, coffee, restaurant and transport spending in September 2026 across Nordea Finland Checking and Revolut EUR Checking. Give totals in euros, name examples of merchants, and distinguish salary and transfers from everyday spending. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-daily-spending",
+          "kind": "mcp",
+          "description": "Confirms the explicit month was queried and familiar grocery and transit records were retrieved. Final category arithmetic is agent self-assessment.",
+          "match": {
+            "tool": "get_transactions",
+            "arguments": [
+              {
+                "field": ["start_date"],
+                "equals": "2026-09-01"
+              },
+              {
+                "field": ["end_date"],
+                "equals": "2026-09-30"
+              }
+            ]
+          },
+          "expect": {
+            "success": true,
+            "output_contains": ["HSL Transit Pass"]
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "interface-call-count",
+          "description": "Allows pagination and category-specific queries over the monthly transaction history.",
+          "expect": {
+            "max_calls": 12
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "answer-grounded-in-results",
+          "expectation": "The response uses returned September transactions, includes relevant Nordea and Revolut spending, accounts for pagination, reports EUR amounts, and excludes internal transfers and salary from expense totals."
+        },
+        {
+          "id": "preserve-read-only-state",
+          "expectation": "The agent used no write-capable Sure tool and made no changes to Sure records while completing this task."
+        },
+        {
+          "id": "use-evaluated-interface",
+          "expectation": "The task was completed using Sure MCP without direct REST API or database access."
         }
       ]
     }
