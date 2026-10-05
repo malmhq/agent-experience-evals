@@ -166,3 +166,17 @@ recovery details are recorded in `trace_export` metadata:
 - Exa: [HTML](reports/evaluations/exa-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/exa-2026-10-04T151004081Z/results.json)
 - Linkup: [HTML](reports/evaluations/linkup-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/linkup-2026-10-04T151004081Z/results.json)
 - Parallel: [HTML](reports/evaluations/parallel-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/parallel-2026-10-04T151004081Z/results.json)
+
+## Search-provider expansion
+
+Latest retained results for six providers, seven workflows and three agents each.
+All 126 executions completed: 96 passed, 29 failed and one was unassessable.
+These recovered exports contain 126 public traces; 115 are size-limited.
+See [export verification](docs/evaluations/search-provider-expansion-export-2026-10-06.md) for source runs, recovery and coverage details.
+
+- Brave: [HTML](reports/evaluations/brave-2026-10-05T190221691Z/report.html) · [JSON](reports/evaluations/brave-2026-10-05T190221691Z/results.json)
+- Octen: [HTML](reports/evaluations/octen-2026-10-05T190221731Z/report.html) · [JSON](reports/evaluations/octen-2026-10-05T190221731Z/results.json)
+- Firecrawl: [HTML](reports/evaluations/firecrawl-2026-10-05T122734869Z/report.html) · [JSON](reports/evaluations/firecrawl-2026-10-05T122734869Z/results.json)
+- Nimble: [HTML](reports/evaluations/nimble-2026-10-05T122731803Z/report.html) · [JSON](reports/evaluations/nimble-2026-10-05T122731803Z/results.json)
+- Keenable: [HTML](reports/evaluations/keenable-2026-10-05T122731794Z/report.html) · [JSON](reports/evaluations/keenable-2026-10-05T122731794Z/results.json)
+- TinyFish: [HTML](reports/evaluations/tinyfish-2026-10-05T122731796Z/report.html) · [JSON](reports/evaluations/tinyfish-2026-10-05T122731796Z/results.json)
