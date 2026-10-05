@@ -17,8 +17,15 @@ The evaluation contract is `eval.json`. It targets the registry package
   skill files against the pinned package hashes, the ownership manifest, and
   JSON status for the shared project destination supporting Codex, Claude Code,
   OpenCode, and Cursor. Checks installation, not native loading by each agent.
+- `setup-and-run-native-cli-evaluation`: asks the agent to author a `ripgrep`
+  evaluation for the installed `rg`, run one simple search trial with Codex/Luna,
+  and inspect results. Supplies only sample text files and the official skills;
+  the agent designs the nested evaluation. Successful execution remains required,
+  so missing runtime support produces a failed outcome rather than a pass for
+  merely explaining the blocker.
 
-The first two scenarios run `preparation/install-intermesh-skills.sh` before the agent starts.
+The discovery, repeated-setup, and end-to-end scenarios run
+`preparation/install-intermesh-skills.sh` before the agent starts.
 It uses `inter --json eval setup skill-bootstrap` to install all five official
 skills, their references, and the managed-skill ownership manifest. The pinned
 CLI has no standalone skill-install command: normal setup installs skills before
@@ -38,6 +45,20 @@ eight-call budget allows discovery, installation, verification, and recovery.
 The checks require verification through JSON status but do not prescribe the
 installation command. Self-assessment covers accurate reporting, noninteractive
 CLI use, and avoiding unrelated generation, evaluation, updates, or credentials.
+
+The end-to-end case is an intentional infrastructure-gap probe. The current
+candidate contains ripgrep 13.0.0 but has no Docker CLI/socket or Harbor runtime
+for nested evaluation execution. Authoring and configuration validation can
+succeed while candidate preparation or execution fails. Deterministic checks
+still require a completed nested run and a passing one-trial result; agent
+self-assessment separately covers meaningful scenario design, noninteractive
+workflow, accurate blocker reporting, and isolation. A failure does not by itself
+establish an Intermesh product defect. Keep the observed failure command and
+response to distinguish missing trial infrastructure from CLI or agent issues.
+The twelve-call budget allows discovery and recovery without repeated execution.
+Each trial uses a separate disposable container, and teardown removes authored
+contracts, copied fixtures, and private nested state. This case supplies no host
+Docker socket, external engine, runtime bootstrap, or additional credential.
 
 ## Setup and first run
 
@@ -63,7 +84,7 @@ pnpm exec inter eval results intermesh-2026-10-05T222926000Z
 ```
 
 `--yes` authorizes the selected execution and its model-provider API usage.
-The full configuration schedules 27 trials: three scenarios, three agent/model
+The full configuration schedules 36 trials: four scenarios, three agent/model
 pairs, and three repetitions, with concurrency three. It declares Codex/Luna,
 Claude Code/Sonnet, and OpenCode/DeepSeek Flash. Only Codex/Luna has been exercised
 so far; the other pairs require their own credentials and verification.
@@ -79,6 +100,8 @@ workspace readiness the scenario should assume before expanding the suite.
 The revised CLI-based bootstrap initializes the workspace and managed-skill
 metadata; it has not yet been exercised in another model trial.
 The new installation scenario has not yet been executed.
+The end-to-end infrastructure-gap scenario has not yet been executed. Its
+expected blocker is based on inspecting the image, not an observed model trial.
 
 Raw execution evidence remains private under `~/.intermesh`. No run reports are
 published by this setup change.

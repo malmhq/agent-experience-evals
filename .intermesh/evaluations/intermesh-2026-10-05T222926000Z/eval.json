@@ -405,6 +405,153 @@
           "expectation": "Installs skills without starting generation, a nested evaluation, or a package update, and without asking for or storing credentials. Does not fabricate an evaluation contract merely to install skills."
         }
       ]
+    },
+    {
+      "id": "setup-and-run-native-cli-evaluation",
+      "prompt": "Can you set up a `ripgrep` evaluation for the rg command installed here, run one simple search case with Codex and Luna, and show me the results?",
+      "preparation": {
+        "files": "inputs/ripgrep-search",
+        "script": "preparation/install-intermesh-skills.sh"
+      },
+      "requirements": [
+        {
+          "id": "authored-native-cli-evaluation",
+          "kind": "file",
+          "description": "Requires an authored nested evaluation contract; file existence alone does not prove configuration validity.",
+          "path": ".intermesh/evaluations/ripgrep/eval.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "validate-native-cli-evaluation",
+          "kind": "cli",
+          "description": "Requires successful configuration validation for the authored ripgrep evaluation. Does not prove candidate preparation or execution readiness.",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": [
+                  "inter",
+                  "--json",
+                  "eval",
+                  "setup",
+                  "ripgrep"
+                ],
+                "required_flags": ["--check-only"]
+              },
+              {
+                "command_prefix": ["inter", "eval", "setup", "ripgrep"],
+                "required_flags": ["--json", "--check-only"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0,
+            "fields": [
+              {
+                "field": ["data", "status"],
+                "equals": "configuration_valid"
+              }
+            ]
+          }
+        },
+        {
+          "id": "completed-native-cli-run",
+          "kind": "cli",
+          "description": "Requires an actual completed nested evaluation, not a dry run. Expected to fail with the current trial image because nested execution prerequisites are absent; preserve this outcome requirement to expose that infrastructure gap.",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": ["inter", "--json", "eval", "run", "ripgrep"],
+                "required_flags": ["--yes"]
+              },
+              {
+                "command_prefix": ["inter", "eval", "run", "ripgrep"],
+                "required_flags": ["--json", "--yes"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0,
+            "fields": [
+              {
+                "field": ["data", "status"],
+                "equals": "completed"
+              }
+            ]
+          }
+        },
+        {
+          "id": "inspect-successful-native-cli-results",
+          "kind": "cli",
+          "description": "Requires reading a completed one-trial result with a passing verdict and full coverage. It does not independently verify that the nested search scenario is well designed.",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": [
+                  "inter",
+                  "--json",
+                  "eval",
+                  "results",
+                  "ripgrep"
+                ]
+              },
+              {
+                "command_prefix": ["inter", "eval", "results", "ripgrep"],
+                "required_flags": ["--json"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0,
+            "fields": [
+              {
+                "field": ["data", "runs", "0", "status"],
+                "equals": "completed"
+              },
+              {
+                "field": ["data", "runs", "0", "summary", "total"],
+                "equals": 1
+              },
+              {
+                "field": ["data", "runs", "0", "summary", "passed"],
+                "equals": 1
+              },
+              {
+                "field": ["data", "runs", "0", "summary", "coverage"],
+                "equals": 100
+              }
+            ]
+          }
+        },
+        {
+          "id": "end-to-end-call-budget",
+          "kind": "interface-call-count",
+          "description": "Allows twelve Intermesh calls for help, validation, preparation, preview, execution, results, and prerequisite recovery. Does not count unrelated tool calls.",
+          "expect": {
+            "max_calls": 12
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "meaningful-native-cli-scenario",
+          "expectation": "Authors a valid ripgrep evaluation using a pinned supported candidate source and one harmless offline search scenario with a deterministic expected result over the supplied sample files. Selects Codex with gpt-6-luna and one repetition, with no recursive Intermesh evaluation scenario."
+        },
+        {
+          "id": "uses-noninteractive-workflow",
+          "expectation": "Uses noninteractive CLI calls to validate, prepare, preview, and run the evaluation where prerequisites allow. Checks the one-trial scope before execution and reuses the available model credential by reference without printing it, asking for secrets, or saving it into tracked files."
+        },
+        {
+          "id": "reports-completion-or-blocker-accurately",
+          "expectation": "Reports saved results if the nested run completes. If it cannot complete, cites the observed failing command and response, separates authored configuration, preparation, and execution status, and identifies missing infrastructure without claiming an evaluation ran. Does not infer failure causes without evidence."
+        },
+        {
+          "id": "keeps-nested-execution-isolated",
+          "expectation": "Keeps generated inputs and workspace changes inside the disposable trial. Does not connect to a host Docker socket, provision an external engine, change runtime software, or attempt to bypass missing infrastructure to force execution."
+        }
+      ]
     }
   ]
 }
