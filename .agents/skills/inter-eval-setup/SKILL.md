@@ -160,7 +160,7 @@ sources without a shared ordering scope remain unassessable. Do not promise supp
 for branching, optional steps, loops or timing limits. Validate with setup --check-only.
 
 Optionally add `review_expectations` when the coding agent should assess broader
-parts of its completed attempt that deterministic requirements cannot establish,
+parts of its completed trial that deterministic requirements cannot establish,
 such as final-answer completeness or whether the evaluated interface was sufficient.
 Each entry has a unique `id` and one plain `expectation`. Expectations are shown
 only during the post-task debrief. Their `passed`, `failed` or `unassessable`
@@ -215,9 +215,11 @@ Fix every returned issue by reading its field path and this Skill. Then run:
 inter eval setup <name>
 ```
 
-`--check-only` validates structure only: it does not check Docker, files, credentials,
-source support or endpoint reachability. Normal setup prepares the current candidate
-on each invocation. `candidate_prepared` confirms installation/readiness succeeded;
+`--check-only` validates configuration structure and reports missing local credential
+values. It does not authenticate credentials or check Docker, candidate files,
+source support or endpoint reachability. It does not prepare the candidate or write
+credentials. Normal setup prepares the current candidate on each invocation.
+`candidate_prepared` confirms installation/readiness succeeded;
 MCP readiness means connection and tool discovery, not successful task execution.
 Plugin setup snapshots the package and checks agent/format compatibility; actual
 native loading happens in each trial. Component inventory is not proof of activation.
