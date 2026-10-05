@@ -2,6 +2,15 @@
 
 Contributions are welcome through issues and pull requests.
 
+## Request an evaluation
+
+Open the [evaluation request form](https://github.com/themalmicompany/agent-experience-evals/issues/new?template=evaluation.yml).
+No CLI installation or completed run is needed to make a request.
+Provide the official product name and public interface URL, CLI/MCP selection,
+version or commit if known, a realistic task, observable expected outcome,
+and allowed/prohibited actions. Maintainers review the proposal before execution.
+Do not attach credentials, private endpoints, customer data, or raw model traces.
+
 ## Before you start
 
 - Check existing discussions and issues.
@@ -25,17 +34,47 @@ The validation command invokes the exact registry-published Intermesh CLI
 pinned in `package.json`. Intermesh owns the `eval.json` contract; this
 repository does not reimplement it.
 
-## Adding an evaluation
+## Contribute an executable case
 
-1. Create `.intermesh/evaluations/<name>/eval.json`.
-2. Pin the candidate identity and provide realistic, bounded scenarios.
-3. Use read-only access by default. Any mutating scenario must use a disposable
-   test environment with reset and cleanup steps.
-4. Run the evaluation manually on an authorized machine.
-5. Export the completed run's public bundle with the pinned CLI into
-   `reports/evaluations/<run-folder>/`. Commit `results.json`,
-   `report.html`, and only the trace files declared in the manifest. Do not
-   modify native exports or copy private evidence directories.
+1. **Author:** create `.intermesh/evaluations/<name>/eval.json` using the
+   [Intermesh authoring schema](https://github.com/themalmicompany/intermesh/blob/main/packages/contracts/src/eval/config/eval-config.schema.ts).
+   Keep `evaluation_id` specific to the evaluation. Use one stable
+   `subject.product.id` and official `subject.product.name` across suites and
+   interfaces for the same product. Reuse a reviewed identity when the product
+   is already represented here; for a new product, use its official name and
+   a stable product ID, not a suite title or CLI package name.
+   Pin the candidate to an exact package version or full Git commit.
+   Define realistic scenarios and evidence-based checks. Use read-only access
+   by default; mutations require a disposable environment, per-trial reset,
+   and cleanup.
+2. **Validate:** run `pnpm eval:validate` against the pinned Intermesh CLI.
+   Fix configuration errors before execution; this is not a parallel schema.
+3. **Run:** only on an authorized machine, run
+   `pnpm exec inter --project-dir . eval run <name>`.
+   Keep credentials and raw evidence outside Git. Do not run production writes
+   or assume that a request grants authorization.
+4. **Review:** inspect the run, external grader findings, agent self-assessments,
+   limitations, and every intended public trace. Check for private data.
+   A completed execution can contain failed or unassessable trials; preserve
+   the recorded verdicts. Do not regrade or edit results to improve a score.
+5. **Export:** use the run ID reported by the CLI:
+
+   ```sh
+   pnpm exec inter --project-dir . eval results <name> --run <run-id> --export reports/evaluations
+   pnpm reports:validate
+   pnpm check
+   ```
+
+   Review the exported `reports/evaluations/<run-id>/` bundle before staging.
+   Commit only `results.json`, `report.html`, and public `traces/<trial-id>.json`
+   declared available in its manifest. Preserve native bytes; do not copy
+   private evidence directories. If an export contains private data, do not
+   publish it or manually redact it; correct the inputs and obtain authorization
+   before creating a new safe run.
+
+6. **Open a PR:** include the authored config, reviewed public bundle, source
+   run ID, safety boundary, and exact verification commands. Link the request
+   if applicable. Never run the R2 publisher as part of submitting a case.
 
 ## Pull requests
 
