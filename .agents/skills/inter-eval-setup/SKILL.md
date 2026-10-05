@@ -129,6 +129,9 @@ The referenced earlier requirement must select exactly one call. This identifies
 data, not call order or final remote state. Missing/ambiguous references remain
 unassessable. Do not prescribe unnecessary calls or claim that checking a response
 proves the final answer or complete business outcome.
+For MCP checks, `match.tool` accepts one tool name or a nonempty list of alternatives.
+For example, `"tool": ["list-deployments", "get-logs"]` accepts either tool; one
+matching call must still satisfy every configured input and output expectation.
 For an OpenCode custom tool, use `kind: "native-tool"` with the same tool/arguments
 and output expectations. Plugin CLI checks require declaring the executable names
 under `interface.commands`. Plugin call budgets count recorded CLI, MCP and native
