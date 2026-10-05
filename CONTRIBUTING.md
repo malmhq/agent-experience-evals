@@ -34,6 +34,27 @@ The validation command invokes the exact registry-published Intermesh CLI
 pinned in `package.json`. Intermesh owns the `eval.json` contract; this
 repository does not reimplement it.
 
+## Product identities
+
+Use this reviewed mapping from [identity correction PR #19](https://github.com/themalmicompany/agent-experience-evals/pull/19),
+which is not yet merged. Older configs can contain suite names or interface-specific
+IDs; do not copy those values. Keep each `evaluation_id` separate from this mapping.
+
+| Product ID   | Product name | Company ID   | Company name |
+| ------------ | ------------ | ------------ | ------------ |
+| `bankmcp`    | BankMCP      | `bankmcp`    | BankMCP      |
+| `cloudflare` | Cloudflare   | `cloudflare` | Cloudflare   |
+| `exa`        | Exa          | `exa`        | Exa          |
+| `github-cli` | GitHub CLI   | `github`     | GitHub       |
+| `githits`    | GitHits      | `githits`    | GitHits      |
+| `linkup`     | Linkup       | `linkup`     | Linkup       |
+| `metabase`   | Metabase     | `metabase`   | Metabase     |
+| `parallel`   | Parallel     | `parallel`   | Parallel     |
+| `railway`    | Railway      | `railway`    | Railway      |
+| `tavily`     | Tavily       | `tavily`     | Tavily       |
+| `twenty`     | Twenty       | `twenty`     | Twenty       |
+| `unleash`    | Unleash      | `unleash`    | Unleash      |
+
 ## Contribute an executable case
 
 1. **Author:** create `.intermesh/evaluations/<name>/eval.json` using the
@@ -41,15 +62,22 @@ repository does not reimplement it.
    matching the CLI pin in `package.json`; update this reference when that pin changes.
    Keep `evaluation_id` specific to the evaluation. Use one stable
    `subject.product.id` and official `subject.product.name` across suites and
-   interfaces for the same product. Reuse a reviewed identity when the product
+   interfaces for the same product. Use the mapping above when the product
    is already represented here; for a new product, use its official name and
    a stable product ID, not a suite title or CLI package name.
    Pin the candidate to an exact package version or full Git commit.
    Define realistic scenarios and evidence-based checks. Use read-only access
    by default; mutations require a disposable environment, per-trial reset,
    and cleanup.
-2. **Validate:** run `pnpm eval:validate` against the pinned Intermesh CLI.
-   Fix configuration errors before execution; this is not a parallel schema.
+   Use only a current-generation fast/small model. Prefer Luna; comparable
+   fast models such as Haiku, Sonnet, or DeepSeek Flash are acceptable when
+   supported by the selected agent. Follow `AGENTS.md` before execution.
+2. **Validate:** run
+   `pnpm exec inter --project-dir . eval setup <name> --check-only`
+   against the pinned Intermesh CLI. This checks only your case's configuration
+   and credential availability; it does not prepare or execute the candidate.
+   Fix configuration errors before preparation. Repository-wide
+   `pnpm eval:validate` remains a merge gate, not this case-scoped check.
 3. **Prepare:** on an authorized machine, run
    `pnpm exec inter --project-dir . eval setup <name>`.
    Validation alone does not install the candidate or check readiness. Resolve
