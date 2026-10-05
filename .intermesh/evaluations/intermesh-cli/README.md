@@ -12,8 +12,13 @@ The evaluation contract is `eval.json`. It targets the registry package
   fixture supplies its configuration. The check expects JSON dry-run setup and
   an accurate explanation of what that preview establishes. It does not test
   candidate preparation or execution readiness.
+- `install-skills-across-agents`: asks to install Intermesh skills across all
+  agents, starting with no workspace state or skills. Checks the five official
+  skill files against the pinned package hashes, the ownership manifest, and
+  JSON status for the shared project destination supporting Codex, Claude Code,
+  OpenCode, and Cursor. Checks installation, not native loading by each agent.
 
-Each trial runs `preparation/install-intermesh-skills.sh` before the agent starts.
+The first two scenarios run `preparation/install-intermesh-skills.sh` before the agent starts.
 It uses `inter --json eval setup skill-bootstrap` to install all five official
 skills, their references, and the managed-skill ownership manifest. The pinned
 CLI has no standalone skill-install command: normal setup installs skills before
@@ -23,6 +28,16 @@ preparation or credential prompts. This also initializes the trial's Intermesh
 workspace, without creating an evaluation contract. Skills are discoverable
 before the agent starts without expanding the user prompt. Trial workspaces are
 disposable; no host files are changed.
+
+The installation scenario instead runs `preparation/verify-fresh-workspace.sh`,
+which asserts that skills and workspace state are absent. It supplies no install
+instructions or skills to the agent. Installing skills is an authorized local
+write inside a separate disposable container for each trial; container teardown
+removes those writes, and concurrent trials share no mutable workspace. The
+eight-call budget allows discovery, installation, verification, and recovery.
+The checks require verification through JSON status but do not prescribe the
+installation command. Self-assessment covers accurate reporting, noninteractive
+CLI use, and avoiding unrelated generation, evaluation, updates, or credentials.
 
 ## Setup and first run
 
@@ -48,7 +63,7 @@ pnpm exec inter eval results intermesh-cli
 ```
 
 `--yes` authorizes the selected execution and its model-provider API usage.
-The full configuration schedules 18 trials: two scenarios, three agent/model
+The full configuration schedules 27 trials: three scenarios, three agent/model
 pairs, and three repetitions, with concurrency three. It declares Codex/Luna,
 Claude Code/Sonnet, and OpenCode/DeepSeek Flash. Only Codex/Luna has been exercised
 so far; the other pairs require their own credentials and verification.
@@ -63,6 +78,7 @@ Review whether the broad command-help requirements fit the short prompt and what
 workspace readiness the scenario should assume before expanding the suite.
 The revised CLI-based bootstrap initializes the workspace and managed-skill
 metadata; it has not yet been exercised in another model trial.
+The new installation scenario has not yet been executed.
 
 Raw execution evidence remains private under `~/.intermesh`. No run reports are
 published by this setup change.
