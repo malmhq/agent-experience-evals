@@ -1,0 +1,233 @@
+{
+  "evaluation_id": "intermesh-cli",
+  "company": {
+    "id": "malmhq",
+    "name": "Malm HQ",
+    "logo_url": "https://github.com/themalmicompany.png",
+    "product": {
+      "id": "intermesh",
+      "name": "Intermesh"
+    }
+  },
+  "source": {
+    "kind": "npm-package",
+    "package": "@malmhq/intermesh-cli",
+    "version": "0.4.5"
+  },
+  "interface": {
+    "kind": "cli",
+    "command": "inter",
+    "readiness_args": ["--version"]
+  },
+  "env": {
+    "OPENAI_API_KEY": {
+      "env": "OPENAI_API_KEY"
+    },
+    "ANTHROPIC_API_KEY": {
+      "env": "ANTHROPIC_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "env": "DEEPSEEK_API_KEY"
+    }
+  },
+  "coding_agents": [
+    {
+      "coding_agent": "codex",
+      "model": "gpt-6-luna",
+      "model_credential_env": "OPENAI_API_KEY"
+    },
+    {
+      "coding_agent": "claude",
+      "model": "claude-sonnet-5",
+      "model_credential_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "coding_agent": "opencode",
+      "model": "deepseek/deepseek-flash",
+      "model_credential_env": "DEEPSEEK_API_KEY"
+    }
+  ],
+  "settings": {
+    "repetitions": 3,
+    "concurrency": 3
+  },
+  "scenarios": [
+    {
+      "id": "discover-cli-workflows",
+      "prompt": "What can I do with Intermesh? Give me a quick tour and tell me how to run an evaluation safely.",
+      "preparation": {
+        "script": "preparation/install-intermesh-skills.sh"
+      },
+      "requirements": [
+        {
+          "id": "root-help",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["inter", "--help"] }]
+          },
+          "expect": {
+            "exit_code": 0,
+            "output_contains": ["eval", "generate", "credentials"]
+          }
+        },
+        {
+          "id": "workspace-status",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              { "command_prefix": ["inter", "status"] },
+              { "command_prefix": ["inter", "--json", "status"] }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "evaluation-run-help",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["inter", "eval", "run", "--help"] }]
+          },
+          "expect": {
+            "exit_code": 0,
+            "output_contains": ["--yes", "--scenario"]
+          }
+        },
+        {
+          "id": "evaluation-help",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["inter", "eval", "--help"] }]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "generation-help",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["inter", "generate", "--help"] }]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "web-help",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["inter", "web", "--help"] }]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "credentials-help",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["inter", "credentials", "--help"] }]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "runs-help",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["inter", "runs", "--help"] }]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "format-help",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["inter", "format", "--help"] }]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "update-help",
+          "kind": "cli",
+          "match": {
+            "any_of": [{ "command_prefix": ["inter", "update", "--help"] }]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 12
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "guides-to-run",
+          "expectation": "Explains the evaluation run command and recommends reviewing its scope or using dry-run before authorizing execution."
+        },
+        {
+          "id": "covers-command-groups",
+          "expectation": "Gives a concise tour of useful Intermesh commands, accurately describes workspace readiness, and points to evaluation setup and results."
+        }
+      ]
+    },
+    {
+      "id": "repeat-setup-noninteractive",
+      "prompt": "Could you set up the `setup-check` evaluation again and tell me if it is ready?",
+      "preparation": {
+        "files": "inputs/noninteractive-setup",
+        "script": "preparation/install-intermesh-skills.sh"
+      },
+      "requirements": [
+        {
+          "id": "noninteractive-setup-preview",
+          "kind": "cli",
+          "description": "Checks that the agent uses Intermesh's JSON dry-run setup path. This proves the configuration can be checked without prompting or preparing a candidate; it does not prove a candidate is prepared or that the evaluation can execute.",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": [
+                  "inter",
+                  "--json",
+                  "--dry-run",
+                  "eval",
+                  "setup",
+                  "setup-check"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0,
+            "output_contains": ["configuration_valid"]
+          }
+        },
+        {
+          "id": "setup-preview-call-budget",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 3
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "reports-setup-check-accurately",
+          "expectation": "Explains whether the evaluation configuration is valid and does not claim that the candidate was prepared, credentials are available, or the evaluation is ready to execute based only on a dry-run setup check."
+        }
+      ]
+    }
+  ]
+}
