@@ -36,24 +36,33 @@ repository does not reimplement it.
 
 ## Product identities
 
-Use this reviewed mapping from [identity correction PR #19](https://github.com/themalmicompany/agent-experience-evals/pull/19),
-now merged. Older configs can contain suite names or interface-specific
+Use the reviewed mapping below. The original twelve products were corrected in
+[identity correction PR #19](https://github.com/themalmicompany/agent-experience-evals/pull/19),
+now merged; this table also includes the seven newly authored research products.
+Older configs can contain suite names or interface-specific
 IDs; do not copy those values. Keep each `evaluation_id` separate from this mapping.
 
 | Product ID   | Product name | Company ID   | Company name |
 | ------------ | ------------ | ------------ | ------------ |
 | `bankmcp`    | BankMCP      | `bankmcp`    | BankMCP      |
+| `brave`      | Brave Search | `brave`      | Brave Search |
 | `cloudflare` | Cloudflare   | `cloudflare` | Cloudflare   |
 | `exa`        | Exa          | `exa`        | Exa          |
+| `firecrawl`  | Firecrawl    | `firecrawl`  | Firecrawl    |
 | `github-cli` | GitHub CLI   | `github`     | GitHub       |
 | `githits`    | GitHits      | `githits`    | GitHits      |
+| `keenable`   | Keenable     | `keenable`   | Keenable     |
 | `linkup`     | Linkup       | `linkup`     | Linkup       |
 | `metabase`   | Metabase     | `metabase`   | Metabase     |
+| `nimble`     | Nimble       | `nimble`     | Nimble       |
+| `octen`      | Octen        | `octen`      | Octen        |
 | `parallel`   | Parallel     | `parallel`   | Parallel     |
 | `railway`    | Railway      | `railway`    | Railway      |
 | `tavily`     | Tavily       | `tavily`     | Tavily       |
+| `tinyfish`   | TinyFish     | `tinyfish`   | TinyFish     |
 | `twenty`     | Twenty       | `twenty`     | Twenty       |
 | `unleash`    | Unleash      | `unleash`    | Unleash      |
+| `you`        | You.com      | `you`        | You.com      |
 
 ## Contribute an executable case
 
