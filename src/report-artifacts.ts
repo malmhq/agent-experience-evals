@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
@@ -25,6 +26,27 @@ export const readReportArtifactFiles = async (
     manifest.run.trials.some((trial) => !scenarios.has(trial.scenario_id))
   )
     throw new Error("Trials must be unique and reference recorded scenarios.");
+  const combined = manifest.kind === "latest-combined-results";
+  if (
+    combined &&
+    (!manifest.source_run_ids?.length ||
+      new Set(manifest.source_run_ids).size !==
+        manifest.source_run_ids.length ||
+      manifest.run.trials.some(
+        (trial) =>
+          !trial.source_run_id ||
+          !manifest.source_run_ids?.includes(trial.source_run_id),
+      ))
+  )
+    throw new Error("Combined reports must declare each trial's source run.");
+  if (
+    !combined &&
+    (manifest.source_run_ids ||
+      manifest.run.trials.some(
+        (trial) => trial.source_run_id || trial.source_trial_id,
+      ))
+  )
+    throw new Error("Source mappings require a combined report identity.");
   const expectedTraces: string[] = [];
   for (const trial of manifest.run.trials) {
     if (trial.trace.status !== "available") continue;
@@ -38,15 +60,24 @@ export const readReportArtifactFiles = async (
       throw new Error(
         "Trace path must name its trial JSON file within traces/.",
       );
+    const traceBytes = await readFile(join(directory, path));
+    if (
+      trial.trace.sha256 &&
+      createHash("sha256").update(traceBytes).digest("hex") !==
+        trial.trace.sha256
+    )
+      throw new Error("Trace hash does not match its manifest reference.");
     const trace = traceIdentitySchema.parse(
-      JSON.parse(await readFile(join(directory, path), "utf8")),
+      JSON.parse(traceBytes.toString("utf8")),
     );
     if (
       !isDeepStrictEqual(trace, {
         schema_version: manifest.schema_version,
         evaluation_id: manifest.evaluation_id,
-        run_id: manifest.run.run_id,
-        trial_id: trial.trial_id,
+        run_id: combined ? trial.source_run_id : manifest.run.run_id,
+        trial_id: combined
+          ? (trial.source_trial_id ?? trial.trial_id)
+          : trial.trial_id,
         scenario_id: trial.scenario_id,
       })
     )

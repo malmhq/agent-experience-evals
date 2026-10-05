@@ -2,11 +2,11 @@
 
 ## Core boundary
 
-- `.intermesh/evaluations/<name>/eval.json` is the sole authored evaluation
+- `.intermesh/evaluations/<product>-<UTC timestamp>/eval.json` is the sole authored evaluation
   contract. Do not introduce a parallel evaluation schema.
 - `@malmhq/intermesh-cli` is pinned in `package.json`; use that registry
   package as the validation and execution source of truth.
-- `reports/evaluations/<run-folder>/` contains a reviewed
+- `reports/evaluations/<product>-<UTC timestamp>/` contains a reviewed
   Intermesh public bundle: `results.json`, `report.html`, and the declared
   `traces/<trial-id>.json` files. Copy native exports byte-for-byte. They are
   evidence, never evaluation input.

@@ -1,0 +1,33 @@
+# Octen research evaluation
+
+21 planned trials: seven shared research workflows × three clients × one attempt. Concurrency 2 for this provider. Preparing seven providers does not authorize starting 14 simultaneous trials. No trials have been launched.
+
+## Interface and scope
+
+Candidate: `octen-mcp@0.6.0`.
+
+Broad search returns grouped search results and is allowed. One interface call can fan out into several billable queries; call counts are not query counts. Skill suggestions to spawn subagents are out of scope. Search success is reviewed across alternative search tools.
+
+Allowed surface: search, news_search, broad_search and extract.
+
+Official Skills pins:
+
+- `Octen-Team/octen-mcp@73cf93958ffca684c09035390d7a967e168418f6`
+
+## Comparison contract
+
+Briefs, dates, output paths, review expectations and call ceilings retain the corrected October 4 Exa suite. Cutoff is October 3, 2026; news window stays September 26–October 2, 2026. These are historical comparisons, not a request to refresh the task dates. Client models remain GPT-6-Luna, Haiku 4.5 and DeepSeek V4 Pro. Registry Intermesh 0.4.3 pins Claude Code 2.1.283, Codex 0.153.4 and OpenCode 1.18.30. These versions were verified in the prepared Firecrawl image; they are not claimed to be today’s latest releases. `ENABLE_TOOL_SEARCH=true` is supplied to trial containers; actual use still needs trial evidence. This differs from the original locally patched runner.
+
+Deterministic checks establish successful interface calls, nonempty files and call ceilings. Broader answer checks are agent self-reviews, not independent factual verification. For Brave/Octen, alternate search routes are reviewed rather than forcing one MCP tool name. API costs require billing measurements; tokens and task duration come from saved execution metrics.
+
+## Prepare
+
+From the repository root:
+
+```sh
+rtk pnpm exec inter --project-dir . eval setup octen-2026-10-05T104800000Z --check-only
+rtk pnpm exec inter --project-dir . eval setup octen-2026-10-05T104800000Z
+rtk pnpm exec inter --project-dir . --json --dry-run eval run octen-2026-10-05T104800000Z
+```
+
+Normal setup privately prompts for missing keys. Matching existing model keys have been copied into ignored `.env` with mode 0600. Provider credentials, authentication, balance, endpoint tool discovery and trial script execution remain unverified until preparation succeeds. The remote tools may change despite a fixed URL. No OAuth login is assumed.

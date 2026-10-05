@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -182,4 +183,86 @@ test("rejects the same recorded run in multiple folders", async () => {
     validateReportArtifacts(root),
     /Duplicate run identity/u,
   );
+});
+
+test("combined report traces retain source run and retry trial identities", async () => {
+  const value = {
+    ...manifest,
+    kind: "latest-combined-results",
+    source_run_ids: ["eval-retry"],
+    run: {
+      ...manifest.run,
+      run_id: "comparison-example",
+      trials: [
+        {
+          ...manifest.run.trials[0],
+          source_run_id: "eval-retry",
+          source_trial_id: "retry-trial",
+        },
+      ],
+    },
+  };
+  const { directory } = await fixture(value);
+  const sourceTrace = {
+    ...trace,
+    run_id: "eval-retry",
+    trial_id: "retry-trial",
+  };
+  await writeFile(
+    join(directory, "traces/trial-1.json"),
+    JSON.stringify(sourceTrace),
+  );
+  assert.deepStrictEqual(await readReportArtifactFiles(directory), [
+    "results.json",
+    "report.html",
+    "traces/trial-1.json",
+  ]);
+  for (const wrong of [
+    trace,
+    { ...sourceTrace, run_id: "comparison-example" },
+  ]) {
+    await writeFile(
+      join(directory, "traces/trial-1.json"),
+      JSON.stringify(wrong),
+    );
+    await assert.rejects(readReportArtifactFiles(directory));
+  }
+  for (const invalid of [
+    { ...value, source_run_ids: ["eval-unrelated"] },
+    { ...value, kind: undefined },
+  ]) {
+    await writeFile(join(directory, "results.json"), JSON.stringify(invalid));
+    await assert.rejects(readReportArtifactFiles(directory));
+  }
+});
+
+test("checks a declared trace hash as well as its identity", async () => {
+  const { directory } = await fixture();
+  const bytes = JSON.stringify(trace);
+  const value = {
+    ...manifest,
+    run: {
+      ...manifest.run,
+      trials: [
+        {
+          ...manifest.run.trials[0],
+          trace: {
+            ...manifest.run.trials[0]!.trace,
+            sha256: createHash("sha256").update(bytes).digest("hex"),
+          },
+        },
+      ],
+    },
+  };
+  await writeFile(join(directory, "results.json"), JSON.stringify(value));
+  assert.deepStrictEqual(await readReportArtifactFiles(directory), [
+    "results.json",
+    "report.html",
+    "traces/trial-1.json",
+  ]);
+  await writeFile(
+    join(directory, "traces/trial-1.json"),
+    JSON.stringify({ ...trace, steps: [] }),
+  );
+  await assert.rejects(readReportArtifactFiles(directory), /hash/);
 });

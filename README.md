@@ -19,6 +19,18 @@ Raw Intermesh evidence, credentials, workspace state, and private per-trial arti
 remain private under `INTERMESH_HOME` (normally `~/.intermesh`) and must never
 be committed.
 
+## Folder names
+
+Use `<product>-<UTC timestamp>` for evaluation setup and report folders, for
+example `tavily-2026-10-04T151004081Z`. Keep workload names, versions and
+CLI/MCP details in the evaluation description, not the folder name.
+
+Use the saved run timestamp when a report exists. Otherwise, use the setup
+timestamp recorded in local setup metadata or its first Git commit. A later
+run gets its own report timestamp. Existing
+internal evaluation IDs and run IDs remain unchanged so historical evidence
+and runtime records stay connected.
+
 ## Development
 
 This repository uses Node.js 22 or newer and pnpm 11.21.0.
@@ -115,9 +127,9 @@ credentials.
 For the public archive, connect the bucket to the custom domain
 `reports.malmhq.com` in Cloudflare and set `R2_REPORTS_PREFIX` to `evaluations`.
 An artifact such as
-`reports/evaluations/metabase-mcp-2026-09-26T164619891Z/report.html` will then
+`reports/evaluations/metabase-2026-09-26T164619891Z/report.html` will then
 be available at
-`https://reports.malmhq.com/evaluations/metabase-mcp-2026-09-26T164619891Z/report.html`.
+`https://reports.malmhq.com/evaluations/metabase-2026-09-26T164619891Z/report.html`.
 
 `R2_REPORTS_PREFIX` must be a dedicated prefix because the publisher deletes
 objects beneath it that no longer exist in Git. Keep unrelated objects and
@@ -137,16 +149,20 @@ Licensed under the [Apache License 2.0](LICENSE).
 
 ## Railway reports
 
-- [CLI report](reports/evaluations/railway-cli-2026-10-03T110816900Z/report.html)
-- [MCP report](reports/evaluations/railway-mcp-2026-10-03T113006286Z/report.html)
+- [CLI report](reports/evaluations/railway-2026-10-03T110816900Z/report.html)
+- [MCP report](reports/evaluations/railway-2026-10-03T113006286Z/report.html)
 
 ## Search-provider comparison
 
 Latest 84-trial outcomes: [interactive comparison](reports/comparisons/search-research-suite-2026-10-04/results.html) and [results JSON](reports/comparisons/search-research-suite-2026-10-04/results.json).
 
-Latest per-provider reports (21 trials each; source run IDs included):
+Latest per-provider reports (21 trials each; source run IDs included). Each
+retained trial includes a public JSON trace linked from its trace tab. The
+manifest records the trace SHA-256 and source identity. Public traces have
+Intermesh size limits; `truncated` records omitted content. Offline export
+recovery details are recorded in `trace_export` metadata:
 
-- Tavily: [HTML](reports/evaluations/tavily-research-suite-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/tavily-research-suite-2026-10-04T151004081Z/results.json)
-- Exa: [HTML](reports/evaluations/exa-research-suite-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/exa-research-suite-2026-10-04T151004081Z/results.json)
-- Linkup: [HTML](reports/evaluations/linkup-research-suite-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/linkup-research-suite-2026-10-04T151004081Z/results.json)
-- Parallel: [HTML](reports/evaluations/parallel-research-suite-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/parallel-research-suite-2026-10-04T151004081Z/results.json)
+- Tavily: [HTML](reports/evaluations/tavily-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/tavily-2026-10-04T151004081Z/results.json)
+- Exa: [HTML](reports/evaluations/exa-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/exa-2026-10-04T151004081Z/results.json)
+- Linkup: [HTML](reports/evaluations/linkup-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/linkup-2026-10-04T151004081Z/results.json)
+- Parallel: [HTML](reports/evaluations/parallel-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/parallel-2026-10-04T151004081Z/results.json)

@@ -10,8 +10,8 @@ test("Railway CLI and MCP use the same outcome, safety and artifact criteria", a
         "utf8",
       ),
     );
-  const cli = await load("railway-cli");
-  const mcp = await load("railway-mcp");
+  const cli = await load("railway-2026-10-03T110816900Z");
+  const mcp = await load("railway-2026-10-03T113006286Z");
   const criteria = (config: typeof cli) => ({
     coding_agents: config.coding_agents,
     settings: config.settings,
