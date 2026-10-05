@@ -2,6 +2,15 @@
 
 Contributions are welcome through issues and pull requests.
 
+## Request an evaluation
+
+Open the [evaluation request form](https://github.com/themalmicompany/agent-experience-evals/issues/new?template=evaluation.yml).
+No CLI installation or completed run is needed to make a request.
+Provide the official product name and public interface URL, CLI/MCP selection,
+version or commit if known, a realistic task, observable expected outcome,
+and allowed/prohibited actions. Maintainers review the proposal before execution.
+Do not attach credentials, private endpoints, customer data, or raw model traces.
+
 ## Before you start
 
 - Check existing discussions and issues.
@@ -25,17 +34,81 @@ The validation command invokes the exact registry-published Intermesh CLI
 pinned in `package.json`. Intermesh owns the `eval.json` contract; this
 repository does not reimplement it.
 
-## Adding an evaluation
+## Product identities
 
-1. Create `.intermesh/evaluations/<product>-<UTC timestamp>/eval.json`.
-2. Pin the candidate identity and provide realistic, bounded scenarios.
-3. Use read-only access by default. Any mutating scenario must use a disposable
-   test environment with reset and cleanup steps.
-4. Run the evaluation manually on an authorized machine.
-5. Export the completed run's public bundle with the pinned CLI into
-   `reports/evaluations/<product>-<UTC timestamp>/`. Commit `results.json`,
-   `report.html`, and only the trace files declared in the manifest. Do not
-   modify native exports or copy private evidence directories.
+Use this reviewed mapping from [identity correction PR #19](https://github.com/themalmicompany/agent-experience-evals/pull/19),
+now merged. Older configs can contain suite names or interface-specific
+IDs; do not copy those values. Keep each `evaluation_id` separate from this mapping.
+
+| Product ID   | Product name | Company ID   | Company name |
+| ------------ | ------------ | ------------ | ------------ |
+| `bankmcp`    | BankMCP      | `bankmcp`    | BankMCP      |
+| `cloudflare` | Cloudflare   | `cloudflare` | Cloudflare   |
+| `exa`        | Exa          | `exa`        | Exa          |
+| `github-cli` | GitHub CLI   | `github`     | GitHub       |
+| `githits`    | GitHits      | `githits`    | GitHits      |
+| `linkup`     | Linkup       | `linkup`     | Linkup       |
+| `metabase`   | Metabase     | `metabase`   | Metabase     |
+| `parallel`   | Parallel     | `parallel`   | Parallel     |
+| `railway`    | Railway      | `railway`    | Railway      |
+| `tavily`     | Tavily       | `tavily`     | Tavily       |
+| `twenty`     | Twenty       | `twenty`     | Twenty       |
+| `unleash`    | Unleash      | `unleash`    | Unleash      |
+
+## Contribute an executable case
+
+1. **Author:** create `.intermesh/evaluations/<product>-<UTC timestamp>/eval.json` using the
+   [Intermesh 0.4.3 authoring schema](https://github.com/themalmicompany/intermesh/blob/73782728dc91b4dd7e16dde08bf5d85302d72cdd/packages/contracts/src/eval/config/eval-config.schema.ts),
+   matching the CLI pin in `package.json`; update this reference when that pin changes.
+   Keep `evaluation_id` specific to the evaluation. Use one stable
+   `subject.product.id` and official `subject.product.name` across suites and
+   interfaces for the same product. Use the mapping above when the product
+   is already represented here; for a new product, use its official name and
+   a stable product ID, not a suite title or CLI package name.
+   Pin the candidate to an exact package version or full Git commit.
+   Define realistic scenarios and evidence-based checks. Use read-only access
+   by default; mutations require a disposable environment, per-trial reset,
+   and cleanup.
+   Use only a current-generation fast/small model. Prefer Luna; comparable
+   fast models such as Haiku, Sonnet, or DeepSeek Flash are acceptable when
+   supported by the selected agent. Follow `AGENTS.md` before execution.
+2. **Validate:** run
+   `pnpm exec inter --project-dir . eval setup <name> --check-only`
+   against the pinned Intermesh CLI. This validates your case's configuration
+   and reports missing local credential values. It does not authenticate credentials,
+   verify endpoint reachability, prepare or execute the candidate.
+   Fix configuration errors before preparation. Repository-wide
+   `pnpm eval:validate` remains a merge gate, not this case-scoped check.
+3. **Prepare:** on an authorized machine, run
+   `pnpm exec inter --project-dir . eval setup <name>`.
+   Validation alone does not install the candidate or check readiness. Resolve
+   preparation errors before running; keep credentials outside Git and chat.
+4. **Run:** only on an authorized machine, run
+   `pnpm exec inter --project-dir . eval run <name>`.
+   Keep credentials and raw evidence outside Git. Do not run production writes
+   or assume that a request grants authorization.
+5. **Review:** inspect the run, external grader findings, agent self-assessments,
+   limitations, and every intended public trace. Check for private data.
+   A completed execution can contain failed or unassessable trials; preserve
+   the recorded verdicts. Do not regrade or edit results to improve a score.
+6. **Export:** use the run ID reported by the CLI:
+
+   ```sh
+   pnpm exec inter --project-dir . eval results <name> --run <run-id> --export reports/evaluations
+   pnpm reports:validate
+   pnpm check
+   ```
+
+   Review the exported `reports/evaluations/<product>-<UTC timestamp>/` bundle before staging.
+   Commit only `results.json`, `report.html`, and public `traces/<trial-id>.json`
+   declared available in its manifest. Preserve native bytes; do not copy
+   private evidence directories. If an export contains private data, do not
+   publish it or manually redact it; correct the inputs and obtain authorization
+   before creating a new safe run.
+
+7. **Open a PR:** include the authored config, reviewed public bundle, source
+   run ID, safety boundary, and exact verification commands. Link the request
+   if applicable. Never run the R2 publisher as part of submitting a case.
 
 ## Pull requests
 
