@@ -37,7 +37,8 @@ repository does not reimplement it.
 ## Contribute an executable case
 
 1. **Author:** create `.intermesh/evaluations/<name>/eval.json` using the
-   [Intermesh authoring schema](https://github.com/themalmicompany/intermesh/blob/main/packages/contracts/src/eval/config/eval-config.schema.ts).
+   [Intermesh 0.4.3 authoring schema](https://github.com/themalmicompany/intermesh/blob/73782728dc91b4dd7e16dde08bf5d85302d72cdd/packages/contracts/src/eval/config/eval-config.schema.ts),
+   matching the CLI pin in `package.json`; update this reference when that pin changes.
    Keep `evaluation_id` specific to the evaluation. Use one stable
    `subject.product.id` and official `subject.product.name` across suites and
    interfaces for the same product. Reuse a reviewed identity when the product
@@ -49,15 +50,19 @@ repository does not reimplement it.
    and cleanup.
 2. **Validate:** run `pnpm eval:validate` against the pinned Intermesh CLI.
    Fix configuration errors before execution; this is not a parallel schema.
-3. **Run:** only on an authorized machine, run
+3. **Prepare:** on an authorized machine, run
+   `pnpm exec inter --project-dir . eval setup <name>`.
+   Validation alone does not install the candidate or check readiness. Resolve
+   preparation errors before running; keep credentials outside Git and chat.
+4. **Run:** only on an authorized machine, run
    `pnpm exec inter --project-dir . eval run <name>`.
    Keep credentials and raw evidence outside Git. Do not run production writes
    or assume that a request grants authorization.
-4. **Review:** inspect the run, external grader findings, agent self-assessments,
+5. **Review:** inspect the run, external grader findings, agent self-assessments,
    limitations, and every intended public trace. Check for private data.
    A completed execution can contain failed or unassessable trials; preserve
    the recorded verdicts. Do not regrade or edit results to improve a score.
-5. **Export:** use the run ID reported by the CLI:
+6. **Export:** use the run ID reported by the CLI:
 
    ```sh
    pnpm exec inter --project-dir . eval results <name> --run <run-id> --export reports/evaluations
@@ -72,7 +77,7 @@ repository does not reimplement it.
    publish it or manually redact it; correct the inputs and obtain authorization
    before creating a new safe run.
 
-6. **Open a PR:** include the authored config, reviewed public bundle, source
+7. **Open a PR:** include the authored config, reviewed public bundle, source
    run ID, safety boundary, and exact verification commands. Link the request
    if applicable. Never run the R2 publisher as part of submitting a case.
 
