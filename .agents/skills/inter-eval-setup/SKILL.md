@@ -51,7 +51,11 @@ maximum number of calls to the evaluated interface, or their required order.
 
 ## Author the configuration
 
-Use `evaluation_id` as the stable evaluation identifier. Set `interface` to:
+Use `evaluation_id` as the stable evaluation identifier. Declare `company` with
+its stable `id`, public `name` and `logo_url`, and the evaluated `product` with
+its own stable `id` and public `name`. Product identity lives under
+`company.product`; do not use a `subject` wrapper. Reuse these identities across
+evaluations of the same product. Set `interface` to:
 
 - CLI: `{ "kind": "cli", "command": "<executable>" }`. The command is explicit;
 do not infer it from a source filename or package name.
