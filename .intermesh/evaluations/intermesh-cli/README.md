@@ -14,11 +14,14 @@ The evaluation contract is `eval.json`. It targets the registry package
   candidate preparation or execution readiness.
 
 Each trial runs `preparation/install-intermesh-skills.sh` before the agent starts.
-It copies all five official skills and their references from the installed
-candidate package into `.agents/skills`. These are package assets, not host
-workspace copies. This makes the skills discoverable without expanding the user
-prompt. The script does not initialize an Intermesh workflow or register the
-skills in Intermesh's managed-skill ownership manifest. Trial workspaces are
+It uses `inter --json eval setup skill-bootstrap` to install all five official
+skills, their references, and the managed-skill ownership manifest. The pinned
+CLI has no standalone skill-install command: normal setup installs skills before
+reading the evaluation configuration. The script requires the bootstrap config
+to be absent and accepts only `EVAL_CONFIG_MISSING`, preventing candidate
+preparation or credential prompts. This also initializes the trial's Intermesh
+workspace, without creating an evaluation contract. Skills are discoverable
+before the agent starts without expanding the user prompt. Trial workspaces are
 disposable; no host files are changed.
 
 ## Setup and first run
@@ -52,12 +55,14 @@ so far; the other pairs require their own credentials and verification.
 
 ## Findings to review
 
-With the skills exposed, the first Codex/Luna trial used the local CLI and gave
+With the skills exposed by the earlier copy-based preparation, the first Codex/Luna trial used the local CLI and gave
 a relevant tour and safe run guidance. It still failed the configured checks:
 some required help calls were omitted, and `inter status` exited with an error in
 the uninitialized trial workspace. Both agent self-assessment expectations passed.
 Review whether the broad command-help requirements fit the short prompt and what
 workspace readiness the scenario should assume before expanding the suite.
+The revised CLI-based bootstrap initializes the workspace and managed-skill
+metadata; it has not yet been exercised in another model trial.
 
 Raw execution evidence remains private under `~/.intermesh`. No run reports are
 published by this setup change.
