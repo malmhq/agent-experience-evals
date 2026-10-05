@@ -3,7 +3,7 @@ require "active_support/testing/time_helpers"
 require "bigdecimal"
 include ActiveSupport::Testing::TimeHelpers
 
-COMMIT = "eb34c06f0e90e9490575d8892a0633564b87a79b".freeze
+COMMIT = "3832d6c42c7cf0c9258466d14584f07356e225ca".freeze
 FIXTURE_NAME = "Intermesh Sure Fixture v1 (2026-10-05)".freeze
 DATE = Date.new(2026, 10, 5)
 raise "Unexpected Sure image" unless ENV.fetch("BUILD_COMMIT_SHA") == COMMIT

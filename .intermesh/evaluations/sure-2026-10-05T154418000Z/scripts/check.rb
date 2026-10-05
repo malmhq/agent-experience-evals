@@ -1,7 +1,7 @@
 # Checks fixture coverage and the real HTTP MCP interface without a model call.
 require "net/http"
 require "json"
-expected_sha = "eb34c06f0e90e9490575d8892a0633564b87a79b"
+expected_sha = "3832d6c42c7cf0c9258466d14584f07356e225ca"
 raise "Unexpected Sure image" unless ENV.fetch("BUILD_COMMIT_SHA") == expected_sha
 user = User.find_by!(email: "user@example.com")
 family = user.family

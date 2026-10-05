@@ -1,6 +1,6 @@
 # Sure MCP: synthetic household
 
-A reproducible local Sure instance and an eight-scenario, read-only Intermesh evaluation. The application runs at commit [`eb34c06f0e90e9490575d8892a0633564b87a79b`](https://github.com/we-promise/sure/tree/eb34c06f0e90e9490575d8892a0633564b87a79b). `compose.yaml` pins its published multi-platform image digest and the PostgreSQL/Redis image digests. Ruby and Rails run inside that image; no host Ruby installation or separate Sure checkout is required.
+A reproducible local Sure instance and an eight-scenario, read-only Intermesh evaluation. The application uses Sure **v0.7.6-alpha.2**, the `latest` image checked on **2026-10-05**, at commit [`3832d6c42c7cf0c9258466d14584f07356e225ca`](https://github.com/we-promise/sure/tree/3832d6c42c7cf0c9258466d14584f07356e225ca). `compose.yaml` pins its published multi-platform image digest and the PostgreSQL/Redis image digests. Ruby and Rails run inside that image; no host Ruby installation or separate Sure checkout is required.
 
 ## Start from a fresh checkout
 
@@ -22,6 +22,8 @@ node .intermesh/evaluations/sure-2026-10-05T154418000Z/scripts/local.mjs setup
 ```
 
 `setup` creates random local credentials, starts the three services, waits for health checks, seeds an empty database, checks the real HTTP MCP endpoint, and saves a database baseline. Repeating setup preserves the data and original baseline. Seeding refuses a database with an unrelated family or a different fixture version. All Docker commands use the fixed Compose project `sure-mcp-eval` in the currently selected Docker context; use one instance per machine/context.
+
+When upgrading from the earlier image in this PR, run `local.mjs destroy --yes` followed by `local.mjs setup` using the paths below. This recreates the disposable sample database and its baseline for the new application version. The digest captures the current `latest` image; future pulls of this repository continue to use this exact build.
 
 Open **http://localhost:3040**. The upstream synthetic demo login is `user@example.com` / `Password1!`; its partner account is `partner_user@example.com` with the same demo password. These are public demo credentials for this local-only instance, not personal accounts. The MCP token acts as the primary demo user, whose preview tools are enabled.
 
