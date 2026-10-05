@@ -16,10 +16,10 @@ guess scenario requirements, source details, client models or environment names.
 Run scope is defined only by the current `eval.json`:
 
 ```text
-scheduled attempts = scenarios × coding agents × repetitions
+scheduled trials = scenarios × coding agents × repetitions
 ```
 
-Before authorization, identify the evaluation name, scheduled attempt count,
+Before authorization, identify the evaluation name, scheduled trial count,
 coding agents and configured environment-variable names. Explain that execution
 may use model-provider APIs and candidate-facing environment values. A variable
 name is not a secret; never request, print or save its value in chat, commands,
@@ -64,7 +64,7 @@ authorization or starting anything:
 inter --json --dry-run eval run <name>
 ```
 
-It reports the interface, scenario IDs, clients, attempt count and configured
+It reports the interface, scenario IDs, clients, trial count and configured
 environment-variable names. It checks prepared input identity, installed clients,
 credential availability, the local image and Harbor executable without starting
 trials. It never prints environment values. Live provider and candidate/API
@@ -77,7 +77,7 @@ Do not use `--dry-run` with `inter eval results`: results are already read-only.
 
 Interpret results as evidence about the agent experience of the evaluated CLI, MCP
 or plugin: discovery, understanding, use, recovery and verification of realistic tasks.
-A passing attempt may still expose interface friction. A failed requirement can
+A passing trial may still expose interface friction. A failed requirement can
 reflect agent behavior, an interface limitation or an unsuitable requirement;
 missing evidence and grader errors need separate diagnosis.
 
@@ -107,10 +107,10 @@ Repeat results while a run is active to inspect saved progress;
 there is no follow mode. Reading results never reruns grading or contacts Docker.
 
 Explain execution status separately from scenario verdicts, run pass rate and coverage.
-Each scenario attempt has a verdict, not a percentage. Run and coding-agent summaries
-count attempts equally: pass rate is passed / (passed + failed), and coverage is
-(passed + failed) / scheduled attempts. Always show counts alongside percentages;
-unassessable, error and not-graded attempts reduce coverage. Rerunning a trial replaces its result in the same run; other runs remain separate.
+Each trial has a verdict, not a percentage. Run and coding-agent summaries
+count trials equally: pass rate is passed / (passed + failed), and coverage is
+(passed + failed) / scheduled trials. Always show counts alongside percentages;
+unassessable, error and not-graded trials reduce coverage. Rerunning a trial replaces its result in the same run; other runs remain separate.
 Results include saved candidate/runtime identity, individual trial verdicts, recorded
 failures, task/debrief durations, Harbor-reported per-phase usage/cost, and evidence
 collection summaries. Usage may be cumulative for resumed sessions, so do not total
@@ -183,15 +183,26 @@ then regenerates the full run's public result artifacts:
 
 ```sh
 inter --json --dry-run eval run --run <run-id> --scenario <scenario-id> --coding-agent <agent> --model <model>
-inter --json eval run --run <run-id> --scenario <scenario-id> --coding-agent <agent> --model <model> --yes
+inter --json eval run --run <run-id> --scenario <scenario-id> --coding-agent <agent> --model <model>
 ```
 
-To replace only one attempt, use its trial ID:
+To replace only one trial, use its trial ID:
 
 ```sh
-inter --json eval run --run <run-id> --trial <trial-id> --yes
+inter --json eval run --run <run-id> --trial <trial-id>
+inter --json eval run --run <run-id> --trial <trial-a> --trial <trial-b> --concurrency 5
 inter --json eval results --run <run-id> --trial <trial-id>
 ```
+
+Repeat `--trial` to replace several saved trials in one batch. All selected trials
+must use the same saved agent/model, with equal selected trial counts per
+scenario. Duplicate or unknown IDs are rejected before replacement.
+Explicit rerun selections execute without a confirmation prompt.
+`--concurrency 1–8` overrides execution concurrency for saved trial or cell retries
+only; it does not change the saved run configuration. One command holds the run
+lock while its trials execute concurrently, then refreshes the full HTML/JSON
+report pair. Separate commands cannot update the same run simultaneously.
+
 
 Run-ID commands do not need an evaluation name or the original eval.json.
 Reruns use saved configuration, the recorded candidate image and retained preparation
@@ -208,3 +219,30 @@ inter eval results --run <run-id> --refresh
 
 The report's Copy rerun command action copies this same CLI operation. Reload the
 local report after completion. Previously exported copies do not update automatically.
+
+## Append scenarios and trials to a saved run
+
+Add the new scenarios to the evaluation's `eval.json`, then select them explicitly:
+
+```sh
+inter --json --dry-run eval run tavily --run <run-id> --append --scenario new-a --scenario new-b
+inter --json eval run tavily --run <run-id> --append --scenario new-a --scenario new-b --yes
+```
+
+Only these scenarios execute. The same run's HTML and JSON reports include the
+original results and additions. Saved agent/model pairs and the original repetition
+count are used by default. Optional `--coding-agent` and `--model` narrow the batch;
+`--repetitions N` adds N trials per selected scenario/agent/model combination.
+
+For more trials on an existing scenario, omit the evaluation name:
+
+```sh
+inter eval run --run <run-id> --append --scenario existing --repetitions 2 --yes
+```
+
+Existing scenarios use saved definitions and preparation inputs. New scenarios import
+only their definitions and preparation inputs from the named evaluation; the candidate,
+agent settings and existing results stay unchanged. Append never replaces a trial.
+Failed or cancelled additions remain in the run and can be retried with trial or cell
+rerun commands. Review scripts, scope and additional costs before authorizing execution.
+Reload the local report after completion; exported copies remain unchanged.

@@ -58,10 +58,10 @@ IDs; do not copy those values. Keep each `evaluation_id` separate from this mapp
 ## Contribute an executable case
 
 1. **Author:** create `.intermesh/evaluations/<product>-<UTC timestamp>/eval.json` using the
-   [Intermesh 0.4.3 authoring schema](https://github.com/themalmicompany/intermesh/blob/73782728dc91b4dd7e16dde08bf5d85302d72cdd/packages/contracts/src/eval/config/eval-config.schema.ts),
+   [Intermesh 0.4.5 authoring schema](https://github.com/themalmicompany/intermesh/blob/3622dce89738ee918fef9947cb29252bbbe64739/packages/contracts/src/eval/config/eval-config.schema.ts),
    matching the CLI pin in `package.json`; update this reference when that pin changes.
    Keep `evaluation_id` specific to the evaluation. Use one stable
-   `subject.product.id` and official `subject.product.name` across suites and
+   `company.product.id` and official `company.product.name` across suites and
    interfaces for the same product. Use the mapping above when the product
    is already represented here; for a new product, use its official name and
    a stable product ID, not a suite title or CLI package name.

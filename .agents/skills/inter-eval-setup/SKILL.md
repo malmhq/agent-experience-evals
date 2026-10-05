@@ -51,7 +51,11 @@ maximum number of calls to the evaluated interface, or their required order.
 
 ## Author the configuration
 
-Use `evaluation_id` as the stable evaluation identifier. Set `interface` to:
+Use `evaluation_id` as the stable evaluation identifier. Declare `company` with
+its stable `id`, public `name` and `logo_url`, and the evaluated `product` with
+its own stable `id` and public `name`. Product identity lives under
+`company.product`; do not use a `subject` wrapper. Reuse these identities across
+evaluations of the same product. Set `interface` to:
 
 - CLI: `{ "kind": "cli", "command": "<executable>" }`. The command is explicit;
 do not infer it from a source filename or package name.
@@ -125,6 +129,9 @@ The referenced earlier requirement must select exactly one call. This identifies
 data, not call order or final remote state. Missing/ambiguous references remain
 unassessable. Do not prescribe unnecessary calls or claim that checking a response
 proves the final answer or complete business outcome.
+For MCP checks, `match.tool` accepts one tool name or a nonempty list of alternatives.
+For example, `"tool": ["list-deployments", "get-logs"]` accepts either tool; one
+matching call must still satisfy every configured input and output expectation.
 For an OpenCode custom tool, use `kind: "native-tool"` with the same tool/arguments
 and output expectations. Plugin CLI checks require declaring the executable names
 under `interface.commands`. Plugin call budgets count recorded CLI, MCP and native
@@ -156,7 +163,7 @@ sources without a shared ordering scope remain unassessable. Do not promise supp
 for branching, optional steps, loops or timing limits. Validate with setup --check-only.
 
 Optionally add `review_expectations` when the coding agent should assess broader
-parts of its completed attempt that deterministic requirements cannot establish,
+parts of its completed trial that deterministic requirements cannot establish,
 such as final-answer completeness or whether the evaluated interface was sufficient.
 Each entry has a unique `id` and one plain `expectation`. Expectations are shown
 only during the post-task debrief. Their `passed`, `failed` or `unassessable`
@@ -211,9 +218,11 @@ Fix every returned issue by reading its field path and this Skill. Then run:
 inter eval setup <name>
 ```
 
-`--check-only` validates structure only: it does not check Docker, files, credentials,
-source support or endpoint reachability. Normal setup prepares the current candidate
-on each invocation. `candidate_prepared` confirms installation/readiness succeeded;
+`--check-only` validates configuration structure and reports missing local credential
+values. It does not authenticate credentials or check Docker, candidate files,
+source support or endpoint reachability. It does not prepare the candidate or write
+credentials. Normal setup prepares the current candidate on each invocation.
+`candidate_prepared` confirms installation/readiness succeeded;
 MCP readiness means connection and tool discovery, not successful task execution.
 Plugin setup snapshots the package and checks agent/format compatibility; actual
 native loading happens in each trial. Component inventory is not proof of activation.

@@ -23,12 +23,10 @@ const manifest = {
   report: "report.html",
   run: {
     run_id: "eval-example",
-    subject: {
-      company: {
-        id: "example",
-        name: "Example",
-        logo_url: "https://example.com/logo.svg",
-      },
+    company: {
+      id: "example",
+      name: "Example",
+      logo_url: "https://example.com/logo.svg",
       product: { id: "example", name: "Example" },
     },
     scenarios: [{ id: "scenario-1", task: "Inspect the example." }],
@@ -121,7 +119,7 @@ test("accepts the native CLI's empty trace directory when no trace is available"
 test("rejects missing identity metadata", async () => {
   const { root } = await fixture({
     ...manifest,
-    run: { ...manifest.run, subject: undefined },
+    run: { ...manifest.run, company: undefined },
   });
   await assert.rejects(validateReportArtifacts(root));
 });
