@@ -2,7 +2,14 @@ import { z } from "zod";
 
 const text = z.string().min(1);
 const traceReferenceSchema = z.discriminatedUnion("status", [
-  z.object({ status: z.literal("available"), path: text }),
+  z.object({
+    status: z.literal("available"),
+    path: text,
+    sha256: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
+  }),
   z.object({ status: z.literal("unavailable") }),
 ]);
 
@@ -10,6 +17,8 @@ const traceReferenceSchema = z.discriminatedUnion("status", [
 export const reportManifestSchema = z.object({
   schema_version: z.literal("0.1.0"),
   evaluation_id: text,
+  kind: z.literal("latest-combined-results").optional(),
+  source_run_ids: z.array(text).optional(),
   report: z.literal("report.html"),
   run: z.object({
     run_id: text,
@@ -22,6 +31,8 @@ export const reportManifestSchema = z.object({
       z.object({
         trial_id: text,
         scenario_id: text,
+        source_run_id: text.optional(),
+        source_trial_id: text.optional(),
         trace: traceReferenceSchema,
       }),
     ),

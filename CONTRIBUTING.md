@@ -27,13 +27,13 @@ repository does not reimplement it.
 
 ## Adding an evaluation
 
-1. Create `.intermesh/evaluations/<name>/eval.json`.
+1. Create `.intermesh/evaluations/<product>-<UTC timestamp>/eval.json`.
 2. Pin the candidate identity and provide realistic, bounded scenarios.
 3. Use read-only access by default. Any mutating scenario must use a disposable
    test environment with reset and cleanup steps.
 4. Run the evaluation manually on an authorized machine.
 5. Export the completed run's public bundle with the pinned CLI into
-   `reports/evaluations/<run-folder>/`. Commit `results.json`,
+   `reports/evaluations/<product>-<UTC timestamp>/`. Commit `results.json`,
    `report.html`, and only the trace files declared in the manifest. Do not
    modify native exports or copy private evidence directories.
 
