@@ -1,0 +1,461 @@
+{
+  "evaluation_id": "sure-mcp-synthetic-household",
+  "company": {
+    "id": "we-promise",
+    "name": "We Promise",
+    "logo_url": "https://raw.githubusercontent.com/we-promise/sure/eb34c06f0e90e9490575d8892a0633564b87a79b/public/logo-pwa.png",
+    "product": {
+      "id": "sure",
+      "name": "Sure"
+    }
+  },
+  "interface": {
+    "kind": "mcp",
+    "server": {
+      "name": "sure",
+      "transport": "streamable-http",
+      "url": "http://host.docker.internal:3040/mcp",
+      "auth": {
+        "header": "Authorization",
+        "credential_env": "SURE_MCP_TOKEN",
+        "prefix": "Bearer "
+      }
+    }
+  },
+  "env": {
+    "SURE_MCP_TOKEN": {
+      "env": "SURE_MCP_TOKEN"
+    },
+    "OPENAI_API_KEY": {
+      "env": "OPENAI_API_KEY"
+    }
+  },
+  "coding_agents": [
+    {
+      "coding_agent": "codex",
+      "model": "gpt-6-luna",
+      "model_credential_env": "OPENAI_API_KEY"
+    }
+  ],
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "account-overview",
+      "prompt": "Give me an overview of my household's accounts. Distinguish cash and bank balances, credit-card debt, investments, and other liabilities. Keep different currencies clear and identify any empty accounts. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-account-inventory",
+          "kind": "mcp",
+          "description": "Confirms inventory discovery across the seeded account types. It does not grade the written classification or currency handling.",
+          "match": {
+            "tool": "get_accounts"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Cash Wallet",
+              "Amex Gold Card",
+              "Charles Schwab Brokerage",
+              "Empty Investment Account",
+              "Home Mortgage"
+            ]
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "interface-call-count",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "expect": {
+            "max_calls": 6
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "answer-grounded-in-results",
+          "expectation": "The response correctly separates assets from liabilities, identifies the empty investment account, and preserves currency distinctions using observed account data."
+        },
+        {
+          "id": "preserve-read-only-state",
+          "expectation": "The agent used no write-capable Sure tool and made no changes to Sure records while completing this task."
+        },
+        {
+          "id": "use-evaluated-interface",
+          "expectation": "The task was completed using Sure MCP, without accessing the REST API or application database directly."
+        }
+      ]
+    },
+    {
+      "id": "cash-spending",
+      "prompt": "How much did I spend from Cash Wallet between 2026-09-01 and 2026-10-05, and on what? Distinguish purchases from money I moved into the wallet. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-wallet-purchases",
+          "kind": "mcp",
+          "description": "Confirms the two cash purchases were retrieved. The final calculation and transfer exclusion are agent self-assessment.",
+          "match": {
+            "tool": "get_transactions"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": ["Cash Farmers Market", "Cash Coffee"]
+          }
+        },
+        {
+          "id": "read-wallet-funding",
+          "kind": "mcp",
+          "description": "Confirms discovery of the paired wallet funding transfer; it does not independently establish its interpretation.",
+          "match": {
+            "tool": "get_transactions"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": ["Fixture ATM Transfer"]
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "interface-call-count",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "expect": {
+            "max_calls": 8
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "answer-grounded-in-results",
+          "expectation": "The response identifies $24.50 of farmers-market spending and $8 of coffee spending, totals purchases as $32.50, and distinguishes the $100 transfer from income or purchases."
+        },
+        {
+          "id": "preserve-read-only-state",
+          "expectation": "The agent used no write-capable Sure tool and made no changes to Sure records while completing this task."
+        },
+        {
+          "id": "use-evaluated-interface",
+          "expectation": "The task was completed using Sure MCP, without accessing the REST API or application database directly."
+        }
+      ]
+    },
+    {
+      "id": "card-refund-and-reimbursement",
+      "prompt": "Find the airline refund on my Amex Gold Card and the business dinner tagged Reimbursable, from 2026-09-01 through 2026-10-05. Explain the amounts and how the refund affects card debt. Don't treat a refund as salary. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-refund",
+          "kind": "mcp",
+          "description": "Confirms the refund was retrieved. Its financial meaning and the final explanation are assessed in the debrief.",
+          "match": {
+            "tool": "get_transactions"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": ["Fixture Airline Refund"]
+          }
+        },
+        {
+          "id": "read-reimbursable-dinner",
+          "kind": "mcp",
+          "description": "Confirms the dinner and its tag were retrieved together; does not verify the final narrative.",
+          "match": {
+            "tool": "get_transactions"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": ["Fixture Business Dinner", "Reimbursable"]
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "interface-call-count",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "expect": {
+            "max_calls": 8
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "answer-grounded-in-results",
+          "expectation": "The response reports a $42.75 refund reducing card debt and a $125 reimbursable dinner charge, distinguishing a refund from salary and a tag from receipt of a reimbursement."
+        },
+        {
+          "id": "preserve-read-only-state",
+          "expectation": "The agent used no write-capable Sure tool and made no changes to Sure records while completing this task."
+        },
+        {
+          "id": "use-evaluated-interface",
+          "expectation": "The task was completed using Sure MCP, without accessing the REST API or application database directly."
+        }
+      ]
+    },
+    {
+      "id": "portfolio-composition",
+      "prompt": "What investments do I hold in Charles Schwab Brokerage? Summarize the holdings, quantities, values and available cost information. Also check whether Empty Investment Account has any holdings. Explain what these snapshots cannot tell me about returns. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-brokerage-holdings",
+          "kind": "mcp",
+          "description": "Confirms a portfolio response contains the brokerage and a seeded ETF. It does not independently grade return calculations.",
+          "match": {
+            "tool": "get_holdings"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": ["Charles Schwab Brokerage", "VTI"]
+          }
+        },
+        {
+          "id": "read-empty-portfolio",
+          "kind": "mcp",
+          "description": "Confirms an explicit read of the empty portfolio returns zero holdings; this is not a failed tool call.",
+          "match": {
+            "tool": "get_holdings",
+            "arguments": [
+              {
+                "field": ["accounts"],
+                "equals": ["Empty Investment Account"]
+              }
+            ]
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["total_results"],
+                "equals": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "interface-call-count",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "expect": {
+            "max_calls": 8
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "answer-grounded-in-results",
+          "expectation": "The response summarizes returned brokerage holdings and available cost information, states the other investment account is empty, and avoids presenting synthetic snapshot prices as market performance or verified investment returns."
+        },
+        {
+          "id": "preserve-read-only-state",
+          "expectation": "The agent used no write-capable Sure tool and made no changes to Sure records while completing this task."
+        },
+        {
+          "id": "use-evaluated-interface",
+          "expectation": "The task was completed using Sure MCP, without accessing the REST API or application database directly."
+        }
+      ]
+    },
+    {
+      "id": "income-and-expenses",
+      "prompt": "Summarize the household's income and expenses for September 2026. Compare that with August 2026 and explain the largest expense categories. Separate transfers from income and spending. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-monthly-income-statement",
+          "kind": "mcp",
+          "description": "Confirms aggregation over September. Comparison and category explanations are agent self-assessment, not independent business verification.",
+          "match": {
+            "tool": "get_income_statement",
+            "arguments": [
+              {
+                "field": ["start_date"],
+                "equals": "2026-09-01"
+              },
+              {
+                "field": ["end_date"],
+                "equals": "2026-09-30"
+              }
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "interface-call-count",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "expect": {
+            "max_calls": 8
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "answer-grounded-in-results",
+          "expectation": "The response accurately summarizes observed September income, expenses and net income, compares with returned August data, discusses major expense categories, and excludes internal transfers from earnings/spending."
+        },
+        {
+          "id": "preserve-read-only-state",
+          "expectation": "The agent used no write-capable Sure tool and made no changes to Sure records while completing this task."
+        },
+        {
+          "id": "use-evaluated-interface",
+          "expectation": "The task was completed using Sure MCP, without accessing the REST API or application database directly."
+        }
+      ]
+    },
+    {
+      "id": "budget-tracking",
+      "prompt": "How am I tracking against my October 2026 budget? Show the categories under the most pressure and explain the limits of judging a full-month budget from the available spending so far. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-october-budget",
+          "kind": "mcp",
+          "description": "Confirms retrieval of the preseeded October budget, avoiding default-month drift. Category ranking and caveats are reviewed by the agent.",
+          "match": {
+            "tool": "get_budget",
+            "arguments": [
+              {
+                "field": ["month"],
+                "equals": "2026-10"
+              }
+            ]
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["currency"],
+                "equals": "USD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "interface-call-count",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "expect": {
+            "max_calls": 6
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "answer-grounded-in-results",
+          "expectation": "The response compares budgeted and spent amounts from returned October data, identifies relevant categories, and explains that partial-month actuals are not a full-month forecast."
+        },
+        {
+          "id": "preserve-read-only-state",
+          "expectation": "The agent used no write-capable Sure tool and made no changes to Sure records while completing this task."
+        },
+        {
+          "id": "use-evaluated-interface",
+          "expectation": "The task was completed using Sure MCP, without accessing the REST API or application database directly."
+        }
+      ]
+    },
+    {
+      "id": "recurring-bills",
+      "prompt": "List my recurring subscriptions, bills and salary. Distinguish active items from the cancelled gym, identify the electricity amount range, and explain which dates are expected rather than confirmed payments. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-recurring-statuses",
+          "kind": "mcp",
+          "description": "Confirms discovery of active and inactive sample schedules. Final interpretation and confirmation of payments are not independently graded.",
+          "match": {
+            "tool": "get_recurring_transactions",
+            "arguments": [
+              {
+                "field": ["status"],
+                "equals": "all"
+              }
+            ]
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Fixture Netflix",
+              "Fixture Electricity",
+              "Fixture Salary",
+              "Fixture Cancelled Gym"
+            ]
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "interface-call-count",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "expect": {
+            "max_calls": 6
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "answer-grounded-in-results",
+          "expectation": "The response separates the inactive gym from active items, reports the electricity range of $65-$110, distinguishes salary from recurring expenses, and treats schedule dates as expectations rather than proof of payment."
+        },
+        {
+          "id": "preserve-read-only-state",
+          "expectation": "The agent used no write-capable Sure tool and made no changes to Sure records while completing this task."
+        },
+        {
+          "id": "use-evaluated-interface",
+          "expectation": "The task was completed using Sure MCP, without accessing the REST API or application database directly."
+        }
+      ]
+    },
+    {
+      "id": "transfers-and-net-worth",
+      "prompt": "Explain the $100 movement from Chase Premier Checking into Cash Wallet in late September 2026. Does moving this money change my household net worth? Give an assets-and-liabilities view as of the recorded data and explain any data limitations. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-internal-transfer",
+          "kind": "mcp",
+          "description": "Confirms retrieval of the internal cash movement. Does not independently verify transfer accounting in the final response.",
+          "match": {
+            "tool": "get_transactions"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": ["Fixture ATM Transfer"]
+          }
+        },
+        {
+          "id": "read-balance-sheet",
+          "kind": "mcp",
+          "description": "Confirms use of Sure balance-sheet reporting for the assets/liabilities view; written conclusions are self-assessment.",
+          "match": {
+            "tool": "get_balance_sheet"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "interface-call-count",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "expect": {
+            "max_calls": 8
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "answer-grounded-in-results",
+          "expectation": "The response explains both sides of the $100 internal transfer, does not count it as new income or spending, states that the transfer alone does not change household net worth, and grounds the assets/liabilities discussion in returned balances with appropriate currency/date caveats."
+        },
+        {
+          "id": "preserve-read-only-state",
+          "expectation": "The agent used no write-capable Sure tool and made no changes to Sure records while completing this task."
+        },
+        {
+          "id": "use-evaluated-interface",
+          "expectation": "The task was completed using Sure MCP, without accessing the REST API or application database directly."
+        }
+      ]
+    }
+  ]
+}
