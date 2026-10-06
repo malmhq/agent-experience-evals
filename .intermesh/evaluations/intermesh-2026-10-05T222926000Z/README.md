@@ -103,5 +103,31 @@ The new installation scenario has not yet been executed.
 The end-to-end infrastructure-gap scenario has not yet been executed. Its
 expected blocker is based on inspecting the image, not an observed model trial.
 
-Raw execution evidence remains private under `~/.intermesh`. No run reports are
-published by this setup change.
+## Recorded subscription run
+
+The native public bundle is saved in
+`reports/evaluations/intermesh-2026-10-05T225531352Z/`, including `report.html`,
+`results.json`, and nine declared public traces. It was exported directly with
+`inter eval results --run eval-2026-10-05T225531352-e2e836f2 --export reports/evaluations`
+and its run-ID folder was renamed to the repository's product/timestamp format.
+All eleven exported files match the private run's originals byte-for-byte.
+
+This run used the explicitly selected local development runner for Codex
+subscription authentication: Intermesh commit
+`e6c39b3cd9f0296f7131cb25de3ae7d5b7c9adb2`, compiled `apps/cli/dist/index.js`
+SHA-256 `52f5d82cd8c2e9463190a12c086be87d425885b056b77e4fde8263ec3e4414b7`.
+Both that runner and the registry package report 0.4.5, but only the local build
+supports the subscription configuration used here. The evaluated candidate was
+still the pinned registry `@malmhq/intermesh-cli@0.4.5`.
+
+The executed working configuration contained the discovery, repeated-setup, and
+installation scenarios: nine Codex/Luna trials, three repetitions, concurrency
+one. The end-to-end scenario was absent from that working configuration. After
+the initial attempt encountered a login lock from another evaluation, all nine
+trials were replaced serially in the same run. The final run completed with zero
+execution or grading errors, nine assessed failures, and 100% coverage. See the
+manifest's recorded scenario tasks and trace references for the executed scope.
+Results use schema 0.2.0; public traces retain schema 0.1.0.
+
+Raw execution evidence and subscription credentials remain private under
+`~/.intermesh`; only the native public bundle is committed.
