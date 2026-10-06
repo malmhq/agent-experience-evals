@@ -89,6 +89,21 @@ CLI. Future reports use native exports directly.
 Combined comparisons belong under `reports/comparisons/`. They identify their
 source runs and are distinct from the original Intermesh report pairs above.
 
+## Evaluation catalog
+
+`reports/evaluations/catalog.json` is the generated directory and run-history
+index for all published reports. It contains identities, interfaces, versions,
+dates, outcome summaries and result paths, without trials, feedback or traces.
+After changing published results, run `pnpm reports:catalog` and commit the
+updated catalog. `pnpm reports:validate` checks it against the saved results.
+Do not edit it manually.
+
+The publisher regenerates and uploads the catalog after all report artifacts
+have uploaded successfully, before removing stale artifacts. An upload failure
+before that step leaves the previous remote catalog available. Catalog responses
+have a 60-second cache lifetime. The website loads full results and traces only
+when requested. Publish this catalog before deploying its website reader.
+
 ## Mirroring reports to object storage
 
 The `Publish reports` GitHub Actions workflow mirrors the current contents of
