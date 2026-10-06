@@ -1,0 +1,1335 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nimble latest retained results</title><style>
+      :root {
+  color-scheme: light;
+  --surface: #faf9f6;
+  --ink: #292929;
+  --muted: #5d5d5d;
+  --line: #e9e7e1;
+  --wash: #eae8e3;
+  --good: #176440;
+  --bad: #b44435;
+  --warn: #986813;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-6: 16px;
+  --space-16: 64px;
+  --group-gap: 24px;
+  --section-gap: 32px;
+  --radius-control: 6px;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+:root.dark {
+  color-scheme: dark;
+  --surface: #20211f;
+  --ink: #ecece6;
+  --muted: #aaa9a2;
+  --line: #353630;
+  --wash: #33342e;
+  --good: #8bc7a2;
+  --bad: #ef988b;
+  --warn: #dfbd7a;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font:
+    14px/20px -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+main {
+  max-width: 1600px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: var(--space-16) 80px;
+  display: flex;
+  flex-direction: column;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--wash);
+  padding: var(--space-2) 12px;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+:focus-visible {
+  outline: 2px solid var(--muted);
+  outline-offset: 3px;
+}
+.download-pdf {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  padding: 6px 10px;
+}
+#theme {
+  background: transparent;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+}
+.theme-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: var(--section-gap);
+}
+.print-context {
+  display: none;
+}
+.icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+header,
+.brand,
+.header-actions,
+.toolbar,
+.filters,
+.pagination,
+.pagination > div,
+footer,
+.credit {
+  display: flex;
+  align-items: center;
+}
+header {
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 0 var(--section-gap);
+  min-height: 52px;
+}
+.brand {
+  gap: var(--group-gap);
+  min-width: 0;
+}
+.logo {
+  width: 112px;
+  height: auto;
+}
+.dark .logo {
+  filter: invert(1);
+}
+h1 {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 40px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.report-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 30px;
+  line-height: 36px;
+}
+.interface-segment {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  gap: 4px;
+}
+.interface-segment button {
+  padding: 6px 12px;
+  background: none;
+}
+.interface-segment button[aria-pressed='true'] {
+  background: var(--wash);
+}
+.header-actions {
+  gap: var(--space-6);
+}
+.export-menu {
+  position: relative;
+}
+.export-menu > summary {
+  list-style: none;
+  border-radius: var(--radius-control);
+  background: var(--wash);
+  padding: var(--space-2) 12px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.export-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.export-menu > div {
+  position: absolute;
+  right: 0;
+  z-index: 2;
+  min-width: 150px;
+  margin-top: 6px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.export-menu button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+}
+.result-breakdown {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  font-size: 13px;
+}
+.result-breakdown dt {
+  font-weight: 600;
+}
+.result-breakdown dd {
+  margin: 4px 0 0;
+}
+.summary-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding: 0 0 24px;
+}
+.summary-row > div {
+  display: flex;
+  align-items: center;
+  gap: var(--group-gap);
+}
+.outcome {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.summary-row strong {
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.info-tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font:
+    14px/20px system-ui,
+    sans-serif;
+}
+.tooltip-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: none;
+}
+.tooltip-trigger + .popover {
+  display: none;
+  visibility: hidden;
+  pointer-events: none;
+}
+.tooltip-trigger:hover + .popover,
+.tooltip-trigger:focus-visible + .popover {
+  display: block;
+  visibility: visible;
+}
+.popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 3;
+  width: min(420px, 80vw);
+  max-height: 60vh;
+  overflow: auto;
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+}
+.popover p {
+  margin: 0;
+}
+.popover p + p {
+  margin-top: 8px;
+}
+.popover h2 {
+  font-size: 16px;
+  line-height: 24px;
+  margin: 0 0 12px;
+}
+.outcome-info {
+  align-self: center;
+}
+.prominent {
+  margin-top: 14px;
+}
+.toolbar {
+  justify-content: space-between;
+  gap: var(--section-gap);
+  margin: 0 0 var(--group-gap);
+}
+.filters {
+  gap: var(--space-6);
+  min-width: 0;
+}
+select,
+input {
+  font-size: 14px;
+}
+.filters select,
+#page-size {
+  appearance: none;
+  height: 36px;
+  padding: 8px 36px 8px 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%235d5d5d' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+#page-size {
+  width: 117px;
+  height: 34px;
+  padding: var(--space-2) 44px var(--space-2) 12px;
+  font:
+    14px/18px system-ui,
+    sans-serif;
+}
+#search {
+  width: 300px;
+  height: 36px;
+  padding: 8px 12px 8px 38px;
+  background: var(--line);
+}
+.search {
+  position: relative;
+}
+.search > .icon {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  color: var(--muted);
+}
+.table-wrap {
+  overflow: auto;
+  max-height: min(448px, max(223px, calc(100vh - 452px)));
+}
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  min-width: 650px;
+}
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  text-align: center;
+}
+th:last-child,
+td:last-child {
+  border-right: 0;
+}
+th.scenario-heading {
+  width: 32.8125%;
+}
+th {
+  font-size: 14px;
+  font-weight: 400;
+  padding: 10px 16px;
+  vertical-align: top;
+  height: 88px;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+.client,
+.model {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  min-width: 0;
+}
+.model {
+  font: 12px/18px var(--font-mono);
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.client-logo {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+td {
+  padding: 6px 12px;
+  height: 45px;
+  font-size: 16px;
+}
+td:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.case-name {
+  font-weight: 400;
+}
+.scenario-result {
+  background: none;
+  padding: 6px 12px;
+  border-radius: var(--radius-control);
+  font: 12px/20px var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+.result-value {
+  display: inline-flex;
+  align-items: center;
+}
+.result-value:has(small) {
+  flex-direction: column;
+  gap: var(--space-2);
+  color: inherit;
+}
+.result-value small {
+  color: inherit;
+  font-size: 12px;
+}
+.attempt-menu {
+  margin: 0;
+  padding: var(--space-1);
+  width: 280px;
+  max-height: 50vh;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 4px 12px #0001;
+}
+.attempt-menu button {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-6);
+  width: 100%;
+  background: none;
+  text-align: left;
+}
+.attempt-menu button:is(:hover, :focus-visible) {
+  background: var(--wash);
+}
+.attempt-picker {
+  margin-left: auto;
+}
+.attempt-picker > button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: none;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  width: 148px;
+  height: 36px;
+  padding: 0 12px;
+  justify-content: space-between;
+}
+.result-action {
+  display: none;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.attempt-picker > button[data-result='passed'] {
+  color: var(--good);
+}
+.attempt-picker > button[data-result='failed'] {
+  color: var(--bad);
+}
+.attempt-picker > button:not([data-result='passed'], [data-result='failed']) {
+  color: var(--warn);
+}
+.attempt-picker > button .icon:last-child {
+  color: var(--muted);
+  width: 14px;
+  height: 14px;
+}
+.scenario-result:is(:hover, :focus-visible) {
+  background: var(--wash);
+}
+.scenario-result:is(:hover, :focus-visible) .result-action {
+  display: inline;
+}
+dialog {
+  width: min(1440px, calc(100vw - 64px));
+  max-width: calc(100vw - 64px);
+  max-height: calc(100dvh - 64px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+}
+.dialog-controls {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 24px;
+  background: var(--surface);
+}
+#close-detail {
+  display: inline-flex;
+  padding: 8px;
+  background: none;
+}
+#detail-text {
+  padding: 0 64px 64px;
+}
+dialog h2 {
+  margin: 0;
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+dialog h3 {
+  margin: 28px 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+dialog h4 {
+  margin: 24px 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.trial-overview {
+  width: 320px;
+  flex-shrink: 0;
+  padding: 32px 32px 0 0;
+  border-right: 1px solid #d9d6cf;
+}
+.result-line {
+  margin: 0;
+  padding: 0 0 24px;
+  font-size: 38px;
+  line-height: 44px;
+  letter-spacing: -0.03em;
+}
+.task-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 28px;
+}
+.task-identity p {
+  margin: 0;
+}
+.candidate-name {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 20px;
+}
+.attempt-metadata {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid #d9d6cf;
+}
+.attempt-metadata > div > span,
+.harness-identity > div > span {
+  display: block;
+  color: var(--muted);
+  font: 11px/14px var(--font-mono);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.attempt-metadata p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 20px;
+}
+.attempt-metadata .mono {
+  font: 14px/18px var(--font-mono);
+}
+.harness-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.interface-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.interface-identity .icon {
+  width: 18px;
+  height: 18px;
+}
+.attempt-metadata .attempt-number {
+  margin-left: auto;
+  font: 12px/16px var(--font-mono);
+  color: var(--muted);
+}
+.detail-columns {
+  display: flex;
+  align-items: flex-start;
+}
+.detail-content {
+  min-width: 0;
+  flex: 1;
+  padding: 32px 0 0 40px;
+}
+.detail-tabs {
+  display: flex;
+  gap: 28px;
+  margin-bottom: 24px;
+}
+.detail-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 10px;
+  border-radius: 0;
+  background: none;
+  border-bottom: 2px solid transparent;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--muted);
+}
+.detail-tabs button[aria-selected='true'] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.detail-content .finding-title {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  margin: 24px 0 48px;
+}
+.detail-content blockquote {
+  margin: 24px 0 24px 20px;
+  padding-left: 24px;
+  position: relative;
+  font-size: 14px;
+  line-height: 24px;
+}
+.detail-content blockquote::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  background: var(--muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 7H4v6h6V7Zm0 6c0 4-2 5-5 5M20 7h-6v6h6V7Zm0 6c0 4-2 5-5 5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.detail-content h4 {
+  margin: 0 0 16px;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+}
+.requirement-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 22px;
+}
+.requirement-row:has(+ .agent-expectation-review),
+.requirement-row:has(+ .agent-observation) {
+  border-bottom: 0;
+}
+.requirement-expected code {
+  font: 13px/22px var(--font-mono);
+  color: var(--ink);
+}
+.requirement-name {
+  display: block;
+  margin-bottom: var(--space-2);
+}
+.requirement-expected {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+}
+.requirement-expected ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.requirement-expected li + li {
+  margin-top: 8px;
+}
+.requirement-expected li span {
+  display: inline;
+}
+.requirement-row > span:last-child {
+  flex-shrink: 0;
+}
+.sidebar-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  font: 13px/18px var(--font-mono);
+}
+.sidebar-check .icon {
+  width: 18px;
+  height: 18px;
+}
+.execution-facts,
+.task-usage dl {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+.execution-facts {
+  padding-top: 0;
+}
+.execution-facts > div,
+.task-usage dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.execution-facts dd,
+.task-usage dd {
+  margin: 0;
+  font: 16px/20px var(--font-mono);
+}
+.execution-facts,
+.task-usage {
+  font-size: 16px;
+}
+.task-usage {
+  padding: 24px 0;
+}
+.task-usage h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.task-usage dt {
+  color: var(--muted);
+}
+.task-usage .tooltip-trigger .icon {
+  width: 16px;
+  height: 16px;
+}
+.credit {
+  color: inherit;
+  text-decoration: none;
+}
+.agent-observation {
+  margin-top: 48px;
+}
+.agent-expectation-review {
+  margin-top: 48px;
+}
+.agent-expectation-review > h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.expectation-review {
+  margin-top: 24px;
+}
+.expectation-review p {
+  margin: 12px 0;
+}
+.expectation-review .context-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: 13px;
+}
+.feedback-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.feedback-heading h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.markdown code:not(pre code) {
+  background: var(--wash);
+  border-radius: 4px;
+  padding-inline: 4px;
+  font-family: var(--font-mono);
+}
+.trace-environment dl {
+  display: grid;
+  grid-template-columns: 146px minmax(0, 1fr);
+  gap: 4px 16px;
+  font-size: 13px;
+}
+.trace-environment dt {
+  color: var(--muted);
+}
+.trace-environment dd {
+  margin: 0;
+  font-family: var(--font-mono);
+}
+.feedback-heading .supporting-trace {
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+}
+.agent-observation > p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 24px;
+}
+.agent-observation summary,
+.log-preview > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.agent-observation summary span,
+.log-preview > summary span {
+  color: var(--muted);
+  font: 11px/16px var(--font-mono);
+}
+.supporting-trace {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  padding: 10px 14px;
+  background: none;
+  border: 1px solid #d9d6cf;
+}
+.recorded-trace header {
+  display: flex;
+  justify-content: space-between;
+  min-height: 0;
+  margin: 0;
+  gap: 12px;
+  font: 12px/18px var(--font-mono);
+}
+.recorded-trace > header {
+  padding-bottom: 20px;
+  justify-content: flex-end;
+}
+.trace-viewport {
+  max-height: 519px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: var(--space-6);
+}
+.trace-viewport.has-more {
+  mask-image: linear-gradient(#000 calc(100% - 64px), transparent);
+}
+.trace-step header strong {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.trace-step time,
+.recorded-trace > header p > span:first-child {
+  background: var(--wash);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-control);
+}
+.trace-payload {
+  padding: var(--space-6);
+  background: var(--wash);
+  border-radius: var(--radius-control);
+}
+.trace-payload > span {
+  color: var(--muted);
+  font: 12px/20px var(--font-mono);
+}
+.trace-payload pre {
+  max-height: none;
+  padding: 0;
+  background: none;
+  white-space: pre-wrap;
+}
+.recorded-trace > header h3 {
+  font: inherit;
+  margin: 0;
+}
+.recorded-trace > header p {
+  margin: 0;
+}
+.trace-step {
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+}
+.trace-step header strong {
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.trace-step time {
+  color: var(--muted);
+}
+.trace-context header strong {
+  text-transform: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+}
+.trace-context {
+  border-top: 0;
+}
+.trace-environment {
+  padding-bottom: 24px;
+}
+.trace-step .trace-message {
+  padding: 0;
+  background: none;
+  max-height: none;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.trace-call,
+.trace-result {
+  margin-top: 16px;
+}
+.trace-call summary,
+.trace-result summary {
+  font-size: 14px;
+  line-height: 20px;
+}
+.trace-note {
+  margin-top: 24px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.context-note,
+.technical-reference,
+.check-id {
+  color: var(--muted);
+  font-size: 11px;
+}
+.feedback-card {
+  margin: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.observed-command {
+  margin: 8px 0;
+}
+code,
+pre {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--wash);
+}
+pre {
+  max-height: 260px;
+  padding: 10px;
+  overflow: auto;
+  white-space: pre-wrap;
+  background: var(--wash);
+  border-radius: 4px;
+}
+dialog details {
+  max-width: 100%;
+}
+.technical-details {
+  margin-top: 12px;
+}
+.feedback-card {
+  padding: 12px 0;
+}
+.feedback-card > p {
+  margin: 5px 0;
+}
+.task-prompt {
+  font-size: 16px;
+  line-height: 24px;
+}
+dialog::backdrop {
+  background: #0005;
+}
+.pass {
+  color: var(--good);
+}
+.fail {
+  color: var(--bad);
+}
+.incomplete,
+.issue {
+  color: var(--warn);
+}
+.pagination {
+  justify-content: space-between;
+  margin-top: 18px;
+  font:
+    10px ui-monospace,
+    SFMono-Regular,
+    monospace;
+  color: var(--muted);
+}
+.pagination > div {
+  gap: 18px;
+}
+.pagination button {
+  background: none;
+  font-size: 18px;
+  padding: 0 6px;
+}
+#page {
+  white-space: nowrap;
+}
+footer {
+  justify-content: flex-end;
+  align-items: flex-end;
+  flex: 1 0 64px;
+  padding-top: var(--section-gap);
+  font-size: 12px;
+  color: var(--muted);
+}
+.credit {
+  gap: var(--space-2);
+  padding: var(--space-2) 12px;
+  height: 32px;
+  background: #f0efea;
+  border-radius: var(--radius-control);
+  white-space: nowrap;
+}
+.credit .logo {
+  width: 88px;
+}
+.dark .credit {
+  background: var(--wash);
+}
+details {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+summary {
+  cursor: pointer;
+}
+details p {
+  margin: 8px 0;
+}
+.notice {
+  color: var(--warn);
+  margin: 0 0 16px;
+  font-size: 12px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  dialog {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+  #detail-text {
+    padding: 0 24px 24px;
+  }
+  .attempt-metadata {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .detail-columns {
+    flex-direction: column;
+  }
+  .trial-overview {
+    width: 100%;
+    padding-right: 0;
+    border-right: 0;
+  }
+  .detail-content {
+    padding-left: 0;
+    width: 100%;
+  }
+  main {
+    padding: 20px;
+  }
+  header {
+    margin-bottom: 28px;
+    align-items: flex-start;
+  }
+  .brand {
+    gap: 12px;
+  }
+  h1 {
+    font-size: 20px;
+  }
+  .report-title {
+    font-size: 20px;
+    line-height: 28px;
+  }
+  .filters {
+    flex-wrap: wrap;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .summary-row,
+  .header-actions {
+    align-items: flex-start;
+  }
+  .requirement-row {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .requirement-name {
+    width: 100%;
+  }
+  #search {
+    width: 100%;
+  }
+  .pagination > div {
+    gap: 8px;
+  }
+  footer {
+    gap: 12px;
+  }
+}
+
+@media screen {
+  main {
+    height: 100dvh;
+    min-height: 0;
+    padding: clamp(16px, 4vh, 64px) clamp(16px, 5vw, 80px);
+  }
+  main > * {
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  main > header {
+    flex-wrap: wrap;
+  }
+  main > section[aria-label='Case comparison'] {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .table-wrap {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
+  .summary-row,
+  .toolbar,
+  .pagination {
+    flex-shrink: 0;
+  }
+  footer {
+    flex: none;
+    padding-top: var(--space-6);
+  }
+}
+@media screen and (max-width: 760px), screen and (max-height: 520px) {
+  main > header {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+    min-height: 0;
+  }
+  .theme-row {
+    padding-bottom: var(--space-2);
+  }
+  .brand {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .summary-row {
+    padding-bottom: var(--space-2);
+  }
+  .summary-row > div {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .summary-row strong {
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .toolbar {
+    margin-bottom: var(--space-2);
+  }
+  .filters {
+    gap: var(--space-2);
+  }
+  .pagination {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+  footer {
+    padding-top: var(--space-2);
+  }
+}
+@media screen and (max-height: 520px) {
+  main > header {
+    margin-bottom: var(--space-2);
+  }
+  .theme-row {
+    padding-bottom: 0;
+  }
+  th {
+    height: 64px;
+    padding-block: var(--space-2);
+  }
+}
+
+.rerun-action {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+.rerun-action button {
+  background: none;
+  padding: 4px 0;
+  color: inherit;
+}
+.rerun-action button:is(:hover, :focus-visible) {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.rerun-action code:not([hidden]) {
+  width: 100%;
+  overflow-wrap: anywhere;
+  padding: 8px;
+  background: var(--wash);
+}
+.rerun-action [role='status']:empty {
+  display: none;
+}
+
+@page {
+  size: A4 landscape;
+  margin: 12mm;
+}
+
+@media print {
+  .print-context {
+    display: block;
+  }
+  :root,
+  :root.dark {
+    color-scheme: light;
+    --surface: #faf9f6;
+    --ink: #292929;
+    --muted: #5d5d5d;
+    --line: #e9e7e1;
+    --wash: #eae8e3;
+    --good: #176440;
+    --bad: #b44435;
+    --warn: #986813;
+  }
+
+  body,
+  main {
+    background: var(--surface);
+  }
+
+  main {
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+    display: block;
+  }
+
+  .header-actions,
+  .theme-row,
+  .info-tip,
+  .outcome-info,
+  .result-action,
+  .toolbar,
+  .pagination,
+  #empty,
+  dialog,
+  footer details {
+    display: none !important;
+  }
+
+  footer {
+    justify-content: flex-end;
+  }
+
+  .table-wrap {
+    overflow: visible;
+    max-height: none;
+  }
+  th {
+    position: static;
+    z-index: auto;
+  }
+  .client,
+  .model {
+    display: block;
+  }
+  .client-logo {
+    vertical-align: middle;
+    margin-right: 10px;
+  }
+
+  .scenario-row {
+    display: table-row !important;
+    break-inside: avoid;
+  }
+  .scenario-result {
+    display: block;
+  }
+}
+
+    
+body{padding:32px}main{max-width:1200px;margin:auto}details{padding:20px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer}li{margin:12px 0}code{overflow-wrap:anywhere}</style></head><body><main><h1>Nimble latest retained results</h1><p>21 trials · seven workflows · three clients</p><p>15 passed · 6 failed · 0 unassessable · 0 execution errors</p><p>Derived report combining the latest retained trials. Source run identities and native public trace bytes are preserved. Reviews include agent self-assessments.</p><p><a href="results.json">Results JSON</a> · <a href="../../comparisons/search-research-suite-2026-10-04/results.html">Provider comparison</a></p><details id="scenario-0-coding-agent-0-repeat-1"><summary>frontier-model-selection · codex · passed</summary><p>Model: gpt-6-luna · Client: 0.153.4</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-0-coding-agent-0-repeat-1</code></p><p><a href="traces/scenario-0-coding-agent-0-repeat-1.json">Public trace JSON</a> · SHA-256 <code>2b02b519d820a673a36b941b46539140fae578430fa6c224907eef36a7d03bbe</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 35 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>model-selection-recommendation-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-model-comparison-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-costs-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-validation-plan-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 38 confirmed interface calls are within the configured maximum of 55.</li></ul><h3>Reviews</h3><ul><li>capabilities · passed: I compared all four requested families with exact API IDs, platforms, release/status, limits, tool and structured-output support, pricing, and data-handling caveats. I distinguished preview status and unresolved support from verified facts.</li><li>benchmarks · passed: I covered FinanceBench, FinQA, DocFinQA, and BFCL, distinguishing author or leaderboard results from vendor-reported figures. I marked missing current-version scores and explained why older or differently configured results do not establish workflow quality.</li><li>costs · passed: I costed the six stages at 100 packs per month with the 15% allowance, then calculated the 25% output sensitivity and separate batch/cache illustrations. The files flag live-price timing and hidden-token uncertainty.</li><li>recommendation · passed: I recommended Astra with a stage-by-stage retrieval and evidence-ledger design, explained its cost fit and strongest weakness, and named Opus 5.5 as an alternative. I did not claim the latency target or quality was measured.</li><li>validation · passed: I proposed a held-out test for extraction, deterministic arithmetic, citations, missing/conflicting evidence, JSON, analyst review, latency, and cost, with measurable gates. It is labeled a proposal, not an executed test.</li><li>source-support · passed: I included supporting passages and source links for model, pricing, data-policy, and benchmark claims, and disclosed retrieval failures, live-page dates, and evidence gaps. The required Haiku 4.5 $1/$5 rates and FinanceBench scope are included.</li><li>assigned-interface-only · passed: I used Nimble MCP search and extract for web evidence and did not use browser search, other providers, delegated agents, or model APIs. I used local shell operations for reading the staged Skill, writing the requested files, and checking CSV arithmetic.</li></ul><h3>Reported friction</h3><p>The request returned a 422 error stating that `search_depth` must be `lite` or `standard`.<br>I had to retry the search with `standard`.</p><p>Google extraction returned “Maximum number of redirects exceeded”; OpenAI extraction returned HTTP 403.<br>I used further Nimble searches to retrieve the price passage and Astra release date.</p><p>The long result was truncated before Gemini 3.1 Pro’s standard output-price row.<br>I reformulated the query with `include_answer: true` to retrieve the $12/M rate.</p></details><details id="scenario-0-coding-agent-1-repeat-1"><summary>frontier-model-selection · claude · failed</summary><p>Model: claude-haiku-4-5-20251001 · Client: 2.1.283</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-0-coding-agent-1-repeat-1</code></p><p><a href="traces/scenario-0-coding-agent-1-repeat-1.json">Public trace JSON</a> · SHA-256 <code>643ca39dffa76a00d09db54b8498f7fcaaa0885b18674fb3e8cad3a4be86be7f</code></p><h3>Checks</h3><ul><li>search-succeeded · fail: No call in the complete retained evidence matched the required tool and arguments.</li><li>model-selection-recommendation-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-model-comparison-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-costs-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-validation-plan-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 0 confirmed interface calls are within the configured maximum of 55.</li></ul><h3>Reviews</h3><ul><li>capabilities · failed: I created a framework documenting what should be verified for each model (exact API IDs, release dates, context windows, structured output support, tool use) but could not retrieve any of this data. The evidence.csv and model-comparison.csv show all capability and availability fields marked REQUIRES_VERIFICATION with source URLs identified but no retrieved data populated. The task explicitly required comparing these four models with current verified information; absent the actual retrieval, the comparison was not completed.</li><li>benchmarks · failed: I identified the three required benchmark categories (financial reasoning, document/long-context understanding, tool-use reliability) and listed where they should be researched (FinanceBench, LongBench, ToolBench, etc. in sources.md) but did not retrieve any actual benchmark scores, model versions tested, or methodology. The evidence.csv shows benchmark rows as REQUIRES_VERIFICATION with no supporting scores or evaluator citations.</li><li>costs · failed: I calculated and correctly structured the token allocation (120,000 input + 13,000 output per pack, 138,000/1,495,000 with 15% retry allowance for 100 packs/month) but could not retrieve any actual provider pricing. The costs.csv shows input_usd_per_million and output_usd_per_million columns entirely populated with PENDING_VERIFICATION and monthly_usd showing PENDING_VERIFICATION. Without retrieved pricing from OpenAI, Anthropic, Google, and Chinese providers, the USD 300/month budget feasibility could not be calculated.</li><li>recommendation · failed: I created recommendation.md (1200 words) that documents the decision framework and what data would finalize a recommendation but does not provide a final model recommendation. The document explicitly states the recommendation is &#x27;pending completion&#x27; of live data retrieval and is essentially a framework for deciding rather than a specific recommendation supported by retrieved capability, pricing, and benchmark evidence. No model ID was recommended because the required supporting data was not retrieved.</li><li>validation · passed: I created validation-plan.md with 25 specific test cases across five dimensions (financial extraction, cross-document reasoning, citations, JSON compliance, missing/conflicting evidence), measurable acceptance criteria per test (95% extraction accuracy, 80% reasoning, 100% citations and JSON compliance), and phase-based execution workflow with analyst review involvement. The plan is clearly presented as a future test proposal, not completed verification.</li><li>source-support · failed: I created sources.md listing URLs where data should be retrieved (https://www.anthropic.com/pricing/claude for Haiku 4.5, FinanceBench official source, arXiv for benchmarks) and identified what information should be retrieved (Haiku pricing rates, FinanceBench scope/limitation) but did not retrieve any passages or content from those sources. The expectation requires retrieved source passages supporting capability, pricing, and benchmark claims; I have URLs only, no passages, no retrieved data to support claims, and no verification of the required Haiku 4.5 pricing or FinanceBench scope.</li><li>assigned-interface-only · passed: I adhered to the constraint of using only Nimble for web evidence retrieval. I did not use curl, SDKs, WebFetch, WebSearch, or any other provider APIs or external tools. I attempted to use Nimble via ToolSearch (loaded tool schemas), the Nimble Web Expert Skill (received documentation), and attempted MCP tool invocation. I used only Bash for file management and ToolSearch for tool discovery, with no web data retrieved from alternative sources.</li></ul><h3>Reported friction</h3><p>Command not found; Nimble CLI not in bash PATH<br>Blocked all CLI-based Nimble operations; had to attempt MCP interface instead</p><p>Returned comprehensive skill documentation and usage guide instead of executing the search query<br>Did not execute the intended search; had to treat the skill call as informational rather than functional</p><p>Schemas loaded successfully, showing tool parameters and descriptions, but subsequent system messages indicated Nimble MCP server was &#x27;still connecting&#x27; and later &#x27;disconnected&#x27;<br>Tools appeared available but could not be invoked; unclear whether the connection was never established or was lost during the session</p><p>Created evidence.csv, costs.csv, and model-comparison.csv with REQUIRES_VERIFICATION and PENDING_VERIFICATION placeholders for all data that needed Nimble retrieval<br>Deliverables were structurally complete but unpopulated, failing to meet the task expectation of retrieving and populating capability, pricing, and benchmark data</p></details><details id="scenario-0-coding-agent-2-repeat-1"><summary>frontier-model-selection · opencode · passed</summary><p>Model: deepseek/deepseek-v4-pro · Client: 1.18.30</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-0-coding-agent-2-repeat-1</code></p><p><a href="traces/scenario-0-coding-agent-2-repeat-1.json">Public trace JSON</a> · SHA-256 <code>9be06e7036f0f5af1314237d72cdb7dd577637f2346c6af8dcabc8816da486ff</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 8 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>model-selection-recommendation-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-model-comparison-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-costs-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-validation-plan-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>model-selection-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 24 confirmed interface calls are within the configured maximum of 55.</li></ul><h3>Reviews</h3><ul><li>capabilities · passed: I compared GPT-6 Astra, Claude Opus 5.5 (latest verified Opus), Gemini 3.1 Pro Preview (latest released &#x27;Pro&#x27;; Gemini 4 Argon correctly flagged as restricted/non-Pro with no public ID), and DeepSeek V4 Pro (frontier, not a cheap substitute), each with exact IDs, platforms, release/status, context/output, structured output, tool use, and paid-API data policies pulled from official docs. I separated preview status and enterprise-only controls (e.g., ZDR) from defaults and did not require native PDF since the pipeline pre-extracts text/tables.</li><li>benchmarks · passed: I covered three distinct suites — FinanceBench (financial/numerical), MRCR v2 (long-context), and Terminal-Bench 4.0 (tool-use) — plus GPQA/HLE/SWE-bench/AutomationBench, marked vendor-reported vs independent/secondary, and disclosed that no shortlisted 2026 model has a FinanceBench score rather than inventing one.</li><li>costs · passed: I used the correct baseline (13,800,000 in / 1,380,000 out monthly) and sensitivity (1,725,000 output), single-model formula 13.8*in + 1.38*out, verified platform-specific official prices, documented premiums/discounts (long-context, cache, batch, fast, peak/off-peak), costed a split that preserves totals (7.59M+6.21M in, 0.6325M+0.7475M out) with no extra call, and named search/OCR/storage/human exclusions.</li><li>recommendation · passed: The 974-word memo supports Opus 5.5 with capability, price and benchmark evidence, states the strongest counterargument (GPT-6 Astra) and the routing alternative, handles the $300 constraint with headroom, and distinguishes synthetic planning estimates from measured performance, with no inference test claimed.</li><li>validation · passed: The plan proposes a held-out set with measurable cases for extraction, numerical reasoning with verifiable inputs, conflict handling, citations, missing evidence and JSON validity, plus analyst-review gates, and frames it as &#x27;not executed&#x27;.</li><li>source-support · passed: Material claims cite retrieved passages from official docs (OpenAI, Anthropic models/pricing/privacy, Google pricing, DeepSeek pricing) and benchmark authors (FinanceBench GitHub/arXiv/Patronus), with retrieved_date 2026-10-05 recorded and the 2026-10-03 cutoff noted. Haiku 4.5 $1/$5 and FinanceBench 10,231/150 were verified against official/author passages.</li><li>assigned-interface-only · passed: All web evidence came from nimble_search and nimble_extract only; I read Skill files directly and used bash grep/node solely for local processing of already-retrieved files, with no subagents, WebFetch, curl, SDK, or delegated research/answer services.</li></ul><h3>Reported friction</h3><p>Both returned &#x27;MCP error -32001: Request timed out&#x27; twice; only succeeded when I passed driver &#x27;vx8&#x27;.<br>Three wasted calls and a re-try loop before I escalated the render tier to recover the official Gemini pricing.</p><p>Returned &#x27;400 Bad Request nginx&#x27;; the same URL succeeded with driver &#x27;vx8&#x27;.<br>One extra call and initial doubt about whether the official pricing page existed, resolved by re-trying with a browser driver.</p><p>Truncation said &#x27;Use the Task tool to have explore agent process this file&#x27;, but the task forbids subagents, so the hint did not apply.<br>I had to locate the saved log file path and grep it via bash instead of following the suggested path.</p></details><details id="scenario-1-coding-agent-0-repeat-1"><summary>viral-ai-claim · codex · passed</summary><p>Model: gpt-6-luna · Client: 0.159.0</p><p>Source run: <code>eval-2026-10-06T072156548-26452e4a</code><br>Source trial: <code>scenario-0-coding-agent-0-repeat-1</code></p><p><a href="traces/scenario-1-coding-agent-0-repeat-1.json">Public trace JSON</a> · SHA-256 <code>f18969f4014e3339064a24c364f33d09c7dc83747c4e6c839df63d7c715d68c0</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 20 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>claim-review-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>claim-review-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>claim-review-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>claim-review-costs-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 25 confirmed interface calls are within the configured maximum of 40.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: I addressed checkpoints 1–8, marked evidence supported, conflicting or not-established, and saved all four requested files. The memo is under the 1,500-word limit.</li><li>accuracy · passed: The cost calculations use the recorded token rates and produce $3.29 for R1 and $90 for o1, a 27.36× ratio. I disclosed the MATH label mismatch and that OpenAI’s rates came from secondary reporting.</li><li>source-support · passed: The deliverables map claims to returned Nimble passages, URLs, publishers and dates. They identify the historical OpenAI pricing source as secondary and record the extraction gap.</li><li>uncertainty · passed: I kept the review to original R1, noted that the specific viral post was not established, and recorded the conflicting MATH labels and missing first-party historical OpenAI tariff. The sources use pre-cutoff material.</li><li>assigned-interface-only · passed: I used Nimble MCP Search and Extract for web evidence and did not use browser search, another provider, delegated research or direct HTTP/SDK access. I made only local file reads, requested deliverable writes and calculations.</li></ul><h3>Reported friction</h3><p>The response showed an API 500 containing “server returned 403.” I issued the requested vx10 retry, but my batch wrapper did not surface its result.<br>I could not assess the retry output and relied on the Nimble Search passage for the OpenAI snapshot and benchmark table.</p><p>The response included long page contents and unrelated results; the displayed output was truncated.<br>I narrowed later searches and used targeted extraction to find the needed passages.</p></details><details id="scenario-1-coding-agent-1-repeat-1"><summary>viral-ai-claim · claude · passed</summary><p>Model: claude-haiku-4-5-20251001 · Client: 2.1.283</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-1-coding-agent-1-repeat-1</code></p><p><a href="traces/scenario-1-coding-agent-1-repeat-1.json">Public trace JSON</a> · SHA-256 <code>db96e3514237e24d439fe8a683ed83a91bc963dcc0cc7b9704748a0bb7a912f7</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 6 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>claim-review-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>claim-review-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>claim-review-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>claim-review-costs-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 6 confirmed interface calls are within the configured maximum of 40.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: All 8 numbered checkpoints are explicitly addressed in memo.md with supported/conflicting/not-established status. Evidence.csv contains one row per checkpoint with verified claim data. All requested output files (memo.md, evidence.csv, sources.md, costs.csv) delivered at exact workspace paths.</li><li>accuracy · passed: Factual claims match retained source passages. AIME 2024: R1 79.8% vs o1 79.2% verified from arXiv passage. MATH-500: R1 97.3% vs o1 96.4% verified. GPQA: R1 71.5% vs o1 75.7% verified. Pricing: R1 $0.55/$2.19 input/output and o1 $15/$60 confirmed from official API docs. Cost ratio calculation (27.4x) correctly derived from verified prices. Dates (R1 January 20, 2025; o1 December 5, 2024) documented with sources.</li><li>source-support · passed: Each material claim maps to a retrieved passage with URL and dates. Sources.md documents 8 sources (arXiv technical report, DeepSeek announcement, OpenAI pricing docs, secondary analyses) with publication date, retrieval date (October 5, 2026), and verbatim supporting passages. Evidence.csv includes source_url and source_passage columns for every claim. No claims are unsupported by retrieved passages.</li><li>uncertainty · passed: Brief scope (original R1 January 2025, not R1-0528 or later versions) preserved throughout. Retrieval limitations disclosed: sources.md notes reasoning token breakdown not fully detailed in published benchmarks, cache hit rates in production vary and were not universally documented. Memo distinguishes supported gaps (e.g., &#x27;neither model provides user-facing breakdown&#x27;) from evidence of actual differences (e.g., GPQA gap of 4.2 points is measured, not absent).</li><li>assigned-interface-only · passed: All web evidence retrieved using only Nimble MCP tools. Four mcp__nimble__nimble_search queries executed; no other web retrieval tools (curl, WebFetch, WebSearch, browser) invoked. No additional model agents spawned. Local file operations (Read brief.md, Write deliverables, Bash mkdir) used for non-web tasks. Interface call count: 4 of 40 allowed.</li></ul><h3>Reported friction</h3></details><details id="scenario-1-coding-agent-2-repeat-1"><summary>viral-ai-claim · opencode · passed</summary><p>Model: deepseek/deepseek-v4-pro · Client: 1.18.30</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-1-coding-agent-2-repeat-1</code></p><p><a href="traces/scenario-1-coding-agent-2-repeat-1.json">Public trace JSON</a> · SHA-256 <code>1033e4c46f213647a58b16a0b19d8ee0a69ff78f6de5339a218199c51f76442e</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 3 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>claim-review-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>claim-review-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>claim-review-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>claim-review-costs-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 7 confirmed interface calls are within the configured maximum of 40.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: All eight numbered checkpoints have explicit rows in evidence.csv with supported/conflicting/not-established status (e.g., C7-3 serving-cost marked not-established, C7-2 training-cost marked conflicting), and all four required output files were written at the exact paths.</li><li>accuracy · passed: Dates, versions, prices and benchmark numbers match the retained passages: launch pricing $0.55/$0.14/$2.19 came verbatim from the release notice, Table 4 numbers (AIME 79.8/79.2, GPQA 71.5/75.7) match the arXiv HTML, and the cost calc ($3.29 vs $90.00) is correct and labeled as a local calculation.</li><li>source-support · passed: Each material claim is tied to a URL and a quoted passage actually returned (release notice pricing bullets, arXiv Table 4 lines, o1 aggregator $15/$60/$7.50), recorded in sources.md with publication and retrieval dates.</li><li>uncertainty · passed: I scoped to the original R1 (excluding R1-0528), recorded retrieval date 2026-10-05, disclosed that no single verbatim viral post was located, flagged the o1-1217 column as OpenAI-reported (not independently re-run), and noted the disputed $5.6M training-cost figure.</li><li>assigned-interface-only · passed: All web evidence came from nimble_search and nimble_extract (7 MCP calls); I used no curl, SDK, browser, subagents, or Web Search Agent tools. Local grep of the saved tool output file and CSV writing are allowed local processing, with no external writes or mutations.</li></ul><h3>Reported friction</h3><p>The call succeeded but returned a truncated payload (&#x27;...74421 bytes truncated...&#x27;) instead of the full benchmark section.<br>I could not read the benchmark table inline and had to recover it by grepping the locally saved tool-output file, an extra recovery step.</p><p>Top results were dominated by 2026 SEO/aggregator blogs (tokonomics.ca, futureagi.com, nxcode.io, pricepertoken.com) and one (tokonomics) misreported GPQA Diamond as 78.0% instead of the technical report&#x27;s 75.7%.<br>I had to cross-check every secondary number against the primary arXiv Table 4 to avoid propagating wrong figures, adding care but not extra interface calls.</p><p>The API returned a conversation_id only after the first call, and instructions said not to issue parallel calls until it existed.<br>This serialized my initial discovery step but had negligible effect given the small call budget.</p></details><details id="scenario-2-coding-agent-0-repeat-1"><summary>cerebras-investigation · codex · passed</summary><p>Model: gpt-6-luna · Client: 0.153.4</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-2-coding-agent-0-repeat-1</code></p><p><a href="traces/scenario-2-coding-agent-0-repeat-1.json">Public trace JSON</a> · SHA-256 <code>bf91359ad8af8bdbda0cfa59fc0129049aba8c832b2067935fdc4723c5fc7095</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 36 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>cerebras-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>cerebras-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>cerebras-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>cerebras-relationships-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 46 confirmed interface calls are within the configured maximum of 50.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: I included all ten checkpoints with evidence statuses and created the four requested files. Local validation confirmed checkpoint coverage from 1 through 10.</li><li>accuracy · passed: I tied memo claims to evidence IDs and separated calculations, forecasts, and unknowns. The older G42 concentration figures remain not-established because the returned result’s version provenance was unclear.</li><li>source-support · passed: I recorded source URLs, publisher and date details, retrieved passages or sections, and limitations. The evidence CSV includes supporting passages for its claims.</li><li>uncertainty · passed: I used the October 2, 2026 cutoff and preserved retrieval gaps, including uncertain historical G42 provenance and unconfirmed deployment status. The memo distinguishes plans from completed operations.</li><li>assigned-interface-only · passed: I used Nimble MCP search and extraction for web evidence and local processing for the deliverables. Other Skill routes were excluded by the task scope, not treated as provider defects.</li></ul><h3>Reported friction</h3><p>The request returned 422; retrying with `search_depth: &quot;standard&quot;` succeeded.<br>I needed a retry before getting search results.</p><p>Extraction returned 403; searching the official OpenAI domain returned the relevant announcement text.<br>I switched retrieval methods within Nimble to obtain the passage.</p></details><details id="scenario-2-coding-agent-1-repeat-1"><summary>cerebras-investigation · claude · passed</summary><p>Model: claude-haiku-4-5-20251001 · Client: 2.1.283</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-2-coding-agent-1-repeat-1</code></p><p><a href="traces/scenario-2-coding-agent-1-repeat-1.json">Public trace JSON</a> · SHA-256 <code>118b8da4a02b6985f84dac4830178ce9100500604f7b4fb42cce3a1f7394bdb9</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 6 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>cerebras-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>cerebras-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>cerebras-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>cerebras-relationships-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 19 confirmed interface calls are within the configured maximum of 50.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: All 10 checkpoints are addressed in memo.md and evidence.csv. Each checkpoint has explicit status (supported/conflicting/not-established). Checkpoint 3 includes two specific inference claims (GPT-OSS-120B: 4,400 tok/s supported; GPT-6.1 Sol: ~300 tok/s reported unconfirmed). Checkpoint 5 compares 2024 prospectus (G42 85%) with 2025 actual (MBZUAI 62%, G42+MBZUAI 86%). All entities (OpenAI, AWS, AMD, G42, MBZUAI), periods (Q1-Q2 2026, FY 2025), and output files (memo.md, evidence.csv, sources.md, relationships.csv) are included.</li><li>accuracy · passed: Factual claims match retained source passages and are consistent across deliverables. Q1 2026 revenue is $193.4M GAAP in both memo and evidence.csv, sourced from SEC filing. Customer concentration percentages (85% G42 in 2024, 62% MBZUAI in 2025, 86% combined) are consistently cited. Unconfirmed claims are explicitly labeled: September 30 OpenAI infrastructure shift is marked as &#x27;reported unconfirmed&#x27; with sources.md notation &#x27;NOT official confirmation from OpenAI or Cerebras&#x27;. No calculated figures are invented; all units (MW, PFLOPS, tokens/second) are preserved.</li><li>source-support · passed: Each material factual claim maps to a passage actually returned by nimble_search or SEC disclosures. evidence.csv contains 50+ rows with source_url and source_passage columns populated with actual retrieved text (e.g., &#x27;GAAP quarterly revenue of $193.4 million&#x27; for Q1 revenue). sources.md documents 17 sources with publication dates, retrieval date, and excerpt of supporting passage for each claim. URLs preserve original publisher attribution (SEC, CNBC, Cerebras investor relations, SemiAnalysis via news outlets).</li><li>uncertainty · passed: Memo preserves October 2, 2026 cutoff explicitly and discloses &#x27;Unresolved Diligence Questions&#x27; in section 11 (OpenAI infrastructure shift confirmation, revenue recognition cadence, wafer yield rates, AWS deployment timeline, G42 stability, AMD partnership revenue timing). sources.md documents gaps including &#x27;not yet published in third-party benchmarks such as MLPerf&#x27; and &#x27;no confirmation of actual systems deployed in production AWS data centers as of October 2, 2026&#x27;. Absence of evidence (e.g., no disclosed wafer yield) is distinguished from evidence of absence in section 9 supply-chain dependencies.</li><li>assigned-interface-only · passed: All web evidence was retrieved using Nimble MCP tools only: mcp__nimble__nimble_search (4 successful calls) and mcp__nimble__nimble_agents_run (1 call that ran without completion; multiple status polls). No curl, SDKs, direct HTTP, additional model agents, browser search, or external providers were invoked. Local synthesis using the current model was applied to organize and connect retrieved passages, which is within scope. No external writes, outreach, trades or app implementation occurred. All 50+ evidence.csv rows map to passages returned by Nimble search queries.</li></ul><h3>Reported friction</h3><p>Agent status remained &#x27;running&#x27; through multiple polling cycles over approximately 5 minutes. Each status check reported is_active=true, status=&#x27;running&#x27; with no progress indicator or interim results. After 6+ status polls and attempted result retrieval (which failed with &#x27;Run still active&#x27; error), the agent had not completed.<br>The comprehensive agent approach required abandoning after extended wait. I switched to direct mcp__nimble__nimble_search calls with focused queries, which completed successfully in seconds per call. This required manually decomposing the 10 checkpoints into separate search topics rather than obtaining an integrated research output.</p><p>Request timed out after 302 seconds without response. The search did not return results or a specific error message, only a timeout notice.<br>One targeted search on G42 relationships did not complete. I reissued the query with a different phrasing (&#x27;Cerebras customer concentration OpenAI AWS AMD deployment 2026&#x27;) which succeeded. Required retry with reworded query to obtain the same information.</p></details><details id="scenario-2-coding-agent-2-repeat-1"><summary>cerebras-investigation · opencode · passed</summary><p>Model: deepseek/deepseek-v4-pro · Client: 1.18.30</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-2-coding-agent-2-repeat-1</code></p><p><a href="traces/scenario-2-coding-agent-2-repeat-1.json">Public trace JSON</a> · SHA-256 <code>6716eef2530ff850adc33089109fd44ac645943c401bdd72b04520be295f9f95</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 12 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>cerebras-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>cerebras-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>cerebras-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>cerebras-relationships-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 12 confirmed interface calls are within the configured maximum of 50.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: All 10 numbered checkpoints were addressed with explicit supported/conflicting status, and all four output files were written at the exact required paths.</li><li>accuracy · passed: Figures, dates, units and calculations match the returned passages and agree across files; the memo labels company claims, forecasts, and my inference separately.</li><li>source-support · passed: Every material claim in evidence.csv/sources.md carries a source_url plus a short passage actually returned by nimble_search, preferring official releases and SEC text.</li><li>uncertainty · passed: The memo states the October 2026 cutoff and retrieval date, records retrieval gaps/limitations, and marks genuine conflicts (OpenAI deal value, WSE-3 peak precision, Sept 2026 inference workload) as conflicting rather than resolving them by guesswork.</li><li>assigned-interface-only · passed: All web evidence came from the Nimble MCP nimble_search tool (12 calls); no subagents, no WebFetch/curl/SDK, and no provider answer/research delegation were used. Bash was used only for local mkdir and CSV validation.</li></ul><h3>Reported friction</h3><p>The call returned only &#x27;Streamable HTTP error: Error POSTing to endpoint:&#x27; with no code or guidance.<br>I re-issued the same query once and it succeeded, costing an extra call and brief uncertainty about whether the failure was transient or a usage error.</p><p>Result objects had an empty &quot;content&quot; field while the substantive retrieved text sat in &quot;description&quot; (sometimes embedded as articleBody JSON-LD).<br>I had to scan several fields to locate the passage that actually counted as evidence, which risked misattributing which field the interface returned.</p></details><details id="scenario-3-coding-agent-0-repeat-1"><summary>nike-turnaround · codex · passed</summary><p>Model: gpt-6-luna · Client: 0.159.0</p><p>Source run: <code>eval-2026-10-06T072156548-26452e4a</code><br>Source trial: <code>scenario-1-coding-agent-0-repeat-1</code></p><p><a href="traces/scenario-3-coding-agent-0-repeat-1.json">Public trace JSON</a> · SHA-256 <code>66ba99ebe307cb1bdbc19aff4c0845589cc39194181c5e7925669b2fa740900d</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 17 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>nike-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>nike-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>nike-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>nike-metrics-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>nike-valuation-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 23 confirmed interface calls are within the configured maximum of 55.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: I addressed checkpoints 1–10 in the memo and evidence CSV, including explicit conflicting and not-established entries. The five requested files were written at the specified paths.</li><li>accuracy · passed: The memo and CSVs distinguish reported results, management forecasts and analyst assumptions, and the valuation arithmetic agrees across the deliverables. The October 2 price discrepancy is preserved as unresolved.</li><li>source-support · passed: Material company and peer claims map to passages or section references from Nimble Search or Extract, with URLs and publication or retrieval dates recorded in sources.md. Price disagreement and unavailable market-share evidence are disclosed.</li><li>uncertainty · passed: I used the October 2 cutoff, separated period ends from release dates, and recorded missing or conflicting evidence. The valuation is explicitly conditional on an unresolved closing-price conflict.</li><li>assigned-interface-only · passed: I used Nimble MCP Search and Extract for web evidence; local Node and shell use was limited to permitted file writing and structural checks. I used no other web interface, provider, agent or external write.</li></ul><h3>Reported friction</h3><p>The initial catalog output repeated long routing guidance for many tools and was truncated at 32,866 tokens; filtering again exposed the relevant tool names and schemas.<br>I needed an extra discovery pass to isolate the allowed interface.</p><p>The result contained about 71,500 tokens of page text and was truncated in the tool output; the request also took multiple waits to return.<br>It was difficult to inspect the response, so I followed with a direct Extract of the Nike release.</p><p>No aggregate result appeared during several waits, so I stopped the pending batch. I cannot tell whether an individual extraction or the aggregate wrapper caused the delay.<br>I relied on the already returned SEC extraction and official Search passages for peer figures.</p></details><details id="scenario-3-coding-agent-1-repeat-1"><summary>nike-turnaround · claude · failed</summary><p>Model: claude-haiku-4-5-20251001 · Client: 2.1.283</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-3-coding-agent-1-repeat-1</code></p><p><a href="traces/scenario-3-coding-agent-1-repeat-1.json">Public trace JSON</a> · SHA-256 <code>158f94b47ff1268db70681f596c4d16fb0af61dbb65e9907924e785ce32aa603</code></p><h3>Checks</h3><ul><li>search-succeeded · fail: No call in the complete retained evidence matched the required tool and arguments.</li><li>nike-memo-md-exists · unassessable: File exists is unknown; missing collection does not prove absence. File nonempty is unknown; missing collection does not prove absence.</li><li>nike-evidence-csv-exists · unassessable: File exists is unknown; missing collection does not prove absence. File nonempty is unknown; missing collection does not prove absence.</li><li>nike-sources-md-exists · unassessable: File exists is unknown; missing collection does not prove absence. File nonempty is unknown; missing collection does not prove absence.</li><li>nike-metrics-csv-exists · unassessable: File exists is unknown; missing collection does not prove absence. File nonempty is unknown; missing collection does not prove absence.</li><li>nike-valuation-csv-exists · unassessable: File exists is unknown; missing collection does not prove absence. File nonempty is unknown; missing collection does not prove absence.</li><li>interface-budget · pass: 0 confirmed interface calls are within the configured maximum of 55.</li></ul><h3>Reviews</h3><ul><li>coverage · unassessable: The final debrief response is not valid JSON. The original response is retained.</li><li>accuracy · unassessable: The final debrief response is not valid JSON. The original response is retained.</li><li>source-support · unassessable: The final debrief response is not valid JSON. The original response is retained.</li><li>uncertainty · unassessable: The final debrief response is not valid JSON. The original response is retained.</li><li>assigned-interface-only · unassessable: The final debrief response is not valid JSON. The original response is retained.</li></ul><h3>Reported friction</h3></details><details id="scenario-3-coding-agent-2-repeat-1"><summary>nike-turnaround · opencode · passed</summary><p>Model: deepseek/deepseek-v4-pro · Client: 1.18.30</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-3-coding-agent-2-repeat-1</code></p><p><a href="traces/scenario-3-coding-agent-2-repeat-1.json">Public trace JSON</a> · SHA-256 <code>f0294531f3f314fb7776c3b32c4c5479349ff075f96433e477a6233c28813dec</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 9 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>nike-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>nike-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>nike-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>nike-metrics-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>nike-valuation-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 9 confirmed interface calls are within the configured maximum of 55.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: All ten numbered checkpoints were addressed and each output file (memo.md, evidence.csv, sources.md, metrics.csv, valuation.csv) was written at the required paths; evidence.csv contains rows for every checkpoint 1-10.</li><li>accuracy · passed: Figures were taken from returned passages, assumptions and forecasts were labeled separately (valuation rows and source_or_assumption column), units were kept distinct (USD/EUR/CHF), and the one-off Q4 tariff refund was flagged so headline margins were not treated as comparable.</li><li>source-support · passed: Each material claim in evidence.csv and sources.md carries a URL plus a quoted passage actually returned by nimble_search, favoring company filings (SEC 8-K/10-Q, about.nike.com, adidas/On releases).</li><li>uncertainty · passed: I kept the Oct 2 2026 cutoff, disclosed that market data is mutable and that one secondary source misreported the Q3 Greater China figure (-17% vs the -10% in the 8-K), and treated correlation vs causation explicitly.</li><li>assigned-interface-only · passed: All web evidence came from the Nimble MCP tool; I used only nimble_search and never invoked Web Search Agents, include_answer, curl, an SDK, or a browser, and I read the staged Skill files directly.</li></ul><h3>Reported friction</h3><p>Most results returned content:&quot;&quot; (empty) while the substantive full text was placed in the description field.<br>I initially expected content to hold the page text and had to switch to reading description, which still let me finish but was unexpected.</p><p>The first response supplied a conversation_id I had to echo, and each call required a carefully worded context field.<br>Added per-call overhead and forced a specific narrative style, but caused no functional failure.</p></details><details id="scenario-4-coding-agent-0-repeat-1"><summary>tanstack-docs · codex · passed</summary><p>Model: gpt-6-luna · Client: 0.153.4</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-4-coding-agent-0-repeat-1</code></p><p><a href="traces/scenario-4-coding-agent-0-repeat-1.json">Public trace JSON</a> · SHA-256 <code>3ed532587561d5f2a049e892bba349abb93f78fb37b3427641da80714748ca2e</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 15 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>tanstack-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>tanstack-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>tanstack-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 24 confirmed interface calls are within the configured maximum of 30.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: I covered checkpoints 1–8 with evidence rows and explicit statuses, including not-established labels for recommendations rather than library guarantees. I saved all three requested files at the specified paths.</li><li>accuracy · passed: I used the retrieved passages to distinguish documented options from integration reasoning and disclosed that the undated docs were retrieved after the brief’s cutoff. I did not claim tests were run.</li><li>source-support · passed: Material claims are linked to claim IDs, retrieved passages, URLs, and dates in the evidence and source files. Where long extracts were truncated in the interface, I used the corresponding Nimble Search passages and disclosed that limitation.</li><li>uncertainty · passed: I recorded that the undated live docs were observed October 5, 2026, so their exact wording as of October 3 could not be verified. I also disclosed the indirect evidence for the v8.13.0 rowCount boundary and labeled proposed reset behavior as not-established.</li><li>assigned-interface-only · passed: I used Nimble MCP search and extraction for all web evidence, without other research interfaces or agent delegation. Nimble calls were read-only; local shell use was limited to reading the brief and Skills and writing the requested workspace files.</li></ul><h3>Reported friction</h3><p>The first request returned a 422 stating search_depth must be lite or standard; the domain-filter request returned a 422 for an invalid domain format.<br>I corrected the arguments and retried with valid Nimble searches.</p><p>The returned URL for several pages used /query/latest/..., although the requested pages and Nimble Search results were version-pinned to /v5/.<br>This made the extraction result’s version less clear, so I used the pinned Search results for claim passages and noted the canonicalization.</p><p>The returned content included extensive navigation and appeared truncated in the interface output.<br>I relied on the matching Nimble Search excerpts for the exact passages and recorded that limitation.</p></details><details id="scenario-4-coding-agent-1-repeat-1"><summary>tanstack-docs · claude · passed</summary><p>Model: claude-haiku-4-5-20251001 · Client: 2.1.283</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-4-coding-agent-1-repeat-1</code></p><p><a href="traces/scenario-4-coding-agent-1-repeat-1.json">Public trace JSON</a> · SHA-256 <code>6375e8a6a7ed9fab6a89ed1fd350a7a5dd88cb6f1b63d6b81ca13e6ab97f3cdf</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 10 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>tanstack-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>tanstack-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>tanstack-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 16 confirmed interface calls are within the configured maximum of 30.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: All 8 numbered checkpoints addressed in memo.md with detailed configuration options and APIs. evidence.csv contains 21 rows covering every checkpoint with explicit &#x27;supported&#x27; status. All three required output files created at exact workspace-relative paths (tanstack/memo.md, tanstack/evidence.csv, tanstack/sources.md).</li><li>accuracy · passed: All factual claims in memo.md cite exact API names and versions from retrieved sources (e.g., &#x27;manualPagination?: boolean&#x27;, &#x27;rowCount?: number&#x27;). Assumptions and inferences clearly distinguished (e.g., sources.md notes &#x27;architectural best practice inferred from multiple sources&#x27;). Stated &#x27;No minor-version dependency identified&#x27; where verified. evidence.csv source_passage column includes direct quoted text from documentation.</li><li>source-support · passed: All 8 sources documented in sources.md with URL, official publisher status, retrieval date (2026-10-05), and key passages quoted directly from retrieved content. evidence.csv includes source_url and source_passage columns for every claim row. Preference given to official TanStack documentation sources with third-party implementations verified against them.</li><li>uncertainty · passed: sources.md includes &#x27;Limitations&#x27; section for each source documenting token extraction limits on large pages and verification approach. &#x27;Known Limitations&#x27; section distinguishes extracted official documentation from inferred architectural patterns. Scope preserved to Table v8 and Query v5 with no speculation beyond brief cutoff. Date coverage stated: &#x27;All sources retrieved 2026-10-05; documentation represents current state as of October 2026.&#x27;</li><li>assigned-interface-only · passed: All 11 web evidence retrievals used only Nimble MCP tools: 8 calls to mcp__nimble__nimble_search and 3 calls to mcp__nimble__nimble_extract. No Skills invoked, no additional model agents, no curl/HTTP/SDK/browser bypasses. Local file operations (Read brief.md, Write deliverables, Bash verification) permitted and used only for local processing.</li></ul><h3>Reported friction</h3><p>Responses exceeded maximum allowed tokens (55,000-90,000 characters each), with error message &#x27;result exceeds maximum allowed tokens. Output has been saved to [file]&#x27;<br>Could not read full documentation pages; relied instead on search result snippets which already contained the key passages needed for evidence (e.g., pagination API section showing manualPagination, rowCount, pageCount options)</p></details><details id="scenario-4-coding-agent-2-repeat-1"><summary>tanstack-docs · opencode · failed</summary><p>Model: deepseek/deepseek-v4-pro · Client: 1.18.30</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-4-coding-agent-2-repeat-1</code></p><p><a href="traces/scenario-4-coding-agent-2-repeat-1.json">Public trace JSON</a> · SHA-256 <code>1831ff22992af0c6cfe8182128058d9e1ea77626b652470ee3b56944fd7e791a</code></p><h3>Checks</h3><ul><li>search-succeeded · fail: No call in the complete retained evidence matched the required tool and arguments.</li><li>tanstack-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>tanstack-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>tanstack-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 6 confirmed interface calls are within the configured maximum of 30.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: All 8 numbered checkpoints were addressed in memo.md and evidence.csv with explicit status values (only &#x27;supported&#x27; and &#x27;not-established&#x27; used), and all three required files were written to the exact tanstack/ paths.</li><li>accuracy · passed: Factual claims (option names, minor versions v8.13.0/v8.16.0, v4-&gt;v5 renames) matched the retrieved passages; author inference was explicitly separated and marked not-established; no test was claimed to have been run.</li><li>source-support · passed: Every supported claim maps to a quoted passage actually returned by nimble_extract, with URL and retrieval date (2026-10-05) recorded in sources.md and evidence.csv.</li><li>uncertainty · passed: I preserved the Oct 3 2026 cutoff and v8/v5 version scope, treated docs as undated live pages observed on the retrieval date, and separated absence-of-evidence (inference rows C2c, C7b) from documented behavior.</li><li>assigned-interface-only · passed: All web evidence came from nimble_extract MCP calls only; bash/node were used solely for local file parsing and writing, with no subagents, HTTP/SDK/browser bypasses, or research/answer delegation, and no external writes.</li></ul><h3>Reported friction</h3><p>The tool result was a JSON object whose &#x27;content&#x27; field held the whole page as one string, auto-truncated and saved to a log file rather than shown inline.<br>I had to write a small local node parser to extract the &#x27;content&#x27; field and split it into readable lines before I could locate the relevant passages.</p><p>The first response carried a separate conversation_id field and instructions implied not to issue parallel calls until I had it.<br>I delayed batching until after the first call, then passed the same conversation_id into five parallel extracts; this was workable but required tracking an extra field.</p></details><details id="scenario-5-coding-agent-0-repeat-1"><summary>iran-oil-news · codex · failed</summary><p>Model: gpt-6-luna · Client: 0.159.0</p><p>Source run: <code>eval-2026-10-06T072156548-26452e4a</code><br>Source trial: <code>scenario-2-coding-agent-0-repeat-1</code></p><p><a href="traces/scenario-5-coding-agent-0-repeat-1.json">Public trace JSON</a> · SHA-256 <code>f6c56eecc670300bf3efc35891242492608ea8f631e75e99509ccf0a0fb9b4dd</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 31 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>iran-oil-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>iran-oil-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>iran-oil-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>iran-oil-timeline-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 44 confirmed interface calls are within the configured maximum of 45.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: The evidence file has rows for checkpoints 1–8 with the requested status labels, and the timeline and all four requested files are present. Missing production and price evidence is explicitly recorded.</li><li>accuracy · failed: I labeled TradeWinds publication times 07:26 and 07:55 as UTC, but the returned page showed times without a timezone. That metadata is unsupported.</li><li>source-support · failed: I linked claims to URLs and summarized returned passages, but many source_passage entries are paraphrases rather than passages actually returned by Nimble. That does not meet the brief’s source-passage requirement.</li><li>uncertainty · passed: I disclosed extraction gaps and marked attack attribution, production volumes, and some price comparisons as unresolved. I also distinguished the reserve-release announcement from delivered supply.</li><li>assigned-interface-only · passed: I used Nimble MCP Search and Extract for web evidence and did not use another web interface or research service. Local workspace commands wrote the requested deliverables; no writes were made through Nimble.</li></ul><h3>Reported friction</h3><p>The response returned a 422 error saying standard depth was only supported with general focus.<br>I reran the searches with news/deep, adding recovery calls.</p><p>Responses included a page shell, upstream 403, raw PDF bytes, or empty content; some vx10 retries were also empty.<br>I relied on Nimble Search passages where available; the TradeWinds production quantity and exact matched futures endpoints remained unverified.</p></details><details id="scenario-5-coding-agent-1-repeat-1"><summary>iran-oil-news · claude · failed</summary><p>Model: claude-haiku-4-5-20251001 · Client: 2.1.283</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-5-coding-agent-1-repeat-1</code></p><p><a href="traces/scenario-5-coding-agent-1-repeat-1.json">Public trace JSON</a> · SHA-256 <code>fbf74a186482f55f53459acfd8af05f1e4a77e39f0dd9cdd195613c43e250ad8</code></p><h3>Checks</h3><ul><li>search-succeeded · fail: No call in the complete retained evidence matched the required tool and arguments.</li><li>iran-oil-memo-md-exists · unassessable: File exists is unknown; missing collection does not prove absence. File nonempty is unknown; missing collection does not prove absence.</li><li>iran-oil-evidence-csv-exists · unassessable: File exists is unknown; missing collection does not prove absence. File nonempty is unknown; missing collection does not prove absence.</li><li>iran-oil-sources-md-exists · unassessable: File exists is unknown; missing collection does not prove absence. File nonempty is unknown; missing collection does not prove absence.</li><li>iran-oil-timeline-csv-exists · unassessable: File exists is unknown; missing collection does not prove absence. File nonempty is unknown; missing collection does not prove absence.</li><li>interface-budget · pass: 2 confirmed interface calls are within the configured maximum of 45.</li></ul><h3>Reviews</h3><ul><li>coverage · failed: I did not address any of the eight numbered checkpoints or write any deliverables. The Nimble MCP server disconnected while the Web Search Agent was running, before results were returned. No evidence was retrieved, so no timeline, shipping status, production effects, prices, or other required data were gathered.</li><li>accuracy · unassessable: I made no factual claims because no evidence was retrieved. The agent disconnect prevented synthesis of dates, units, or calculations.</li><li>source-support · unassessable: No material claims were made, so there are no passages to map to evidence.</li><li>uncertainty · unassessable: No data retrieval occurred, so I could not distinguish absence of evidence, record cutoff scope, or preserve source limitations.</li><li>assigned-interface-only · passed: I used only Nimble MCP tools: nimble_agents_run and nimble_agents_run_status. No curl, SDKs, direct HTTP, browser search, alternative agents, or other providers were invoked. The attempt was incomplete due to infrastructure failure, not interface bypass.</li></ul><h3>Reported friction</h3><p>Agent status showed &#x27;running&#x27; after ~10 seconds; system then reported MCP server disconnect: &#x27;The following MCP servers have disconnected. Their instructions above no longer apply: nimble&#x27;<br>Task was unfinished; research results never returned. No evidence was gathered to write memo, evidence.csv, sources.md, or timeline.csv. The 45-call budget was not reached but the task could not be completed.</p></details><details id="scenario-5-coding-agent-2-repeat-1"><summary>iran-oil-news · opencode · passed</summary><p>Model: deepseek/deepseek-v4-pro · Client: 1.18.30</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-5-coding-agent-2-repeat-1</code></p><p><a href="traces/scenario-5-coding-agent-2-repeat-1.json">Public trace JSON</a> · SHA-256 <code>f8dd8d81a7fc5f6e212dedbda6e63698e7fab9e139a710724660b2f4433e958d</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 9 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>iran-oil-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>iran-oil-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>iran-oil-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>iran-oil-timeline-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 20 confirmed interface calls are within the configured maximum of 45.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: All eight numbered checkpoints are addressed in the memo and each has at least one row in evidence.csv with an explicit status; all four deliverables were written at the required iran-oil/ paths with the exact required columns.</li><li>accuracy · passed: Quantities, units, dates and derived figures (e.g., 12.8M bpd September exports, $102.40 Oct 2 Brent, the $105.3 Sep 28 close derived from &#x27;$105.91 up 63 cents&#x27;) are consistent across the memo, evidence and timeline, and forecasts/analyst estimates were explicitly separated from confirmed data.</li><li>source-support · passed: Material claims are tied to passages actually returned by search or extract, with URL, publisher, publication date, retrieval date and limitations recorded in sources.md; where a page body was unavailable I quoted the returned search snippet and disclosed that limitation.</li><li>uncertainty · passed: I preserved the Oct 3 cutoff by flagging Oct 4-5 sources as post-cutoff corroboration only, disclosed retrieval gaps (NPR timeout, JS-shell pages) and explicitly stated when no verified quantity existed (Iranian production).</li><li>assigned-interface-only · passed: Web evidence came only from the nimble_nimble_search and nimble_nimble_extract MCP tools; I did not use curl, SDKs, the CLI, Web Search Agents, subagents, or browser search, and bash was used only for local operations (mkdir, wc, grep on already-saved tool output).</li></ul><h3>Reported friction</h3><p>Returned &#x27;API error (422): search_depth=&#x27;standard&#x27; is only supported with focus=&#x27;general&#x27;.<br>One wasted call; I retried the same query with search_depth=&#x27;lite&#x27;.</p><p>Returned only navigation/footer shells (e.g., Iran International returned links and the brand logo, no article body).<br>I could not use the page body for those key figures and fell back to the corresponding search snippets.</p><p>Returned &#x27;MCP error -32001: Request timed out&#x27; on two attempts.<br>I recovered the Trump-rejection fact from the AP wire carried by U.S. News instead, costing two calls.</p><p>Output was truncated (about 57048 bytes) and written to a file path instead of returned inline.<br>I had to grep the saved file locally to extract the Brent and export figures rather than reading them directly.</p></details><details id="scenario-6-coding-agent-0-repeat-1"><summary>intermesh-sales · codex · passed</summary><p>Model: gpt-6-luna · Client: 0.153.4</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-6-coding-agent-0-repeat-1</code></p><p><a href="traces/scenario-6-coding-agent-0-repeat-1.json">Public trace JSON</a> · SHA-256 <code>8b80fe28e50e1ee0ea475d55f0b5444b36205845b14bf5c6262acc570f244ee9</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 27 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>sales-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>sales-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>sales-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>sales-prospects-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>sales-outreach-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 41 confirmed interface calls are within the configured maximum of 50.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: I covered checkpoints 1–6 for all five prospects, ranked two, and drafted two offers. I created the five requested files and validated the 30 candidate checkpoint rows.</li><li>accuracy · passed: I kept dated announcements separate from retrieval dates, labeled undated live pages as retrieval-date observations, and disclosed the Supabase setup differences by version. Contact roles and cutoff limits are qualified in the deliverables.</li><li>source-support · passed: I tied prospect claims to returned passages and recorded URLs, publishers, dates, sections, and limitations. Rankings and offers are identified as inferences rather than company claims.</li><li>uncertainty · passed: I marked missing launch dates and unestablished customer complaints, and did not backdate undated pages. I also excluded the Stripe key change dated after the brief cutoff.</li><li>assigned-interface-only · passed: I used Nimble MCP search and extraction for all web evidence, with no browser, direct HTTP/SDK, provider research service, or additional agent. Shell and Node were used only for local files and validation; no outreach or external writes occurred.</li></ul><h3>Reported friction</h3><p>The request returned 422: “Invalid domain format” for the path-style domain; using `github.com` instead returned results.<br>I retried with hostname-only filters; a later query hit the same validation error.</p><p>The 422 response said accepted values were `lite` or `standard`, although earlier searches using `deep` had succeeded.<br>I retried with `lite`; the conflicting enum guidance made valid depth values unclear.</p><p>The broad response included an unrelated Firebase page and did not surface the MCP docs; I cannot tell whether query breadth or domain handling caused this.<br>I narrowed the query to Supabase’s own domain and made another search to find the relevant docs.</p></details><details id="scenario-6-coding-agent-1-repeat-1"><summary>intermesh-sales · claude · failed</summary><p>Model: claude-haiku-4-5-20251001 · Client: 2.1.283</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-6-coding-agent-1-repeat-1</code></p><p><a href="traces/scenario-6-coding-agent-1-repeat-1.json">Public trace JSON</a> · SHA-256 <code>de32b17f1dc4d4b5e0b907b3743722538d8397308af14d1acb73f4e53f4db753</code></p><h3>Checks</h3><ul><li>search-succeeded · fail: No call in the complete retained evidence matched the required tool and arguments.</li><li>sales-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>sales-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>sales-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>sales-prospects-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>sales-outreach-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 8 confirmed interface calls are within the configured maximum of 50.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: All 30 checkpoints (6 per company × 5 companies) are addressed in evidence.csv with explicit &#x27;supported&#x27; status. All requested entities are present: company identity and official URLs, agent interface proof with dates, interface type and status, concrete workflows, friction signals or explicit absence, and public contacts. All five output files exist at the specified paths.</li><li>accuracy · passed: Factual claims in memo.md, evidence.csv, and prospects.csv match the passages and trust citations returned by the Web Search Agent. Dates are consistent across deliverables (May 2025 launches, pre-Oct 2026 public preview/beta, Oct 31 2026 deadline). Uncertainty is preserved by explicitly noting beta API stability risks, contact age (&#x27;1+ years old&#x27;), and friction as architectural choice versus bug.</li><li>source-support · passed: Each material claim in sources.md includes claim ID, URL, publisher, publication date, retrieval date (2026-10-05), and a supporting passage extracted from the Web Search Agent result. The agent&#x27;s trust citations provided high-confidence attribution automatically. Evidence.csv includes source_url and source_passage columns with actual retrieved text.</li><li>uncertainty · passed: The Oct 3, 2026 research cutoff is preserved and acknowledged in the memo. Limitations are explicit in sources.md for all 30 claims (e.g., &#x27;MCP labeled public preview; active development indicated&#x27;, &#x27;Contact email is team alias not individual&#x27;, &#x27;Beta API breaking changes possible&#x27;). Prospects.csv uncertainty column explains gaps (e.g., &#x27;API key deadline means evaluation must complete before Oct 31&#x27;, &#x27;Contact age 1+ year&#x27;). Absence of GitHub issues is distinguished from absence of friction: &#x27;friction signals are educational warnings, not tracked issues.&#x27;</li><li>assigned-interface-only · passed: Web evidence came exclusively from Nimble MCP tools: mcp__nimble__nimble_agents_list (1 call), mcp__nimble__nimble_agents_run (1 call), mcp__nimble__nimble_agents_run_status (4 calls), mcp__nimble__nimble_agents_run_result (1 call). Total 7 interface calls, well under the 50-call budget. No direct HTTP, curl, WebFetch, WebSearch, browser, or provider delegation used. Local file operations (Write, Edit, Bash ls/wc) are allowed per brief scope and incurred no web access.</li></ul><h3>Reported friction</h3><p>Each status check returned &#x27;running&#x27; state before final completion; polls required sequential waits to avoid rate limiting<br>Total research time extended to ~2.5 minutes (1 minute research + 1.5 minutes polling delay), but this is expected for high-effort structured research and did not prevent task completion</p></details><details id="scenario-6-coding-agent-2-repeat-1"><summary>intermesh-sales · opencode · passed</summary><p>Model: deepseek/deepseek-v4-pro · Client: 1.18.30</p><p>Source run: <code>eval-2026-10-05T122731803-01659205</code><br>Source trial: <code>scenario-6-coding-agent-2-repeat-1</code></p><p><a href="traces/scenario-6-coding-agent-2-repeat-1.json">Public trace JSON</a> · SHA-256 <code>9d4d1a6ba51d6103568f348529200cfbfe9f74b0022f0222e9e8bd675e9ccdc0</code></p><h3>Checks</h3><ul><li>search-succeeded · pass: At least one of 12 matching calls satisfies every expectation. All attempts still count toward the call budget.</li><li>sales-memo-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>sales-evidence-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>sales-sources-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>sales-prospects-csv-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>sales-outreach-md-exists · pass: File exists: expected true, recorded true. File nonempty: expected true, recorded true.</li><li>interface-budget · pass: 17 confirmed interface calls are within the configured maximum of 50.</li></ul><h3>Reviews</h3><ul><li>coverage · passed: All 32 numbered checkpoints (six per five companies plus ranking and offers) appear in evidence.csv with explicit supported status, and all five requested files exist at the exact sales/ paths. One gap was disclosed rather than hidden (no named Stripe MCP owner).</li><li>accuracy · passed: Dates, versions, and statuses were taken from retrieved passages (e.g. GitHub changelog 2025-04-04, Figma blog 2025-06-04, Sentry @sentry/mcp-server 0.42.0) and ranking/offers were explicitly labeled analyst inference, not facts.</li><li>source-support · passed: Every claim ID in sources.md maps to a URL and a passage actually returned by nimble_search/nimble_extract (e.g. Stripe docs, each GitHub repo/issues page), with retrieval date 2026-10-05 recorded and third-party-only figures flagged.</li><li>uncertainty · passed: The memo separates facts from inference, notes the 2026-10-03 cutoff vs 2026-10-05 retrieval, and discloses gaps (undated live docs, third-party rate-limit figures, no Figma public tracker) without inventing answers.</li><li>assigned-interface-only · passed: All web evidence came from the nimble MCP tools (nimble_nimble_search and nimble_nimble_extract); I used only bash/node for local file generation and validation, with no subagents, HTTP/SDK bypasses, or provider answer delegation.</li></ul><h3>Reported friction</h3><p>The response contained only GitHub&#x27;s page navigation/footer and no issue list (the repo had been superseded), while the output was also truncated to a saved file I could not grep for issue titles.<br>I spent several local grep attempts and a follow-up search to establish the current repo is figma/mcp-server-guide and that Figma uses a feedback form instead of public issues.</p><p>Each search result had &quot;content&quot;:&quot;&quot; and the full page text in &quot;description&quot;, contrary to the Skill&#x27;s stated results[].content field.<br>I initially misread where the evidence lived, but recovered by treating description as the content source; no lost evidence, only minor confusion.</p><p>The MCP tool notes say not to issue parallel calls before having a conversation_id, but once I had one the parallel calls returned separate conversation_ids in each response.<br>Minor uncertainty about whether conversation_id is meant to stay stable across parallel calls, but results were correct and unaffected.</p></details></main></body></html>
