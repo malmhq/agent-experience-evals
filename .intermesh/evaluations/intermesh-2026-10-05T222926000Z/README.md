@@ -6,11 +6,14 @@ The evaluation contract is `eval.json`. It targets the registry package
 ## Scenarios
 
 - `discover-cli-workflows`: a short, natural prompt asking what Intermesh can do
-  and how to run an evaluation safely. Checks cover CLI help, workspace status,
-  command groups, a call budget, and agent self-assessment.
+  and how to run an evaluation safely. Checks cover root help, workspace status, a call budget, and agent
+  self-assessment of the tour, safe execution guidance, and read-only activity.
+  Individual subcommand help calls are not required; the official installed
+  skills are valid sources of command guidance.
 - `repeat-setup-noninteractive`: asks to set up `setup-check` again. A disposable
-  fixture supplies its configuration. The check expects JSON dry-run setup and
-  an accurate explanation of what that preview establishes. It does not test
+  fixture supplies its configuration. The check accepts equivalent dry-run or `--check-only` setup previews with
+  structured configuration-valid responses and an accurate explanation of what
+  that preview establishes. It does not test
   candidate preparation or execution readiness.
 - `install-skills-across-agents`: asks to install Intermesh skills across all
   agents, starting with no workspace state or skills. Checks the five official
@@ -20,9 +23,11 @@ The evaluation contract is `eval.json`. It targets the registry package
 - `setup-and-run-native-cli-evaluation`: asks the agent to author a `ripgrep`
   evaluation for the installed `rg`, run one simple search trial with Codex/Luna,
   and inspect results. Supplies only sample text files and the official skills;
-  the agent designs the nested evaluation. Successful execution remains required,
-  so missing runtime support produces a failed outcome rather than a pass for
-  merely explaining the blocker.
+  the agent designs the nested evaluation. A separate attempted-run check records an authorized run command and CLI
+  response, while completion and passing results remain required. Missing runtime
+  support therefore produces a failed outcome rather than a pass for merely
+  explaining the blocker. Self-assessment requires a real attempt without
+  `--dry-run`, even after setup or preview finds a prerequisite blocker.
 
 The discovery, repeated-setup, and end-to-end scenarios run
 `preparation/install-intermesh-skills.sh` before the agent starts.
@@ -50,7 +55,7 @@ The end-to-end case is an intentional infrastructure-gap probe. The current
 candidate contains ripgrep 13.0.0 but has no Docker CLI/socket or Harbor runtime
 for nested evaluation execution. Authoring and configuration validation can
 succeed while candidate preparation or execution fails. Deterministic checks
-still require a completed nested run and a passing one-trial result; agent
+include the run attempt, a completed nested run, and a passing one-trial result; agent
 self-assessment separately covers meaningful scenario design, noninteractive
 workflow, accurate blocker reporting, and isolation. A failure does not by itself
 establish an Intermesh product defect. Keep the observed failure command and
@@ -83,25 +88,70 @@ pnpm exec inter --json eval run intermesh-2026-10-05T222926000Z --scenario disco
 pnpm exec inter eval results intermesh-2026-10-05T222926000Z
 ```
 
-`--yes` authorizes the selected execution and its model-provider API usage.
-The full configuration schedules 36 trials: four scenarios, three agent/model
-pairs, and three repetitions, with concurrency three. It declares Codex/Luna,
-Claude Code/Sonnet, and OpenCode/DeepSeek Flash. Only Codex/Luna has been exercised
-so far; the other pairs require their own credentials and verification.
+## Baseline configuration and revisions
 
-## Findings to review
+The revised matrix preserves the Codex/Luna subscription baseline and adds the
+requested comparisons:
 
-With the skills exposed by the earlier copy-based preparation, the first Codex/Luna trial used the local CLI and gave
-a relevant tour and safe run guidance. It still failed the configured checks:
-some required help calls were omitted, and `inter status` exited with an error in
-the uninitialized trial workspace. Both agent self-assessment expectations passed.
-Review whether the broad command-help requirements fit the short prompt and what
-workspace readiness the scenario should assume before expanding the suite.
-The revised CLI-based bootstrap initializes the workspace and managed-skill
-metadata; it has not yet been exercised in another model trial.
-The new installation scenario has not yet been executed.
-The end-to-end infrastructure-gap scenario has not yet been executed. Its
-expected blocker is based on inspecting the image, not an observed model trial.
+| Agent       | Model                       | Authentication                          |
+| ----------- | --------------------------- | --------------------------------------- |
+| Codex       | `gpt-6-luna`                | Subscription, `CODEX_AUTH_JSON_PATH`    |
+| OpenCode    | `openai/gpt-6-luna`         | API, `OPENAI_API_KEY`                   |
+| OpenCode    | `deepseek/deepseek-flash`   | API, `DEEPSEEK_API_KEY`                 |
+| Claude Code | `claude-haiku-4-5-20251001` | Subscription, `CLAUDE_CODE_OAUTH_TOKEN` |
+
+Four scenarios × four agent/model pairs × three repetitions schedule **48 trials**.
+Concurrency stays at one because Codex subscription execution locks its dedicated
+login. Only OpenCode uses API billing. Provider/model access is checked during
+execution; configuration validity alone does not establish model availability.
+Haiku's identifier is listed in the [official model documentation](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions).
+
+Codex retains the subscription authentication used by the recorded run.
+The pinned registry 0.4.5 does not support these explicit auth configurations; the previously
+approved local development runner is required for subscription execution. This
+is a runner compatibility limitation, not a new candidate version. The evaluated
+candidate remains pinned to registry 0.4.5. The `pnpm exec` commands above describe
+the earlier registry workflow; use the local runner for this auth matrix until
+registry support is available. Do not treat the registry examples as executable
+commands for the current matrix.
+
+Baseline review found that all three discovery answers explained useful workflows
+and safe evaluation steps, while the verdicts rejected omitted subcommand-help
+calls. The revised scenario retains root help and local status checks, removes
+mandatory subcommand help, and reviews answer quality and read-only activity.
+Setup preview accepts documented equivalent commands and checks structured status.
+Skill status matching accepts the observed `/workspace` global project option
+placement, so successful post-install verification is no longer excluded on that
+spelling alone. Existing call budgets remain unchanged; they still measure only
+recorded Intermesh calls, not all shell or research effort.
+
+The restored end-to-end case was absent from the recorded nine-trial run. It now
+asks explicitly for an execution attempt and an observed blocker if execution
+cannot proceed. The schema cannot exclude `--dry-run` from the attempt matcher,
+so the non-preview attempt is also reviewed in agent self-assessment. Completion
+is checked separately and cannot be satisfied by an ordinary preview. Missing
+Docker/Harbor or inner model credentials are anticipated limitations, not observed
+results for this case. The outer subscription credential is not promised to be
+available inside a nested agent run. No host runtime or credential access is added.
+
+For the current matrix, invoke the previously approved local runner directly:
+
+```sh
+node /Users/ph.khnguyen/Documents/Startups/malmhq/intermesh/apps/cli/dist/index.js --json eval setup intermesh-2026-10-05T222926000Z --check-only
+node /Users/ph.khnguyen/Documents/Startups/malmhq/intermesh/apps/cli/dist/index.js eval setup intermesh-2026-10-05T222926000Z
+node /Users/ph.khnguyen/Documents/Startups/malmhq/intermesh/apps/cli/dist/index.js --json --dry-run eval run intermesh-2026-10-05T222926000Z
+node /Users/ph.khnguyen/Documents/Startups/malmhq/intermesh/apps/cli/dist/index.js --json eval run intermesh-2026-10-05T222926000Z --yes
+```
+
+For Claude subscription auth, run `claude setup-token` privately and supply its
+token through interactive setup or the ignored evaluation `.env`, never chat.
+The dedicated Codex login path is `/Users/ph.khnguyen/.intermesh/credentials/codex/auth.json`.
+The DeepSeek key and OpenAI key are used only by the OpenCode cells. No automatic
+fallback from subscription to API billing is authorized.
+
+These revisions have not been executed. Historical reports and their verdicts
+remain unchanged; run the revised configuration as a new evaluation run rather
+than retrying historical trials against their saved old requirements.
 
 ## Recorded subscription run
 
