@@ -154,15 +154,21 @@ Licensed under the [Apache License 2.0](LICENSE).
 
 ## Search-provider comparison
 
-Latest 84-trial outcomes: [interactive comparison](reports/comparisons/search-research-suite-2026-10-04/results.html) and [results JSON](reports/comparisons/search-research-suite-2026-10-04/results.json).
+[Interactive comparison](reports/comparisons/search-research-suite-2026-10-04/results.html) · [Comparison JSON](reports/comparisons/search-research-suite-2026-10-04/results.json).
 
-Latest per-provider reports (21 trials each; source run IDs included). Each
-retained trial includes a public JSON trace linked from its trace tab. The
-manifest records the trace SHA-256 and source identity. Public traces have
-Intermesh size limits; `truncated` records omitted content. Offline export
-recovery details are recorded in `trace_export` metadata:
+210 retained trials: seven workflows, ten providers and three clients. This comparison uses one latest result bundle per search provider. Existing historical reports, traces and evaluation setups are preserved, including the earlier Tavily runs. Combined bundles are labelled as derived; each trial preserves its original source run/trial identity and public trace bytes. Additional retry snapshots and recovery-only setups are kept privately instead of adding more report bundles per provider. No evaluations were rerun for this consolidation.
 
-- Tavily: [HTML](reports/evaluations/tavily-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/tavily-2026-10-04T151004081Z/results.json)
-- Exa: [HTML](reports/evaluations/exa-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/exa-2026-10-04T151004081Z/results.json)
-- Linkup: [HTML](reports/evaluations/linkup-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/linkup-2026-10-04T151004081Z/results.json)
-- Parallel: [HTML](reports/evaluations/parallel-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/parallel-2026-10-04T151004081Z/results.json)
+| Provider  | HTML                                                                      | JSON                                                                        | Setup                                                                         |
+| --------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Tavily    | [Report](reports/evaluations/tavily-2026-10-04T151004081Z/report.html)    | [Results](reports/evaluations/tavily-2026-10-04T151004081Z/results.json)    | [eval.json](.intermesh/evaluations/tavily-2026-10-04T151004081Z/eval.json)    |
+| Parallel  | [Report](reports/evaluations/parallel-2026-10-04T151004081Z/report.html)  | [Results](reports/evaluations/parallel-2026-10-04T151004081Z/results.json)  | [eval.json](.intermesh/evaluations/parallel-2026-10-04T151004081Z/eval.json)  |
+| Exa       | [Report](reports/evaluations/exa-2026-10-04T151004081Z/report.html)       | [Results](reports/evaluations/exa-2026-10-04T151004081Z/results.json)       | [eval.json](.intermesh/evaluations/exa-2026-10-04T151004081Z/eval.json)       |
+| Linkup    | [Report](reports/evaluations/linkup-2026-10-04T151004081Z/report.html)    | [Results](reports/evaluations/linkup-2026-10-04T151004081Z/results.json)    | [eval.json](.intermesh/evaluations/linkup-2026-10-04T151004081Z/eval.json)    |
+| Firecrawl | [Report](reports/evaluations/firecrawl-2026-10-05T122734869Z/report.html) | [Results](reports/evaluations/firecrawl-2026-10-05T122734869Z/results.json) | [eval.json](.intermesh/evaluations/firecrawl-2026-10-05T104800000Z/eval.json) |
+| Keenable  | [Report](reports/evaluations/keenable-2026-10-05T122731794Z/report.html)  | [Results](reports/evaluations/keenable-2026-10-05T122731794Z/results.json)  | [eval.json](.intermesh/evaluations/keenable-2026-10-05T104800000Z/eval.json)  |
+| TinyFish  | [Report](reports/evaluations/tinyfish-2026-10-05T122731796Z/report.html)  | [Results](reports/evaluations/tinyfish-2026-10-05T122731796Z/results.json)  | [eval.json](.intermesh/evaluations/tinyfish-2026-10-05T104800000Z/eval.json)  |
+| Brave     | [Report](reports/evaluations/brave-2026-10-06T093106832Z/report.html)     | [Results](reports/evaluations/brave-2026-10-06T093106832Z/results.json)     | [eval.json](.intermesh/evaluations/brave-2026-10-05T104800000Z/eval.json)     |
+| Octen     | [Report](reports/evaluations/octen-2026-10-06T072215170Z/report.html)     | [Results](reports/evaluations/octen-2026-10-06T072215170Z/results.json)     | [eval.json](.intermesh/evaluations/octen-2026-10-05T104800000Z/eval.json)     |
+| Nimble    | [Report](reports/evaluations/nimble-2026-10-06T072156548Z/report.html)    | [Results](reports/evaluations/nimble-2026-10-06T072156548Z/results.json)    | [eval.json](.intermesh/evaluations/nimble-2026-10-05T104800000Z/eval.json)    |
+
+All 210 retained public traces were verified against their source identities and SHA-256 hashes; 199 are size-limited. Outcome, review and usage values are unchanged. The report validator checks each retained trace against its declared source evaluation, run, trial and schema version, including mixed-source recovery bundles. All repository quality checks pass.

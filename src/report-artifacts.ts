@@ -43,7 +43,10 @@ export const readReportArtifactFiles = async (
     !combined &&
     (manifest.source_run_ids ||
       manifest.run.trials.some(
-        (trial) => trial.source_run_id || trial.source_trial_id,
+        (trial) =>
+          trial.source_run_id ||
+          trial.source_trial_id ||
+          trial.source_evaluation_id,
       ))
   )
     throw new Error("Source mappings require a combined report identity.");
@@ -72,8 +75,10 @@ export const readReportArtifactFiles = async (
     );
     if (
       !isDeepStrictEqual(trace, {
-        schema_version: manifest.schema_version,
-        evaluation_id: manifest.evaluation_id,
+        schema_version: trial.trace.schema_version ?? manifest.schema_version,
+        evaluation_id: combined
+          ? (trial.source_evaluation_id ?? manifest.evaluation_id)
+          : manifest.evaluation_id,
         run_id: combined ? trial.source_run_id : manifest.run.run_id,
         trial_id: combined
           ? (trial.source_trial_id ?? trial.trial_id)
