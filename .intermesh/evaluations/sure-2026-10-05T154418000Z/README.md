@@ -116,6 +116,21 @@ node .intermesh/evaluations/sure-2026-10-05T154418000Z/scripts/local.mjs inter e
 
 Intermesh saves any privately entered provider key beside `eval.json` in its ignored `.env`. Exported values take precedence. Raw runs/workspace state remain private. Only a reviewed CLI-native public report bundle belongs under `reports/evaluations/`; copy its exports byte-for-byte and preserve historical reports.
 
+## Saved baseline
+
+The first nine-trial baseline is preserved in [`reports/evaluations/sure-2026-10-05T224904031Z/`](../../../reports/evaluations/sure-2026-10-05T224904031Z/): native `results.json`, `report.html`, and seven public `traces/<trial-id>.json` files. The two trials that could not start have unavailable traces, as recorded in the results manifest. Outcome: 3 passed, 4 failed, 2 execution errors; pass rate 3/7 (42.9%), assessment coverage 7/9 (77.8%).
+
+This run used Codex subscription authentication and the locally rebuilt Intermesh main at commit `e6c39b3cd9f0296f7131cb25de3ae7d5b7c9adb2`, because registry CLI 0.4.5 does not support that authentication configuration. The committed evaluation remains compatible with the pinned registry CLI. The native report uses results schema 0.2.0 and trace schema 0.1.0.
+
+The bundle was exported directly using that built CLI, then copied byte-for-byte into the repository's product/timestamp folder:
+
+```sh
+node ../intermesh/apps/cli/dist/index.js --project-dir "$PWD" --json eval results \
+  --run eval-2026-10-05T224904031-bd9cc45f --export /path/to/private-export
+```
+
+Review limitations: two trials reported a shared Codex login lock; the seed pairs transfers but does not set their transaction kinds, so income/expense and transfer-filter results need care. Some failed requirements enforce exact query filters or rely on agent self-assessment. This baseline preserves those findings without changing its evidence or rerunning trials.
+
 ## Troubleshooting
 
 - Docker unavailable: start your Docker engine and check the selected context before running setup.

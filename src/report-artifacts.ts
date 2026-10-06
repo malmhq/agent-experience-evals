@@ -75,7 +75,8 @@ export const readReportArtifactFiles = async (
     );
     if (
       !isDeepStrictEqual(trace, {
-        schema_version: trial.trace.schema_version ?? manifest.schema_version,
+        // Native trace and results schemas are versioned independently.
+        schema_version: trial.trace.schema_version ?? trace.schema_version,
         evaluation_id: combined
           ? (trial.source_evaluation_id ?? manifest.evaluation_id)
           : manifest.evaluation_id,
