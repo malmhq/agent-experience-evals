@@ -29,7 +29,7 @@
   existing folders, run IDs, attempts, assessments, scores, and original HTML
   bytes; add identity, recorded scenario context, and available native traces.
   The mandatory task-metrics follow-up may add recorded task-only measurements
-  and migrate results to 0.2.0; unrecorded measurements remain null. Preserve
+  and migrate results to 0.3.0; unrecorded measurements remain null. Preserve
   trace 0.1.0 bytes and never infer metrics from run duration or provider prices.
   Missing native traces stay unavailable. Do not add a legacy CLI mode or a
   permanent migration script.

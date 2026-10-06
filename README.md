@@ -154,7 +154,7 @@ Licensed under the [Apache License 2.0](LICENSE).
 
 ## Mandatory task metrics backfill
 
-All 16 public evaluation bundles (783 trials) use results format 0.2.0 and require
+All 16 public evaluation bundles (783 trials) use results format 0.3.0 and require
 task-only duration, input/cached/output tokens and recorded USD cost. Cached
 tokens are included in input tokens; missing measurements are null, never zero.
 Original task-step values are retained wherever available. Missing values were
@@ -165,8 +165,10 @@ Duration is available for all 783 trials, token measurements for 778 and cost fo
 price estimates are excluded; rounded displays never replace raw measurements.
 Run/trial identities, outcomes and scores are unchanged. All 16 original HTML
 reports and 502 trace files retain identical bytes; trace format remains 0.1.0.
-Coordinate publication with Intermesh #93 and the matching website consumer;
-this change does not publish to R2, rerun evaluations or regrade results.
+Coordinate publication with Intermesh #93 and ProductApps #124 plus the approved
+shared-package adoption; the installed local inventory validator is not updated
+by this data-only preparation. Do not merge or publish before those prerequisites.
+This change does not publish to R2, rerun evaluations or regrade results.
 
 ## Search-provider comparison
 
