@@ -23,12 +23,10 @@ const manifest = {
   report: "report.html",
   run: {
     run_id: "eval-example",
-    subject: {
-      company: {
-        id: "example",
-        name: "Example",
-        logo_url: "https://example.com/logo.svg",
-      },
+    company: {
+      id: "example",
+      name: "Example",
+      logo_url: "https://example.com/logo.svg",
       product: { id: "example", name: "Example" },
     },
     scenarios: [{ id: "scenario-1", task: "Inspect the example." }],
@@ -121,7 +119,7 @@ test("accepts the native CLI's empty trace directory when no trace is available"
 test("rejects missing identity metadata", async () => {
   const { root } = await fixture({
     ...manifest,
-    run: { ...manifest.run, subject: undefined },
+    run: { ...manifest.run, company: undefined },
   });
   await assert.rejects(validateReportArtifacts(root));
 });
@@ -267,4 +265,55 @@ test("checks a declared trace hash as well as its identity", async () => {
     JSON.stringify({ ...trace, steps: [] }),
   );
   await assert.rejects(readReportArtifactFiles(directory), /hash/);
+});
+
+test("combined reports verify the declared source evaluation and trace version", async () => {
+  const sourceTrace = {
+    ...trace,
+    schema_version: "0.2.0",
+    evaluation_id: "recovery",
+    run_id: "eval-retry",
+  };
+  const value = {
+    ...manifest,
+    kind: "latest-combined-results",
+    source_run_ids: ["eval-retry"],
+    run: {
+      ...manifest.run,
+      run_id: "comparison-example",
+      trials: [
+        {
+          ...manifest.run.trials[0],
+          source_run_id: "eval-retry",
+          source_evaluation_id: "recovery",
+          trace: { ...manifest.run.trials[0]!.trace, schema_version: "0.2.0" },
+        },
+      ],
+    },
+  };
+  const { directory } = await fixture(value);
+  await writeFile(
+    join(directory, "traces/trial-1.json"),
+    JSON.stringify(sourceTrace),
+  );
+  assert.deepStrictEqual(await readReportArtifactFiles(directory), [
+    "results.json",
+    "report.html",
+    "traces/trial-1.json",
+  ]);
+  for (const wrong of [
+    { ...sourceTrace, evaluation_id: "example" },
+    { ...sourceTrace, schema_version: "0.1.0" },
+  ]) {
+    await writeFile(
+      join(directory, "traces/trial-1.json"),
+      JSON.stringify(wrong),
+    );
+    await assert.rejects(readReportArtifactFiles(directory), /Trace identity/);
+  }
+  await writeFile(
+    join(directory, "results.json"),
+    JSON.stringify({ ...value, kind: undefined, source_run_ids: undefined }),
+  );
+  await assert.rejects(readReportArtifactFiles(directory), /Source mappings/);
 });
