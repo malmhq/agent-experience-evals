@@ -266,3 +266,54 @@ test("checks a declared trace hash as well as its identity", async () => {
   );
   await assert.rejects(readReportArtifactFiles(directory), /hash/);
 });
+
+test("combined reports verify the declared source evaluation and trace version", async () => {
+  const sourceTrace = {
+    ...trace,
+    schema_version: "0.2.0",
+    evaluation_id: "recovery",
+    run_id: "eval-retry",
+  };
+  const value = {
+    ...manifest,
+    kind: "latest-combined-results",
+    source_run_ids: ["eval-retry"],
+    run: {
+      ...manifest.run,
+      run_id: "comparison-example",
+      trials: [
+        {
+          ...manifest.run.trials[0],
+          source_run_id: "eval-retry",
+          source_evaluation_id: "recovery",
+          trace: { ...manifest.run.trials[0]!.trace, schema_version: "0.2.0" },
+        },
+      ],
+    },
+  };
+  const { directory } = await fixture(value);
+  await writeFile(
+    join(directory, "traces/trial-1.json"),
+    JSON.stringify(sourceTrace),
+  );
+  assert.deepStrictEqual(await readReportArtifactFiles(directory), [
+    "results.json",
+    "report.html",
+    "traces/trial-1.json",
+  ]);
+  for (const wrong of [
+    { ...sourceTrace, evaluation_id: "example" },
+    { ...sourceTrace, schema_version: "0.1.0" },
+  ]) {
+    await writeFile(
+      join(directory, "traces/trial-1.json"),
+      JSON.stringify(wrong),
+    );
+    await assert.rejects(readReportArtifactFiles(directory), /Trace identity/);
+  }
+  await writeFile(
+    join(directory, "results.json"),
+    JSON.stringify({ ...value, kind: undefined, source_run_ids: undefined }),
+  );
+  await assert.rejects(readReportArtifactFiles(directory), /Source mappings/);
+});
