@@ -141,22 +141,7 @@ Intermesh saves privately entered subscription references beside `eval.json` in 
 
 Account overview accepts the requested cash, investment and debt figures without requiring the words “net worth.” Portfolio composition accepts a complete holdings inventory or a filtered empty-account query. Income comparison accepts separate calendar-month reads or monthly grouping over a wider range. A Reimbursable tag must not be presented as proof of a received reimbursement; no particular disclaimer is required. Call budgets remain unchanged. Redundant reads and discovery effort should be reported as informational friction, not automatically treated as task failure.
 
-When upgrading fixture v2, retain any needed private snapshot before `destroy --yes` and `setup`; `reset` restores the existing snapshot and cannot upgrade its transfer classifications. Fixture v3 refuses to reuse a v2 database. Historical reports remain unchanged; the comparison needs a new run and timestamped native export.
-
-## Saved baseline
-
-The first nine-trial baseline is preserved in [`reports/evaluations/sure-2026-10-05T224904031Z/`](../../../reports/evaluations/sure-2026-10-05T224904031Z/): native `results.json`, `report.html`, and seven public `traces/<trial-id>.json` files. The two trials that could not start have unavailable traces, as recorded in the results manifest. Outcome: 3 passed, 4 failed, 2 execution errors; pass rate 3/7 (42.9%), assessment coverage 7/9 (77.8%).
-
-This run used Codex subscription authentication and the locally rebuilt Intermesh main at commit `e6c39b3cd9f0296f7131cb25de3ae7d5b7c9adb2`, because registry CLI 0.4.5 does not support that authentication configuration. The baseline originally had an API-key configuration in Git and used subscription authentication locally; the current comparison configuration selects subscriptions for Codex and Claude Code and API keys for OpenCode. The native report uses results schema 0.2.0 and trace schema 0.1.0.
-
-The bundle was exported directly using that built CLI, then copied byte-for-byte into the repository's product/timestamp folder:
-
-```sh
-node ../intermesh/apps/cli/dist/index.js --project-dir "$PWD" --json eval results \
-  --run eval-2026-10-05T224904031-bd9cc45f --export /path/to/private-export
-```
-
-Review limitations: two trials reported a shared Codex login lock; the seed pairs transfers but does not set their transaction kinds, so income/expense and transfer-filter results need care. Some failed requirements enforce exact query filters or rely on agent self-assessment. This baseline preserves those findings without changing its evidence or rerunning trials.
+When upgrading fixture v2, retain any needed private snapshot before `destroy --yes` and `setup`; `reset` restores the existing snapshot and cannot upgrade its transfer classifications. Fixture v3 refuses to reuse a v2 database. Corrections require a new run and timestamped native export rather than rewriting historical evidence.
 
 ## Four-agent comparison evidence
 
@@ -173,17 +158,11 @@ Run `eval-2026-10-06T111439444-59cc4f19` was cancelled after the first eight sce
 
 Independent trace review confirmed that Claude's recurring-items trial discovered schemas but did not call Sure MCP, then asked whether Sure was configured. OpenCode/Luna's income trial passed the deterministic requirements but failed its answer-grounding self-assessment. Its answer correctly separated consumption from investment allocation and gave the larger statement expense total, but omitted the negative statement net income. That verdict warrants interpretation alongside the trace; self-assessment is not independent verification of task correctness.
 
-### Completion of the daily-spending scenario
+### Report retention
 
-The remaining four cells were executed once in three new runs after resetting fixture v3. Each completed and passed. CLI `eval results --export` produced the following native JSON/HTML bundles and all four declared public traces; every copied file was checked byte-for-byte against its native source and reviewed for configured credentials.
+At the user's request, `reports/evaluations/` retains only the most detailed Sure comparison bundle above. The older fixture-v2 baseline and the three small daily-spending completion bundles were removed from the current tree; their original exports and raw runs remain in private local storage and the committed bundles remain recoverable from Git history. Other products' reports are unchanged.
 
-| Bundle                                                                                   | Agent/model                        | Passed/assessed | Public traces |
-| ---------------------------------------------------------------------------------------- | ---------------------------------- | --------------: | ------------: |
-| [`sure-2026-10-06T123547403Z`](../../../reports/evaluations/sure-2026-10-06T123547403Z/) | OpenCode / DeepSeek Flash and Luna |             2/2 |             2 |
-| [`sure-2026-10-06T123832732Z`](../../../reports/evaluations/sure-2026-10-06T123832732Z/) | Claude Code / Haiku                |             1/1 |             1 |
-| [`sure-2026-10-06T124057670Z`](../../../reports/evaluations/sure-2026-10-06T124057670Z/) | Codex / Luna                       |             1/1 |             1 |
-
-Across the 32 original assessments and four completion assessments, **34 of 36 scenario/model cells passed (94.4%), all 36 were assessed, and none had an execution error**. This is a summary across separate reports, not the cancelled run's native score or coverage. Codex/Luna and OpenCode/DeepSeek each passed 9/9; Claude/Haiku and OpenCode/Luna each passed 8/9. The two failures are described above. Codex completion waited for an unrelated evaluation to release the dedicated login's file lock; no unrelated process was stopped.
+The four daily-spending cells subsequently completed and passed in private runs `eval-2026-10-06T123547403-a9e30be3` (OpenCode ×2), `eval-2026-10-06T123832732-1091a510` (Claude) and `eval-2026-10-06T124057670-9f836482` (Codex). These results are not incorporated into the retained report: its native result remains 30/32 passed with 32/36 assessment coverage. No report or trace bytes were rewritten to combine runs.
 
 ## Troubleshooting
 
