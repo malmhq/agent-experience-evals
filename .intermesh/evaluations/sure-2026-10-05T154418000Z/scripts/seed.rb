@@ -4,7 +4,7 @@ require "bigdecimal"
 include ActiveSupport::Testing::TimeHelpers
 
 COMMIT = "3832d6c42c7cf0c9258466d14584f07356e225ca".freeze
-FIXTURE_NAME = "Intermesh Finland Fixture v2 (2026-10-05)".freeze
+FIXTURE_NAME = "Intermesh Finland Fixture v3 (2026-10-05)".freeze
 DATE = Date.new(2026, 10, 5)
 START = Date.new(2026, 4, 1)
 raise "Unexpected Sure image" unless ENV.fetch("BUILD_COMMIT_SHA") == COMMIT
@@ -25,9 +25,14 @@ def purchase(account, amount, name, category, date)
 end
 
 def move_money(from, to, amount, name, date)
-  outflow = purchase(from, amount, name, nil, date)
-  inflow = purchase(to, -amount, name, nil, date)
-  Transfer.create!(inflow_transaction: inflow.entryable, outflow_transaction: outflow.entryable)
+  # Use Sure's application service so both legs get the correct transaction kind.
+  transfer = Transfer::Creator.new(family: from.family, source_account_id: from.id,
+    destination_account_id: to.id, amount: amount, date: date).create
+  # Retain the stable synthetic descriptions used by the evaluation.
+  transfer.outflow_transaction.entry.update!(name: name)
+  transfer.inflow_transaction.entry.update!(name: name)
+  raise "Unclassified transfer" unless transfer.outflow_transaction.transfer? && transfer.inflow_transaction.transfer?
+  transfer
 end
 
 def opening(account, amount)

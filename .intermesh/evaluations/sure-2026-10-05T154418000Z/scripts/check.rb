@@ -5,7 +5,7 @@ expected_sha = "3832d6c42c7cf0c9258466d14584f07356e225ca"
 raise "Unexpected Sure image" unless ENV.fetch("BUILD_COMMIT_SHA") == expected_sha
 user = User.find_by!(email: "finland@example.com")
 family = user.family
-raise "Fixture not initialized" unless family.name == "Intermesh Finland Fixture v2 (2026-10-05)"
+raise "Fixture not initialized" unless family.name == "Intermesh Finland Fixture v3 (2026-10-05)"
 %w[Depository CreditCard Investment].each do |type|
   raise "Missing #{type}" unless family.accounts.exists?(accountable_type: type)
 end
@@ -21,6 +21,12 @@ raise "Insufficient daily spending history" unless family.entries.where(entryabl
 raise "Missing cash wallet" unless family.accounts.exists?(name: "Cash Wallet")
 raise "Missing trades" unless Entry.where(account: family.accounts, entryable_type: "Trade").exists?
 raise "Missing transfers" unless Transfer.joins(outflow_transaction: :entry).where(entries: {account_id: family.accounts.select(:id)}).exists?
+transfers = Transfer.joins(outflow_transaction: :entry).where(entries: {account_id: family.accounts.select(:id)})
+raise "Unexpected transfer count" unless transfers.count == 20
+transfers.each do |transfer|
+  raise "Transfer not confirmed" unless transfer.confirmed?
+  raise "Unclassified transfer" unless transfer.outflow_transaction.transfer? && transfer.inflow_transaction.transfer?
+end
 raise "Missing budget" unless family.budgets.exists?(start_date: Date.new(2026, 10, 1))
 raise "Missing goals" unless family.goals.exists?
 raise "Unexpected wallet balance" unless family.accounts.find_by!(name: "Cash Wallet").balance == BigDecimal("367.50")
@@ -66,6 +72,35 @@ checks.each do |name, (arguments, field)|
   raise "Empty #{field}: #{name}" unless payload.fetch(field).any?
   puts "#{name}: OK (#{payload.fetch(field).size} returned rows)"
 end
+transfer_result = rpc.call("tools/call", {name: "get_transactions", arguments: {
+  start_date: "2026-09-01", end_date: "2026-09-30", types: ["transfer"], page: 1, page_size: 100
+}})
+raise "Transfer read failed" if transfer_result["isError"]
+transfer_payload = JSON.parse(transfer_result.fetch("content").first.fetch("text"))
+raise "Transfer filter lost paired entries" unless transfer_payload.fetch("total_results") == 8 && transfer_payload.fetch("total_pages") == 1
+raise "Transfer filter returned a standard transaction" unless transfer_payload.fetch("transactions").all? { |t| t.fetch("is_transfer") }
+atm_legs = transfer_payload.fetch("transactions").select { |t| t.fetch("name") == "Fixture ATM Transfer" }
+raise "Missing ATM transfer pair" unless atm_legs.size == 2 && atm_legs.map { |t| t.fetch("account") }.sort == ["Cash Wallet", "Nordea Finland Checking"]
+raise "Incorrect ATM transfer amount" unless atm_legs.all? { |t| BigDecimal(t.fetch("amount")) == 100 }
+puts "Transfer classification: OK (20 confirmed pairs; September transfer filter returns 8 legs)"
+month_result = rpc.call("tools/call", {name: "get_transactions", arguments: {
+  start_date: "2026-09-01", end_date: "2026-09-30", page: 1, page_size: 100
+}})
+raise "September transaction read failed" if month_result["isError"]
+month_payload = JSON.parse(month_result.fetch("content").first.fetch("text"))
+raise "Transfers inflated transaction income" unless month_payload.fetch("total_income") == "€2,300.00"
+raise "Transfers inflated transaction spending" unless month_payload.fetch("total_expenses") == "€2,000.49"
+statement_result = rpc.call("tools/call", {name: "get_income_statement", arguments: {
+  start_date: "2026-08-01", end_date: "2026-09-30", group_by: "month"
+}})
+raise "Monthly statement read failed" if statement_result["isError"]
+statement_payload = JSON.parse(statement_result.fetch("content").first.fetch("text"))
+september = statement_payload.fetch("monthly_series").find { |m| m.fetch("start_date") == "2026-09-01" }
+raise "Missing calendar September statement" unless september && september.fetch("end_date") == "2026-09-30"
+raise "Transfers inflated statement income" unless september.fetch("income") == "€2,300.00"
+# Sure intentionally includes EUR 600 of investment contributions in budget expenses.
+raise "Unexpected budgeting expense total" unless september.fetch("expenses") == "€2,600.49"
+puts "September totals: OK (EUR 2300 income; EUR 2000.49 consumption; EUR 600 investment budget allocations)"
 raise "MCP reads changed financial records" unless state_signature.call == before_reads
 puts "MCP discovery: #{tools.size} tools; fixture types: #{family.accounts.group(:accountable_type).count.to_json}"
 puts "Fixture check passed. All data is synthetic; no model-provider call was made."

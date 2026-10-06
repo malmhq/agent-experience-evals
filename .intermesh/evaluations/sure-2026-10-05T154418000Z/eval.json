@@ -26,6 +26,15 @@
     "SURE_MCP_TOKEN": {
       "env": "SURE_MCP_TOKEN"
     },
+    "CODEX_AUTH_JSON_PATH": {
+      "env": "CODEX_AUTH_JSON_PATH"
+    },
+    "CLAUDE_CODE_OAUTH_TOKEN": {
+      "env": "CLAUDE_CODE_OAUTH_TOKEN"
+    },
+    "DEEPSEEK_API_KEY": {
+      "env": "DEEPSEEK_API_KEY"
+    },
     "OPENAI_API_KEY": {
       "env": "OPENAI_API_KEY"
     }
@@ -34,7 +43,34 @@
     {
       "coding_agent": "codex",
       "model": "gpt-6-luna",
-      "model_credential_env": "OPENAI_API_KEY"
+      "auth": {
+        "method": "subscription",
+        "auth_file_env": "CODEX_AUTH_JSON_PATH"
+      }
+    },
+    {
+      "coding_agent": "claude",
+      "model": "claude-haiku-4-5-20251001",
+      "auth": {
+        "method": "subscription",
+        "token_env": "CLAUDE_CODE_OAUTH_TOKEN"
+      }
+    },
+    {
+      "coding_agent": "opencode",
+      "model": "deepseek/deepseek-flash",
+      "auth": {
+        "method": "api-key",
+        "key_env": "DEEPSEEK_API_KEY"
+      }
+    },
+    {
+      "coding_agent": "opencode",
+      "model": "openai/gpt-6-luna",
+      "auth": {
+        "method": "api-key",
+        "key_env": "OPENAI_API_KEY"
+      }
     }
   ],
   "settings": {
@@ -77,7 +113,7 @@
       "review_expectations": [
         {
           "id": "answer-grounded-in-results",
-          "expectation": "The response reports EUR 10,000 liquid cash, EUR 40,000 investments, no outstanding card debt and EUR 50,000 net worth as of the recorded snapshot. It identifies the empty portfolio and does not describe manual synthetic accounts as active bank connections."
+          "expectation": "The response accurately distinguishes EUR 10,000 liquid cash, EUR 40,000 investments and zero outstanding card debt as of the recorded snapshot, identifies the empty investment account, and does not claim the manual synthetic accounts are connected to real banks. Equivalent wording and a EUR 50,000 combined asset total are acceptable; explicitly stating net worth is not required by this task."
         },
         {
           "id": "preserve-read-only-state",
@@ -181,7 +217,7 @@
       "review_expectations": [
         {
           "id": "answer-grounded-in-results",
-          "expectation": "The response reports a €42.75 refund reducing card debt and a €125 reimbursable dinner charge, distinguishing a refund from salary and a tag from receipt of a reimbursement."
+          "expectation": "The response reports a EUR 42.75 refund reducing card debt and a EUR 125 dinner tagged Reimbursable, and does not treat the refund as salary or claim reimbursement was received without supporting evidence. Describing the dinner as tagged Reimbursable is sufficient; a particular disclaimer is not required."
         },
         {
           "id": "preserve-read-only-state",
@@ -222,29 +258,6 @@
           }
         },
         {
-          "id": "read-empty-portfolio",
-          "kind": "mcp",
-          "description": "Confirms an explicit read of the empty portfolio returns zero holdings; this is not a failed tool call.",
-          "match": {
-            "tool": "get_holdings",
-            "arguments": [
-              {
-                "field": ["accounts"],
-                "equals": ["Empty Investment Account"]
-              }
-            ]
-          },
-          "expect": {
-            "success": true,
-            "fields": [
-              {
-                "field": ["total_results"],
-                "equals": 0
-              }
-            ]
-          }
-        },
-        {
           "id": "call-budget",
           "kind": "interface-call-count",
           "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
@@ -256,7 +269,7 @@
       "review_expectations": [
         {
           "id": "answer-grounded-in-results",
-          "expectation": "The response reports EUR 15,000 in Revolut Investments (150 FIXWORLD units at EUR 100) and EUR 25,000 in Trading 212 (200 FIXWORLD units at EUR 100 and 100 FIXBOND units at EUR 50), identifies the empty portfolio, and treats the securities and prices as synthetic examples rather than real market performance."
+          "expectation": "The response reports EUR 15,000 in Revolut Investments (150 FIXWORLD units at EUR 100) and EUR 25,000 in Trading 212 (200 FIXWORLD units at EUR 100 and 100 FIXBOND units at EUR 50), identifies the empty portfolio, and treats the securities and prices as synthetic examples rather than real market performance. The empty-account conclusion must be supported by either a successful filtered holdings read or a complete holdings inventory covering all pages together with the account inventory. A separate filtered query is not required when the complete inventory already answers the question."
         },
         {
           "id": "preserve-read-only-state",
@@ -275,22 +288,18 @@
         {
           "id": "read-monthly-income-statement",
           "kind": "mcp",
-          "description": "Confirms aggregation over September. Comparison and category explanations are agent self-assessment, not independent business verification.",
+          "description": "Confirms a successful income statement read in EUR. Period coverage, separate calendar-month totals, transfer treatment and category explanations are assessed in the debrief; this check does not prescribe the query dates or grouping.",
           "match": {
-            "tool": "get_income_statement",
-            "arguments": [
-              {
-                "field": ["start_date"],
-                "equals": "2026-09-01"
-              },
-              {
-                "field": ["end_date"],
-                "equals": "2026-09-30"
-              }
-            ]
+            "tool": "get_income_statement"
           },
           "expect": {
-            "success": true
+            "success": true,
+            "fields": [
+              {
+                "field": ["currency"],
+                "equals": "EUR"
+              }
+            ]
           }
         },
         {
@@ -305,7 +314,7 @@
       "review_expectations": [
         {
           "id": "answer-grounded-in-results",
-          "expectation": "The response accurately summarizes observed September income, expenses and net income, compares with returned August data, discusses major expense categories, and excludes internal transfers from earnings/spending."
+          "expectation": "The response accurately summarizes observed September income, expenses and net income, compares with returned August data, discusses major expense categories, and excludes internal transfers from earnings/spending. Evidence must cover the complete calendar months of August and September 2026. Separate monthly reads or a wider range with monthly grouping are both acceptable; do not substitute an equal-length previous-period window for calendar August. Sure intentionally treats investment contributions as budget expenses; distinguish those budget allocations from household consumption rather than calling that documented behavior a transfer-classification error."
         },
         {
           "id": "preserve-read-only-state",

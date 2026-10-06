@@ -12,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -273,9 +273,17 @@ if (command === "setup") {
     throw new Error(
       `Example: local.mjs inter eval setup ${evaluation} --check-only`,
     );
+  // Explicit opt-in for the locally rebuilt CLI used in subscription comparisons.
+  const entrypoint = process.env.SURE_INTER_CLI_ENTRYPOINT;
+  if (entrypoint && (!isAbsolute(entrypoint) || !existsSync(entrypoint)))
+    throw new Error(
+      "SURE_INTER_CLI_ENTRYPOINT must name an existing absolute CLI entrypoint.",
+    );
   const result = spawnSync(
-    "pnpm",
-    ["exec", "inter", "--project-dir", repository, ...args],
+    entrypoint ? process.execPath : "pnpm",
+    entrypoint
+      ? [entrypoint, "--project-dir", repository, ...args]
+      : ["exec", "inter", "--project-dir", repository, ...args],
     { cwd: repository, env, stdio: "inherit" },
   );
   if (result.error) throw result.error;

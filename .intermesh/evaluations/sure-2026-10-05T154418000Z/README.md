@@ -31,7 +31,7 @@ The web port binds to `127.0.0.1`. PostgreSQL and Redis publish no host ports. N
 
 ## What is seeded
 
-`seed.rb` creates a fictional Finnish household through Sure's Rails models, using the account, transaction, trade, transfer, opening-balance and materialization APIs used by the application. Sure's built-in demo generator creates a US household, so this Finnish dataset is explicitly authored rather than renaming that US history. The running Sure application is unmodified.
+`seed.rb` creates a fictional Finnish household through Sure's Rails models, using the account, transaction, trade, transfer, opening-balance and materialization APIs used by the application. Fixture v3 uses `Transfer::Creator`, marks both transfer legs correctly and checks their HTTP MCP visibility. Sure's built-in demo generator creates a US household, so this Finnish dataset is explicitly authored rather than renaming that US history. The running Sure application is unmodified.
 
 The household is based in **Finland**, uses **EUR**, the **Europe/Helsinki** timezone and day-month-year dates. Its fictional users are Aino and Mika Virtanen. The reference date is **2026-10-05** and random seed **42**. All historical entries run from **2026-04-01 through 2026-10-05**. Fresh reseeds generate new UUIDs; reset restores the original UUIDs. Use explicit historical dates because recurring schedules become overdue as time passes.
 
@@ -47,7 +47,7 @@ The household is based in **Finland**, uses **EUR**, the **Europe/Helsinki** tim
 
 **Totals at the reference date: €10,000 liquid cash, €40,000 investments, €0 debt and €50,000 net worth.** Investment accounts contain zero uninvested cash. Starting checking balances are derived from the transaction ledger to reach these closing totals; no artificial income or final balance adjustment is inserted. The seed checks that checking accounts were never overdrawn.
 
-Everyday descriptions include S-market, K-Market, Lidl, Prisma, Robert's Coffee, Espresso House, Cafe Regatta, Wolt, HSL, Helen, Elisa, Stockmann and Yliopiston Apteekki. These are illustrative synthetic transactions, not actual purchases or provider imports. Monthly salary is €2,300; rent is €950; Nordea funds Revolut and contributes €300 monthly to each investment portfolio from April through September. Transfers are explicitly paired so they do not become new income or household spending.
+Everyday descriptions include S-market, K-Market, Lidl, Prisma, Robert's Coffee, Espresso House, Cafe Regatta, Wolt, HSL, Helen, Elisa, Stockmann and Yliopiston Apteekki. These are illustrative synthetic transactions, not actual purchases or provider imports. Monthly salary is €2,300; rent is €950; Nordea funds Revolut and contributes €300 monthly to each investment portfolio from April through September. Transfers are confirmed and both legs have transfer transaction kinds, so transaction totals exclude them from new income and consumption. Sure intentionally includes investment contributions as budget expenses: September has €2,300 income, €2,000.49 consumption and €600 investment allocations, giving €2,600.49 of income-statement budget expenses. Other internal movements are excluded from budget expenses.
 
 The fictional securities are **FIXWORLD** (Synthetic Global Equity Fund, fixed €100 per unit) and **FIXBOND** (Synthetic Euro Bond Fund, fixed €50). They are not real quoted products, prices or investment returns. All accounts are manual accounts labeled with the institutions: **no Nordea, Revolut or Trading 212 bank connection/API credential is installed**, and no real balances are accessed.
 
@@ -83,7 +83,18 @@ The helper can run from any working directory because it resolves the Compose/sc
 
 ## Evaluation scope
 
-`eval.json` is the sole authored evaluation contract. It connects to `http://host.docker.internal:3040/mcp` with bearer authentication. It schedules **9 scenarios × 1 Codex / gpt-6-luna × 1 repetition = 9 trials**, sequentially:
+`eval.json` is the sole authored evaluation contract. It connects to `http://host.docker.internal:3040/mcp` with bearer authentication. The current comparison schedules **9 scenarios × 4 agent/model pairs × 1 repetition = 36 trials**, sequentially:
+
+| Agent       | Model                       | Authentication                 |
+| ----------- | --------------------------- | ------------------------------ |
+| Codex       | `gpt-6-luna`                | Codex subscription login file  |
+| Claude Code | `claude-haiku-4-5-20251001` | Claude Code subscription token |
+| OpenCode    | `deepseek/deepseek-flash`   | DeepSeek API key               |
+| OpenCode    | `openai/gpt-6-luna`         | OpenAI API key                 |
+
+DeepSeek's [September 10 release](https://api-docs.deepseek.com/news/news260910/) identifies `deepseek-flash` as V4.1-Flash. This is a provider alias and can change; the recorded model identifier alone does not prove immutable model weights. Both OpenCode model identifiers were confirmed in its provider catalog. Intermesh currently supports API-key authentication for OpenCode; the Codex subscription file cannot be used for that entry.
+
+Scenarios:
 
 1. Finnish account inventory and EUR cash/investment totals.
 2. Cash purchases versus wallet funding.
@@ -97,14 +108,24 @@ The helper can run from any working directory because it resolves the Compose/sc
 
 Deterministic requirements check meaningful tool responses, selected date/filter inputs and interface-call budgets. They do not independently grade every conclusion. Final-answer correctness, use of MCP alone, and preservation of read-only state are explicitly labeled agent self-assessment in the debrief. Call budgets allow discovery and recovery, and do not measure unrelated tool activity or total effort. Sure's bearer token still exposes write tools; read-only prompts and review expectations are not permission enforcement.
 
-## Prepare and preview with the pinned CLI
+## Prepare and preview the agent comparison
 
-Use the helper so Intermesh receives the generated `SURE_MCP_TOKEN`. Do not paste tokens into chat, `eval.json`, or command arguments. `OPENAI_API_KEY` is the only external credential; provider calls receive synthetic financial tool responses and can incur charges.
+Use the helper so Intermesh receives the generated `SURE_MCP_TOKEN`. Do not paste tokens into chat, `eval.json`, or command arguments. The current comparison references `CODEX_AUTH_JSON_PATH`, `CLAUDE_CODE_OAUTH_TOKEN`, `DEEPSEEK_API_KEY` and `OPENAI_API_KEY`. Codex and Claude Code explicitly select subscriptions, with no API-key fallback. The two OpenCode entries explicitly select their respective API keys and incur API charges when executed. All agents receive synthetic financial tool responses.
+
+Published CLI **0.4.5** remains pinned in `package.json` and does not accept subscription auth. This locally authorized comparison uses a rebuilt sibling Intermesh checkout at commit `e6c39b3cd9f0296f7131cb25de3ae7d5b7c9adb2`. Set `SURE_INTER_CLI_ENTRYPOINT` explicitly to use that build; without it the helper uses the pinned registry CLI. The current subscription configuration cannot pass registry validation until a supporting CLI release is pinned.
+
+From the sibling checkout at that exact commit, run `pnpm install --frozen-lockfile` and `pnpm --filter '@malmhq/intermesh-cli...' build`. From this repository, set:
+
+```sh
+export SURE_INTER_CLI_ENTRYPOINT="$PWD/../intermesh/apps/cli/dist/index.js"
+```
+
+Create a dedicated Codex login with `CODEX_HOME="$HOME/.intermesh/credentials/codex" codex login --device-auth`, outside the repository. Run `claude setup-token` in your own terminal and complete browser approval. Interactive Intermesh setup accepts the absolute Codex `auth.json` path and Claude token privately and offers to save them in the ignored `.env` beside `eval.json`. Keep private auth files and `.env` at permissions 0600. Do not use the desktop app's Codex credentials or share this login with another simultaneous evaluation.
 
 ```sh
 node .intermesh/evaluations/sure-2026-10-05T154418000Z/scripts/local.mjs inter eval setup sure-2026-10-05T154418000Z --check-only
 
-# Interactive setup privately prompts for any missing provider key.
+# Interactive setup privately prompts for the missing subscription references and API keys.
 node .intermesh/evaluations/sure-2026-10-05T154418000Z/scripts/local.mjs inter eval setup sure-2026-10-05T154418000Z
 
 # Review scope and prerequisites without starting trials.
@@ -114,13 +135,19 @@ node .intermesh/evaluations/sure-2026-10-05T154418000Z/scripts/local.mjs inter -
 node .intermesh/evaluations/sure-2026-10-05T154418000Z/scripts/local.mjs inter eval run sure-2026-10-05T154418000Z
 ```
 
-Intermesh saves any privately entered provider key beside `eval.json` in its ignored `.env`. Exported values take precedence. Raw runs/workspace state remain private. Only a reviewed CLI-native public report bundle belongs under `reports/evaluations/`; copy its exports byte-for-byte and preserve historical reports.
+Intermesh saves privately entered subscription references beside `eval.json` in its ignored `.env`. Exported values take precedence. Raw runs/workspace state remain private. Only a reviewed CLI-native public report bundle belongs under `reports/evaluations/`; copy its exports byte-for-byte and preserve historical reports.
+
+## Requirement changes for the comparison
+
+Account overview accepts the requested cash, investment and debt figures without requiring the words “net worth.” Portfolio composition accepts a complete holdings inventory or a filtered empty-account query. Income comparison accepts separate calendar-month reads or monthly grouping over a wider range. A Reimbursable tag must not be presented as proof of a received reimbursement; no particular disclaimer is required. Call budgets remain unchanged. Redundant reads and discovery effort should be reported as informational friction, not automatically treated as task failure.
+
+When upgrading fixture v2, retain any needed private snapshot before `destroy --yes` and `setup`; `reset` restores the existing snapshot and cannot upgrade its transfer classifications. Fixture v3 refuses to reuse a v2 database. Historical reports remain unchanged; the comparison needs a new run and timestamped native export.
 
 ## Saved baseline
 
 The first nine-trial baseline is preserved in [`reports/evaluations/sure-2026-10-05T224904031Z/`](../../../reports/evaluations/sure-2026-10-05T224904031Z/): native `results.json`, `report.html`, and seven public `traces/<trial-id>.json` files. The two trials that could not start have unavailable traces, as recorded in the results manifest. Outcome: 3 passed, 4 failed, 2 execution errors; pass rate 3/7 (42.9%), assessment coverage 7/9 (77.8%).
 
-This run used Codex subscription authentication and the locally rebuilt Intermesh main at commit `e6c39b3cd9f0296f7131cb25de3ae7d5b7c9adb2`, because registry CLI 0.4.5 does not support that authentication configuration. The committed evaluation remains compatible with the pinned registry CLI. The native report uses results schema 0.2.0 and trace schema 0.1.0.
+This run used Codex subscription authentication and the locally rebuilt Intermesh main at commit `e6c39b3cd9f0296f7131cb25de3ae7d5b7c9adb2`, because registry CLI 0.4.5 does not support that authentication configuration. The baseline originally had an API-key configuration in Git and used subscription authentication locally; the current comparison configuration selects subscriptions for Codex and Claude Code and API keys for OpenCode. The native report uses results schema 0.2.0 and trace schema 0.1.0.
 
 The bundle was exported directly using that built CLI, then copied byte-for-byte into the repository's product/timestamp folder:
 
