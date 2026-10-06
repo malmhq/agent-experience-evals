@@ -131,7 +131,7 @@ node .intermesh/evaluations/sure-2026-10-05T154418000Z/scripts/local.mjs inter e
 # Review scope and prerequisites without starting trials.
 node .intermesh/evaluations/sure-2026-10-05T154418000Z/scripts/local.mjs inter --json --dry-run eval run sure-2026-10-05T154418000Z
 
-# After reviewing the nine-trial scope, run with interactive confirmation.
+# After reviewing the 36-trial scope, run with interactive confirmation.
 node .intermesh/evaluations/sure-2026-10-05T154418000Z/scripts/local.mjs inter eval run sure-2026-10-05T154418000Z
 ```
 
@@ -157,6 +157,21 @@ node ../intermesh/apps/cli/dist/index.js --project-dir "$PWD" --json eval result
 ```
 
 Review limitations: two trials reported a shared Codex login lock; the seed pairs transfers but does not set their transaction kinds, so income/expense and transfer-filter results need care. Some failed requirements enforce exact query filters or rely on agent self-assessment. This baseline preserves those findings without changing its evidence or rerunning trials.
+
+## Four-agent comparison evidence
+
+The fixture-v3 comparison is preserved in [`reports/evaluations/sure-2026-10-06T111439444Z/`](../../../reports/evaluations/sure-2026-10-06T111439444Z/): CLI-native JSON/HTML and 32 declared public traces, copied byte-for-byte from `inter eval results --export`.
+
+Run `eval-2026-10-06T111439444-59cc4f19` was cancelled after the first eight scenarios completed across all four agents. Its saved record gives no cancellation reason. Outcome: **30 passed, 2 failed, 0 execution errors, 4 not graded**; pass rate **30/32 (93.75%)**, assessment coverage **32/36 (88.9%)**. The daily-spending scenario remains unassessed for all four agents in this report; its four traces are unavailable. Completion trials are recorded separately rather than changing this historical bundle.
+
+| Agent/model               | Assessed | Passed | Failed |
+| ------------------------- | -------: | -----: | -----: |
+| Codex / Luna              |        8 |      8 |      0 |
+| Claude Code / Haiku       |        8 |      7 |      1 |
+| OpenCode / DeepSeek Flash |        8 |      8 |      0 |
+| OpenCode / Luna           |        8 |      7 |      1 |
+
+Independent trace review confirmed that Claude's recurring-items trial discovered schemas but did not call Sure MCP, then asked whether Sure was configured. OpenCode/Luna's income trial passed the deterministic requirements but failed its answer-grounding self-assessment. Its answer correctly separated consumption from investment allocation and gave the larger statement expense total, but omitted the negative statement net income. That verdict warrants interpretation alongside the trace; self-assessment is not independent verification of task correctness.
 
 ## Troubleshooting
 
