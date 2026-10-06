@@ -173,6 +173,18 @@ Run `eval-2026-10-06T111439444-59cc4f19` was cancelled after the first eight sce
 
 Independent trace review confirmed that Claude's recurring-items trial discovered schemas but did not call Sure MCP, then asked whether Sure was configured. OpenCode/Luna's income trial passed the deterministic requirements but failed its answer-grounding self-assessment. Its answer correctly separated consumption from investment allocation and gave the larger statement expense total, but omitted the negative statement net income. That verdict warrants interpretation alongside the trace; self-assessment is not independent verification of task correctness.
 
+### Completion of the daily-spending scenario
+
+The remaining four cells were executed once in three new runs after resetting fixture v3. Each completed and passed. CLI `eval results --export` produced the following native JSON/HTML bundles and all four declared public traces; every copied file was checked byte-for-byte against its native source and reviewed for configured credentials.
+
+| Bundle                                                                                   | Agent/model                        | Passed/assessed | Public traces |
+| ---------------------------------------------------------------------------------------- | ---------------------------------- | --------------: | ------------: |
+| [`sure-2026-10-06T123547403Z`](../../../reports/evaluations/sure-2026-10-06T123547403Z/) | OpenCode / DeepSeek Flash and Luna |             2/2 |             2 |
+| [`sure-2026-10-06T123832732Z`](../../../reports/evaluations/sure-2026-10-06T123832732Z/) | Claude Code / Haiku                |             1/1 |             1 |
+| [`sure-2026-10-06T124057670Z`](../../../reports/evaluations/sure-2026-10-06T124057670Z/) | Codex / Luna                       |             1/1 |             1 |
+
+Across the 32 original assessments and four completion assessments, **34 of 36 scenario/model cells passed (94.4%), all 36 were assessed, and none had an execution error**. This is a summary across separate reports, not the cancelled run's native score or coverage. Codex/Luna and OpenCode/DeepSeek each passed 9/9; Claude/Haiku and OpenCode/Luna each passed 8/9. The two failures are described above. Codex completion waited for an unrelated evaluation to release the dedicated login's file lock; no unrelated process was stopped.
+
 ## Troubleshooting
 
 - Docker unavailable: start your Docker engine and check the selected context before running setup.

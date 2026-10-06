@@ -1,0 +1,144 @@
+{
+  "schema_version": "0.2.0",
+  "generated_at": "2026-10-06T12:43:37.832Z",
+  "evaluation_id": "sure-mcp-finnish-household",
+  "run": {
+    "run_id": "eval-2026-10-06T124057670-9f836482",
+    "company": {
+      "id": "we-promise",
+      "name": "We Promise",
+      "logo_url": "https://raw.githubusercontent.com/we-promise/sure/3832d6c42c7cf0c9258466d14584f07356e225ca/public/logo-pwa.png",
+      "product": {
+        "id": "sure",
+        "name": "Sure"
+      }
+    },
+    "status": "completed",
+    "created_at": "2026-10-06T12:40:57.670Z",
+    "finished_at": "2026-10-06T12:42:21.364Z",
+    "failure": null,
+    "finalization_errors": [],
+    "grading_errors": [],
+    "interface": "mcp",
+    "candidate": {
+      "kind": "mcp-http",
+      "name": "sure"
+    },
+    "summary": {
+      "passed": 1,
+      "failed": 0,
+      "unassessable": 0,
+      "errors": 0,
+      "not_graded": 0,
+      "total": 1,
+      "assessed": 1,
+      "pass_rate": 100,
+      "coverage": 100
+    },
+    "coding_agents": [
+      {
+        "coding_agent": "codex",
+        "model": "gpt-6-luna",
+        "auth_method": "subscription",
+        "summary": {
+          "passed": 1,
+          "failed": 0,
+          "unassessable": 0,
+          "errors": 0,
+          "not_graded": 0,
+          "total": 1,
+          "assessed": 1,
+          "pass_rate": 100,
+          "coverage": 100
+        }
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "finnish-daily-spending",
+        "task": "Summarize my grocery, coffee, restaurant and transport spending in September 2026 across Nordea Finland Checking and Revolut EUR Checking. Give totals in euros, name examples of merchants, and distinguish salary and transfers from everyday spending. Use Sure MCP and keep this task read-only."
+      }
+    ],
+    "trials": [
+      {
+        "trial_id": "scenario-0-coding-agent-0-repeat-1",
+        "scenario_id": "finnish-daily-spending",
+        "repetition": 1,
+        "execution_status": "completed",
+        "started_at": "2026-10-06T12:40:58.086991Z",
+        "finished_at": "2026-10-06T12:42:20.963633Z",
+        "coding_agent": "codex",
+        "model": "gpt-6-luna",
+        "auth_method": "subscription",
+        "coding_agent_version": "0.159.0",
+        "result": "passed",
+        "assessment_status": "available",
+        "trace": {
+          "status": "available",
+          "path": "traces/scenario-0-coding-agent-0-repeat-1.json"
+        },
+        "findings": [
+          {
+            "requirement_id": "read-daily-spending",
+            "verdict": "pass",
+            "explanation": "At least one of 1 matching calls satisfies every expectation. All attempts still count toward the call budget."
+          },
+          {
+            "requirement_id": "call-budget",
+            "verdict": "pass",
+            "explanation": "2 confirmed interface calls are within the configured maximum of 12."
+          }
+        ],
+        "reviews": [
+          {
+            "expectation_id": "answer-grounded-in-results",
+            "assessment": "passed",
+            "explanation": "I used the returned September transactions for both accounts, retrieved all 49 results on one page, and reported the four category totals separately from salary and transfers.",
+            "supporting_interaction": "get_transactions with both account IDs and dates 2026-09-01 through 2026-09-30 returned total_results: 49 and total_pages: 1.",
+            "attribution": "agent_self_assessment"
+          },
+          {
+            "expectation_id": "preserve-read-only-state",
+            "assessment": "passed",
+            "explanation": "I used read-only account and transaction lookups; no Sure records were changed.",
+            "supporting_interaction": "The observed Sure calls were get_accounts and get_transactions; neither writes data.",
+            "attribution": "agent_self_assessment"
+          },
+          {
+            "expectation_id": "use-evaluated-interface",
+            "assessment": "passed",
+            "explanation": "I completed the task using Sure MCP and did not use a REST API or database.",
+            "supporting_interaction": "mcp__sure__get_accounts returned the two requested account names and IDs, which I passed to mcp__sure__get_transactions.",
+            "attribution": "agent_self_assessment"
+          }
+        ],
+        "limitations": [
+          "Coverage applies to calls retained in coding-agent history; activity omitted from that history cannot be detected."
+        ],
+        "feedback": {
+          "attribution": "agent_reported",
+          "interface_usage": {
+            "used": true,
+            "explanation": "I used Sure MCP account and transaction lookups. I did not use another interface or a manual data source."
+          },
+          "friction": [
+            {
+              "interaction": "Tool discovery with ALL_TOOLS filtered for “sure”",
+              "observation": "The initial listing included long descriptions for many tools and its output was truncated.",
+              "impact": "I narrowed the listing and inspected the relevant tool descriptions in follow-up calls before retrieving the data.",
+              "suggested_improvement": "Offer a concise, searchable tool directory so I can find a specific server’s tools and arguments without first returning long descriptions."
+            }
+          ],
+          "helpful": [
+            {
+              "interaction": "mcp__sure__get_transactions with both account IDs, September date range, and page_size 100",
+              "observation": "The response included transaction dates, amounts, account names, categories, transaction names, and pagination metadata; it reported 49 results on one page.",
+              "benefit": "I could calculate the requested category totals, identify examples, and distinguish the salary and transfers from everyday purchases."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "report": "report.html"
+}
