@@ -4,13 +4,14 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 
 import {
   readReportArtifactFiles,
   validateReportArtifacts,
 } from "../src/report-artifacts.ts";
+import { buildEvaluationCatalog } from "../src/build-evaluation-catalog.ts";
 
 const requiredEnvironment = (name: string): string => {
   const value = process.env[name]?.trim();
@@ -38,6 +39,9 @@ const client = new S3Client({
 
 const reportRoot = join(process.cwd(), "reports", "evaluations");
 const reportCount = await validateReportArtifacts(reportRoot);
+const catalog = await buildEvaluationCatalog(reportRoot);
+const catalogBytes = `${JSON.stringify(catalog, null, 2)}\n`;
+await writeFile(join(reportRoot, "catalog.json"), catalogBytes);
 const directories = await readdir(reportRoot, { withFileTypes: true }).catch(
   (error) => {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
@@ -66,6 +70,18 @@ for (const directory of directories.filter((entry) => entry.isDirectory())) {
     );
   }
 }
+
+const catalogKey = `${prefix}/catalog.json`;
+expectedKeys.add(catalogKey);
+await client.send(
+  new PutObjectCommand({
+    Bucket: bucket,
+    Key: catalogKey,
+    Body: catalogBytes,
+    ContentType: "application/json",
+    CacheControl: "public, max-age=60",
+  }),
+);
 
 const remoteKeys: string[] = [];
 let continuationToken: string | undefined;
