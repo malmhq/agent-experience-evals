@@ -8,6 +8,7 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 
 import {
+  readComparisonArtifactFiles,
   readReportArtifactFiles,
   validateReportArtifacts,
 } from "../src/report-artifacts.ts";
@@ -39,6 +40,8 @@ const client = new S3Client({
 
 const reportRoot = join(process.cwd(), "reports", "evaluations");
 const reportCount = await validateReportArtifacts(reportRoot);
+const comparisonRoot = join(process.cwd(), "reports", "comparisons");
+const comparisonFiles = await readComparisonArtifactFiles(comparisonRoot);
 const catalog = await buildEvaluationCatalog(reportRoot);
 const catalogBytes = `${JSON.stringify(catalog, null, 2)}\n`;
 await writeFile(join(reportRoot, "catalog.json"), catalogBytes);
@@ -69,6 +72,24 @@ for (const directory of directories.filter((entry) => entry.isDirectory())) {
       }),
     );
   }
+}
+
+for (const filename of comparisonFiles) {
+  const key = `${prefix}/comparisons/${filename}`;
+  expectedKeys.add(key);
+  await client.send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      Body: await readFile(join(comparisonRoot, filename)),
+      ContentType: filename.endsWith(".html")
+        ? "text/html; charset=utf-8"
+        : filename.endsWith(".csv")
+          ? "text/csv; charset=utf-8"
+          : "application/json",
+      CacheControl: "no-cache",
+    }),
+  );
 }
 
 const catalogKey = `${prefix}/catalog.json`;
@@ -120,6 +141,6 @@ for (let offset = 0; offset < staleKeys.length; offset += 1000) {
 }
 
 console.log(
-  `Published ${String(expectedKeys.size)} report artifact(s) from ${String(reportCount)} report(s) to s3://${bucket}/${prefix}/; removed ${String(staleKeys.length)} stale object(s).`,
+  `Published ${String(expectedKeys.size)} artifact(s) from ${String(reportCount)} evaluation report(s) and ${String(comparisonFiles.length)} comparison file(s) to s3://${bucket}/${prefix}/; removed ${String(staleKeys.length)} stale object(s).`,
 );
 await client.destroy();
