@@ -89,11 +89,30 @@ CLI. Future reports use native exports directly.
 Combined comparisons belong under `reports/comparisons/`. They identify their
 source runs and are distinct from the original Intermesh report pairs above.
 
+## Evaluation catalog
+
+`reports/evaluations/catalog.json` is the generated directory and run-history
+index for all published reports. It contains identities, interfaces, versions,
+dates, outcome summaries and result paths, without trials, feedback or traces.
+After changing published results, run `pnpm reports:catalog` and commit the
+updated catalog. `pnpm reports:validate` checks it against the saved results.
+Do not edit it manually.
+
+The publisher regenerates and uploads the catalog after all report artifacts
+have uploaded successfully, before removing stale artifacts. An upload failure
+before that step leaves the previous remote catalog available. Catalog responses
+have a 60-second cache lifetime. The website loads full results and traces only
+when requested. Publish this catalog before deploying its website reader.
+
 ## Mirroring reports to object storage
 
 The `Publish reports` GitHub Actions workflow mirrors the current contents of
-`reports/evaluations/` whenever that directory changes on `main`. It uploads
-the manifest, HTML, and every declared public trace for each report. Edits
+`reports/evaluations/` and `reports/comparisons/` whenever either directory changes
+on `main`. It uploads the manifest, HTML, and every declared public trace for each
+evaluation. Comparison bundles publish `results.html`, `results.json`, and any
+`model-costs.json`, `api-costs.json`, or `costs.csv` alongside them. Unexpected
+files are rejected before publication. Comparisons are separate from the
+evaluation catalog. Edits
 overwrite the corresponding
 object keys, and removing a report or artifact from Git removes its object on
 the next run. The workflow can also be started manually from the `main`
@@ -130,6 +149,10 @@ An artifact such as
 `reports/evaluations/metabase-2026-09-26T164619891Z/report.html` will then
 be available at
 `https://reports.malmhq.com/evaluations/metabase-2026-09-26T164619891Z/report.html`.
+
+Comparison files use `<prefix>/comparisons/<bundle>/<filename>`. The search
+comparison will be available after publication at
+`https://reports.malmhq.com/evaluations/comparisons/search-research-suite-2026-10-04/results.html`.
 
 `R2_REPORTS_PREFIX` must be a dedicated prefix because the publisher deletes
 objects beneath it that no longer exist in Git. Keep unrelated objects and

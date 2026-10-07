@@ -75,7 +75,8 @@ export const readReportArtifactFiles = async (
     );
     if (
       !isDeepStrictEqual(trace, {
-        schema_version: trial.trace.schema_version ?? manifest.schema_version,
+        // Native trace and results schemas are versioned independently.
+        schema_version: trial.trace.schema_version ?? trace.schema_version,
         evaluation_id: combined
           ? (trial.source_evaluation_id ?? manifest.evaluation_id)
           : manifest.evaluation_id,
@@ -146,4 +147,39 @@ export const validateReportArtifacts = async (
   }
 
   return reportDirectories.length;
+};
+
+export const readComparisonArtifactFiles = async (
+  root: string,
+): Promise<string[]> => {
+  const directories = await readdir(root, { withFileTypes: true });
+  const allowed = new Set([
+    "results.html",
+    "results.json",
+    "model-costs.json",
+    "api-costs.json",
+    "costs.csv",
+  ]);
+  const files: string[] = [];
+  for (const directory of directories) {
+    if (!directory.isDirectory())
+      throw new Error("Comparisons must be stored in named directories.");
+    const entries = await readdir(join(root, directory.name), {
+      withFileTypes: true,
+    });
+    if (
+      entries.some((entry) => !entry.isFile() || !allowed.has(entry.name)) ||
+      !["results.html", "results.json"].every((name) =>
+        entries.some((entry) => entry.name === name),
+      )
+    )
+      throw new Error("Unexpected or missing artifact in comparison bundle.");
+    for (const entry of entries) {
+      const path = `${directory.name}/${entry.name}`;
+      const bytes = await readFile(join(root, path));
+      if (entry.name.endsWith(".json")) JSON.parse(bytes.toString("utf8"));
+      files.push(path);
+    }
+  }
+  return files;
 };

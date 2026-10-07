@@ -69,6 +69,14 @@ test("publishes only the manifest, HTML and declared traces in existing named fo
   assert.equal(await validateReportArtifacts(root), 1);
 });
 
+test("accepts native 0.2.0 results with 0.1.0 traces", async () => {
+  const { root } = await fixture({
+    ...manifest,
+    schema_version: "0.2.0",
+  });
+  assert.equal(await validateReportArtifacts(root), 1);
+});
+
 test("accepts unavailable traces without inventing an empty traces directory", async () => {
   const { directory } = await fixture(
     {
@@ -86,6 +94,19 @@ test("accepts unavailable traces without inventing an empty traces directory", a
     "results.json",
     "report.html",
   ]);
+});
+
+test("accepts 0.2.0 results with original 0.1.0 public traces", async () => {
+  const { root, directory } = await fixture({
+    ...manifest,
+    schema_version: "0.2.0",
+  });
+  assert.deepStrictEqual(await readReportArtifactFiles(directory), [
+    "results.json",
+    "report.html",
+    "traces/trial-1.json",
+  ]);
+  assert.equal(await validateReportArtifacts(root), 1);
 });
 
 test("rejects legacy results rather than retaining a compatibility path", async () => {
