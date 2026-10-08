@@ -813,13 +813,16 @@ function drawBarChart(ds,metric,id){
 }
 function effortOptions(ds,metric,palette){
  const plotted=ds.filter(d=>Number.isFinite(d[metric])&&Number.isFinite(d.y));
- const max=Math.max(...plotted.map(d=>d[metric]),0)*1.18||1;
- const low=Math.max(0,Math.floor((Math.min(...plotted.map(d=>d.y),100)-10)/5)*5);
- const median=values=>{const a=[...values].sort((a,b)=>a-b),m=Math.floor(a.length/2);return a.length%2?a[m]:(a[m-1]+a[m])/2};
- const midX=plotted.length?median(plotted.map(d=>d[metric])):0,midY=plotted.length?median(plotted.map(d=>d.y)):low;
+ const minValue=plotted.length?Math.min(...plotted.map(d=>d[metric])):0;
+ const maxValue=Math.max(...plotted.map(d=>d[metric]),0);
+ const padding=(maxValue-minValue||maxValue*.2||1)/4;
+ const min=Math.max(0,minValue-padding),max=maxValue+padding;
+ const low=plotted.length?Math.max(0,Math.floor((Math.min(...plotted.map(d=>d.y))-5)/5)*5):0;
+ const high=plotted.length?Math.min(100,Math.ceil((Math.max(...plotted.map(d=>d.y))+5)/5)*5):100;
+ const midX=(min+max)/2,midY=(low+high)/2;
  const captions={tokens:'Mean task input + output (millions, cached input included)',uncached:'Mean uncached input + output (millions)',minutes:'Mean task time (minutes)',calls:'Mean interface calls',modelCost:'Mean model cost (USD / trial)',apiCost:'Mean provider API cost (USD / trial)',cost:'Mean total cost (USD / trial)'};
- const area={name:'quadrant',type:'scatter',data:[],silent:true,markArea:{silent:true,itemStyle:{color:palette.good,opacity:.08},data:plotted.length?[[{xAxis:0,yAxis:100},{xAxis:midX,yAxis:midY}]]:[]},markLine:{silent:true,symbol:'none',label:{show:false},lineStyle:{color:palette.muted,opacity:.32,type:'dashed'},data:plotted.length?[{xAxis:midX},{yAxis:midY}]:[]}};
- return {low,plotted,option:{
+ const area={name:'quadrant',type:'scatter',data:[],silent:true,markArea:{silent:true,itemStyle:{color:palette.good,opacity:.08},data:plotted.length?[[{xAxis:min,yAxis:high},{xAxis:midX,yAxis:midY}]]:[]},markLine:{silent:true,symbol:'none',label:{show:false},lineStyle:{color:palette.muted,opacity:.32,type:'dashed'},data:plotted.length?[{xAxis:midX},{yAxis:midY}]:[]}};
+ return {low,high,plotted,option:{
   animation:!matchMedia('(prefers-reduced-motion: reduce)').matches,
   aria:{enabled:true,description:'Workflow pass rate versus recorded task effort'},
   textStyle:{fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif',color:palette.ink},
@@ -830,17 +833,17 @@ function effortOptions(ds,metric,palette){
    const d=plotted.find(d=>d.name===p.seriesName);
    return d?tooltipText(`${d.name}\nWorkflow pass rate: ${d.y.toFixed(1)}% (${d.passed}/${d.n})\n${captions[metric]}: ${metricValue(d[metric],metric)}`):'';
   }},
-  xAxis:{type:'value',min:0,max,name:captions[metric],nameLocation:'middle',nameGap:42,nameTextStyle:{color:palette.ink,fontSize:12},axisLine:{lineStyle:{color:palette.line}},axisTick:{show:false},axisLabel:{color:palette.muted,fontFamily:palette.mono,fontSize:11,formatter:v=>metricValue(v,metric)},splitLine:{lineStyle:{color:palette.line,type:'dashed'}}},
-  yAxis:{type:'value',min:low,max:100,name:'Workflow pass rate',nameLocation:'middle',nameGap:51,nameTextStyle:{color:palette.ink,fontSize:12},axisLine:{show:false},axisTick:{show:false},axisLabel:{color:palette.muted,fontFamily:palette.mono,fontSize:11,formatter:v=>v+'%'},splitLine:{lineStyle:{color:palette.line}}},
+  xAxis:{type:'value',min,max,name:captions[metric],nameLocation:'middle',nameGap:42,nameTextStyle:{color:palette.ink,fontSize:12},axisLine:{lineStyle:{color:palette.line}},axisTick:{show:false},axisLabel:{color:palette.muted,fontFamily:palette.mono,fontSize:11,formatter:v=>metricValue(v,metric)},splitLine:{lineStyle:{color:palette.line,type:'dashed'}}},
+  yAxis:{type:'value',min:low,max:high,name:'Workflow pass rate',nameLocation:'middle',nameGap:51,nameTextStyle:{color:palette.ink,fontSize:12},axisLine:{show:false},axisTick:{show:false},axisLabel:{color:palette.muted,fontFamily:palette.mono,fontSize:11,formatter:v=>v+'%'},splitLine:{lineStyle:{color:palette.line}}},
   dataZoom:[{type:'inside',xAxisIndex:0,filterMode:'none',zoomOnMouseWheel:'ctrl'},{type:'slider',xAxisIndex:0,filterMode:'none',bottom:6,height:18,borderColor:palette.line,backgroundColor:palette.surface,fillerColor:palette.line,showDetail:false,brushSelect:false,textStyle:{color:palette.muted},handleStyle:{color:palette.muted}}],
   series:[area,...plotted.map(d=>({name:d.name,type:'scatter',data:[{value:[d[metric],d.y],provider:d.name}],symbolSize:18,itemStyle:{color:palette.colors[d.i],borderColor:palette.surface,borderWidth:2,opacity:activeProvider&&activeProvider!==d.name?.24:1},label:{show:true,formatter:()=>`${d.name} ${d.y.toFixed(0)}%`,position:'top',distance:12,color:palette.ink,fontSize:13,textBorderColor:palette.surface,textBorderWidth:3},labelLayout:{hideOverlap:true,moveOverlap:'shiftY'},labelLine:{show:true,lineStyle:{color:palette.muted}},emphasis:{scale:1.35,focus:'series',label:{show:true,fontWeight:500}}}))],
   graphic:plotted.length?[]:[{type:'text',left:'center',top:'middle',style:{text:metric==='cost'?'API unavailable':'Not collected',fill:palette.muted,fontSize:14}}]
  }};
 }
 function drawEffort(ds){
- const {option,low,plotted}=effortOptions(ds,axis.value,chartPalette());
+ const {option,low,high,plotted}=effortOptions(ds,axis.value,chartPalette());
  const instance=reportChart('chart');instance.resize();instance.setOption(option,{notMerge:true});
- document.getElementById('chart-note').textContent=`Effort averages use ${scope.value==='passed'?'meeting requirements':'all'} selected trials. Pass rate includes every selected trial, including trials that could not be assessed. The shaded quadrant uses the provider medians; the vertical axis starts at ${low}%.`+(plotted.length<ds.length?' Not plotted (data not collected): '+ds.filter(d=>!plotted.includes(d)).map(d=>d.name).join(', ')+'.':'');
+ document.getElementById('chart-note').textContent=`Effort averages use ${scope.value==='passed'?'meeting requirements':'all'} selected trials. Pass rate includes every selected trial, including trials that could not be assessed. The dividing lines use the displayed axis midpoints, making four equal areas. The vertical axis spans ${low}–${high}%.`+(plotted.length<ds.length?' Not plotted (data not collected): '+ds.filter(d=>!plotted.includes(d)).map(d=>d.name).join(', ')+'.':'');
 }
 function drawBars(ds){drawBarChart(ds,'y','completion');drawBarChart(ds,ds.every(d=>d.cost!==null)?'cost':'modelCost','cost');drawBarChart(ds,'minutes','time');drawBarChart(ds,barMetric,'ranking');barButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.barMetric===barMetric)))}
 barButtons.forEach(button=>button.addEventListener('click',()=>{barMetric=button.dataset.barMetric;drawBars(summarize())}));
