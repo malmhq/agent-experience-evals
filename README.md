@@ -195,3 +195,19 @@ Licensed under the [Apache License 2.0](LICENSE).
 | Nimble    | [Report](reports/evaluations/nimble-2026-10-06T072156548Z/report.html)    | [Results](reports/evaluations/nimble-2026-10-06T072156548Z/results.json)    | [eval.json](.intermesh/evaluations/nimble-2026-10-05T104800000Z/eval.json)    |
 
 All 210 retained public traces were verified against their source identities and SHA-256 hashes; 199 are size-limited. Outcome, review and usage values are unchanged. The report validator checks each retained trace against its declared source evaluation, run, trial and schema version, including mixed-source recovery bundles. All repository quality checks pass.
+
+## Social-provider comparison
+
+[Interactive comparison](https://reports.malmhq.com/evaluations/comparisons/social-research-suite-2026-10-07/results.html) · [Comparison JSON](reports/comparisons/social-research-suite-2026-10-07/results.json).
+
+204 retained trials: 17 workflows, four providers and three clients. The original
+84 results remain unchanged; the 120 additions include authorized recovery
+attempts. Assessments include agent self-reviews; independent quote and citation
+verification remains pending.
+
+The four main social evaluation setups contain all 17 workflows. Recovery and
+diagnostic setups remain private; report rows retain their original source
+identities. [Append notes](docs/evaluations/social-research-suite-append-2026-10-07.md)
+document the local runner exception for subscription authentication.
+[Execution incidents](docs/evaluations/social-research-suite-run-incidents.md)
+record failures and authorized recoveries.
