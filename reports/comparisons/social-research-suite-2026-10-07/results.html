@@ -35,9 +35,9 @@ select{appearance:none;-webkit-appearance:none;padding-right:36px;background-ima
 <section class="ranking-card" aria-labelledby="cost-title"><h3 id="cost-title">Total cost per trial</h3><p id="cost-note" class="ranking-note"></p><div id="cost-bars"></div><div id="cost-scale" class="ranking-axis"></div><div id="cost-legend" class="ranking-legend"></div></section>
 <section class="ranking-card" aria-labelledby="time-title"><h3 id="time-title">Task time</h3><p id="time-note" class="ranking-note"></p><div id="time-bars"></div><div id="time-scale" class="ranking-axis"></div><div id="time-legend" class="ranking-legend"></div></section>
 </div></section>
-<section><h2>Workflow pass rate versus effort</h2>
+<section><h2 id="effort-title">Workflow pass rate versus effort</h2>
 <label>Horizontal axis <select id="axis"><option value="minutes" selected>Mean task time</option><option value="calls">Mean interface calls</option><option value="modelCost">Mean model cost</option><option value="apiCost">Mean provider API cost</option><option value="cost">Mean total cost</option></select></label>
-<p class="note chart-legend"><span class="quadrant-key" aria-hidden="true"></span>Most attractive quadrant · higher pass rate, lower cost or effort</p><div id="chart" role="img" aria-label="Workflow pass rate versus recorded task effort"></div><p id="chart-note" class="note"></p>
+<p class="note chart-legend"><span class="quadrant-key" aria-hidden="true"></span><span id="quadrant-label">Most attractive quadrant · higher pass rate, lower cost or effort</span></p><div id="chart" role="img" aria-label="Workflow pass rate versus recorded task effort"></div><p id="chart-note" class="note"></p>
 </section>
 <section class="ranking-card" aria-labelledby="ranking-title"><div class="ranking-tabs" role="group" aria-label="Effort metric"><button type="button" data-bar-metric="calls" aria-pressed="true">Interface calls</button><button type="button" data-bar-metric="tokens" aria-pressed="false">Tokens</button><button type="button" data-bar-metric="modelCost" aria-pressed="false">Model cost</button><button type="button" data-bar-metric="apiCost" aria-pressed="false">Provider API cost</button></div><h3 id="ranking-title">Interface calls</h3><p id="ranking-note" class="note"></p><div id="ranking-bars"></div><div id="ranking-scale" class="ranking-axis"></div><div id="ranking-legend" class="ranking-legend"></div></section>
 
@@ -824,26 +824,37 @@ function effortOptions(ds,metric,palette){
  const area={name:'quadrant',type:'scatter',data:[],silent:true,markArea:{silent:true,itemStyle:{color:palette.good,opacity:.08},data:plotted.length?[[{xAxis:min,yAxis:high},{xAxis:midX,yAxis:midY}]]:[]},markLine:{silent:true,symbol:'none',label:{show:false},lineStyle:{color:palette.muted,opacity:.32,type:'dashed'},data:plotted.length?[{xAxis:midX},{yAxis:midY}]:[]}};
  return {low,high,plotted,option:{
   animation:!matchMedia('(prefers-reduced-motion: reduce)').matches,
-  aria:{enabled:true,description:'Workflow pass rate versus recorded task effort'},
+  aria:{enabled:true,description:metric==='cost'?'Priced-trial pass rate versus recorded total cost':'Workflow pass rate versus recorded task effort'},
   textStyle:{fontFamily:'-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif',color:palette.ink},
   grid:{left:72,right:40,top:86,bottom:100},
   legend:{type:'scroll',top:32,left:60,right:30,data:plotted.map(d=>d.name),icon:'circle',itemWidth:9,itemHeight:9,itemGap:18,textStyle:{color:palette.muted,fontSize:12},pageTextStyle:{color:palette.muted},pageIconColor:palette.ink,pageIconInactiveColor:palette.line},
   toolbox:{...chartToolbox(palette),feature:{dataZoom:{title:{zoom:'Zoom into chart',back:'Undo zoom'},yAxisIndex:false},restore:{title:'Reset chart'},...chartToolbox(palette).feature}},
   tooltip:{...chartTooltip(palette),formatter:p=>{
    const d=plotted.find(d=>d.name===p.seriesName);
-   return d?tooltipText(`${d.name}\nWorkflow pass rate: ${d.y.toFixed(1)}% (${d.passed}/${d.n})\n${captions[metric]}: ${metricValue(d[metric],metric)}`):'';
+   return d?tooltipText(`${d.name}\nWorkflow pass rate: ${d.y.toFixed(1)}% (${d.passed}/${d.n})\n${captions[metric]}: ${metricValue(d[metric],metric)}`+(metric==='cost'?`\nPriced trials: ${d.n}/${d.selectedN}`:'')):'';
   }},
   xAxis:{type:'value',min,max,name:captions[metric],nameLocation:'middle',nameGap:42,nameTextStyle:{color:palette.ink,fontSize:12},axisLine:{lineStyle:{color:palette.line}},axisTick:{show:false},axisLabel:{color:palette.muted,fontFamily:palette.mono,fontSize:11,formatter:v=>metricValue(v,metric)},splitLine:{lineStyle:{color:palette.line,type:'dashed'}}},
-  yAxis:{type:'value',min:low,max:high,name:'Workflow pass rate',nameLocation:'middle',nameGap:51,nameTextStyle:{color:palette.ink,fontSize:12},axisLine:{show:false},axisTick:{show:false},axisLabel:{color:palette.muted,fontFamily:palette.mono,fontSize:11,formatter:v=>v+'%'},splitLine:{lineStyle:{color:palette.line}}},
+  yAxis:{type:'value',min:low,max:high,name:metric==='cost'?'Priced-trial pass rate':'Workflow pass rate',nameLocation:'middle',nameGap:51,nameTextStyle:{color:palette.ink,fontSize:12},axisLine:{show:false},axisTick:{show:false},axisLabel:{color:palette.muted,fontFamily:palette.mono,fontSize:11,formatter:v=>v+'%'},splitLine:{lineStyle:{color:palette.line}}},
   dataZoom:[{type:'inside',xAxisIndex:0,filterMode:'none',zoomOnMouseWheel:'ctrl'},{type:'slider',xAxisIndex:0,filterMode:'none',bottom:6,height:18,borderColor:palette.line,backgroundColor:palette.surface,fillerColor:palette.line,showDetail:false,brushSelect:false,textStyle:{color:palette.muted},handleStyle:{color:palette.muted}}],
   series:[area,...plotted.map(d=>({name:d.name,type:'scatter',data:[{value:[d[metric],d.y],provider:d.name}],symbolSize:18,itemStyle:{color:palette.colors[d.i],borderColor:palette.surface,borderWidth:2,opacity:activeProvider&&activeProvider!==d.name?.24:1},label:{show:true,formatter:()=>`${d.name} ${d.y.toFixed(0)}%`,position:'top',distance:12,color:palette.ink,fontSize:13,textBorderColor:palette.surface,textBorderWidth:3},labelLayout:{hideOverlap:true,moveOverlap:'shiftY'},labelLine:{show:true,lineStyle:{color:palette.muted}},emphasis:{scale:1.35,focus:'series',label:{show:true,fontWeight:500}}}))],
-  graphic:plotted.length?[]:[{type:'text',left:'center',top:'middle',style:{text:metric==='cost'?'API unavailable':'Not collected',fill:palette.muted,fontSize:14}}]
+  graphic:plotted.length?[]:[{type:'text',left:'center',top:'middle',style:{text:metric==='cost'?'No trials with both recorded costs':'Not collected',fill:palette.muted,fontSize:14}}]
  }};
 }
+function pricedCostSummary(){return names.map((name,i)=>{
+ const selected=data.filter(r=>r.provider===name&&(scenario.value==='all'||r.scenario===scenario.value)&&(scope.value!=='passed'||r.result==='passed'));
+ const priced=selected.filter(r=>Number.isFinite(r.total_cost));
+ const passed=priced.filter(r=>r.result==='passed').length;
+ return {name,i,n:priced.length,selectedN:selected.length,passed,y:priced.length?100*passed/priced.length:null,cost:mean(priced,'total_cost')};
+})}
 function drawEffort(ds){
+ const partialCost=axis.value==='cost';
+ if(partialCost)ds=pricedCostSummary();
+ document.getElementById('effort-title').textContent=partialCost?'Priced-trial pass rate versus total cost':'Workflow pass rate versus effort';
  const {option,low,high,plotted}=effortOptions(ds,axis.value,chartPalette());
+ document.getElementById('quadrant-label').textContent=partialCost?'Priced-trial coverage view · higher pass rate, lower recorded cost':'Most attractive quadrant · higher pass rate, lower cost or effort';
+ chart.setAttribute('aria-label',partialCost?'Priced-trial pass rate versus recorded total cost':'Workflow pass rate versus recorded task effort');
  const instance=reportChart('chart');instance.resize();instance.setOption(option,{notMerge:true});
- document.getElementById('chart-note').textContent=`Effort averages use ${scope.value==='passed'?'meeting requirements':'all'} selected trials. Pass rate includes every selected trial, including trials that could not be assessed. The dividing lines use the displayed axis midpoints, making four equal areas. The vertical axis spans ${low}–${high}%.`+(axis.value==='apiCost'?' API costs use priced subsets: '+ds.map(d=>d.name+' '+d.apiN+'/'+d.effortN).join(' · ')+'.':'')+(plotted.length<ds.length?' Not plotted (data not collected): '+ds.filter(d=>!plotted.includes(d)).map(d=>d.name).join(', ')+'.':'');
+ document.getElementById('chart-note').textContent=partialCost?`This separate cost view uses only ${scope.value==='passed'?'meeting-requirements ':''}trials with both recorded model and API costs. Pass rate and total cost use the same trials. Priced coverage: ${ds.map(d=>d.name+' '+d.n+'/'+d.selectedN).join(' · ')}. Client and workflow coverage differs; these subsets do not establish the cheapest provider. Dividers split the displayed axes into four equal areas; pass rate spans ${low}–${high}%.`+(plotted.length<ds.length?' No priced trials: '+ds.filter(d=>!plotted.includes(d)).map(d=>d.name).join(', ')+'.':''):`Effort averages use ${scope.value==='passed'?'meeting requirements':'all'} selected trials. Pass rate includes every selected trial, including trials that could not be assessed. The dividing lines use the displayed axis midpoints, making four equal areas. The vertical axis spans ${low}–${high}%.`+(axis.value==='apiCost'?' API costs use priced subsets: '+ds.map(d=>d.name+' '+d.apiN+'/'+d.effortN).join(' · ')+'.':'')+(plotted.length<ds.length?' Not plotted (data not collected): '+ds.filter(d=>!plotted.includes(d)).map(d=>d.name).join(', ')+'.':'');
 }
 function drawBars(ds){drawBarChart(ds,'y','completion');drawBarChart(ds,ds.every(d=>d.cost!==null)?'cost':'modelCost','cost');drawBarChart(ds,'minutes','time');drawBarChart(ds,barMetric,'ranking');barButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.barMetric===barMetric)))}
 barButtons.forEach(button=>button.addEventListener('click',()=>{barMetric=button.dataset.barMetric;drawBars(summarize())}));
