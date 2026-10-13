@@ -211,3 +211,12 @@ identities. [Append notes](docs/evaluations/social-research-suite-append-2026-10
 document the local runner exception for subscription authentication.
 [Execution incidents](docs/evaluations/social-research-suite-run-incidents.md)
 record failures and authorized recoveries.
+
+### Current social provider reports
+
+The four combined reports each contain 51 selected trials across 17 workflows and three clients. They preserve native source identities and public trace bytes; native exports and recovery-only report bundles are archived privately. No additional trials were run for this consolidation. Landing scores use passed / (passed + failed); comparison workflow pass rates include all 51 trials. Unassessable outcomes remain visible.
+
+- [ScrapeCreators report](reports/evaluations/scrapecreators-social-2026-10-06T210248368Z/report.html)
+- [SociaVault report](reports/evaluations/sociavault-social-2026-10-06T221842475Z/report.html)
+- [Social Fetch report](reports/evaluations/socialfetch-social-2026-10-06T221842467Z/report.html)
+- [SocialCrawl report](reports/evaluations/socialcrawl-social-2026-10-06T221842467Z/report.html)
