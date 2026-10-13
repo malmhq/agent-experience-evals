@@ -13,6 +13,7 @@ import {
   validateReportArtifacts,
 } from "../src/report-artifacts.ts";
 import { buildEvaluationCatalog } from "../src/build-evaluation-catalog.ts";
+import { publishComparisonSnapshot } from "../src/publish-comparison-snapshot.ts";
 
 const requiredEnvironment = (name: string): string => {
   const value = process.env[name]?.trim();
@@ -75,13 +76,23 @@ for (const directory of directories.filter((entry) => entry.isDirectory())) {
 }
 
 for (const filename of comparisonFiles) {
+  const body = await readFile(join(comparisonRoot, filename));
+  if (filename.endsWith("/results.json")) {
+    const snapshotKey = await publishComparisonSnapshot(
+      (input) => client.send(new PutObjectCommand(input)),
+      bucket,
+      prefix,
+      body,
+    );
+    console.log(`Retained comparison snapshot: ${snapshotKey}`);
+  }
   const key = `${prefix}/comparisons/${filename}`;
   expectedKeys.add(key);
   await client.send(
     new PutObjectCommand({
       Bucket: bucket,
       Key: key,
-      Body: await readFile(join(comparisonRoot, filename)),
+      Body: body,
       ContentType: filename.endsWith(".html")
         ? "text/html; charset=utf-8"
         : filename.endsWith(".csv")

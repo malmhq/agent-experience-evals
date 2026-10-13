@@ -154,6 +154,13 @@ Comparison files use `<prefix>/comparisons/<bundle>/<filename>`. The search
 comparison will be available after publication at
 `https://reports.malmhq.com/evaluations/comparisons/search-research-suite-2026-10-04/results.html`.
 
+The same workflow also retains each comparison's exact `results.json` bytes at
+`writings/comparisons/<sha256>/results.json`, outside the report mirror. Existing
+snapshots are never overwritten or removed by mirror cleanup. Blog articles can
+pin this object key and verify its hash, so later report updates do not change
+their source data. Publish and verify the snapshot before merging an article
+that references it. This uses the existing workflow credentials.
+
 `R2_REPORTS_PREFIX` must be a dedicated prefix because the publisher deletes
 objects beneath it that no longer exist in Git. Keep unrelated objects and
 other applications outside that prefix. The mirror contains current object
