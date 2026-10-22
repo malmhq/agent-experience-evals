@@ -5,7 +5,7 @@ Concurrency remains two per provider. Only the four earlier Codex/Luna Meta-glas
 pilots have run. No additional paid trials were launched for this work.
 
 [Comparison preview](../../reports/comparisons/social-research-suite-2026-10-06/results.html)
-· [Comparison data](../../reports/comparisons/social-research-suite-2026-10-06/results.json).
+and [Comparison data](../../reports/comparisons/social-research-suite-2026-10-06/results.json).
 
 ## Independent verification
 
@@ -181,9 +181,9 @@ bundles have not been published in the current repository format.
 
 ## Credit links
 
-- [SociaVault dashboard](https://sociavault.com/dashboard) · [Pricing](https://sociavault.com/pricing)
-- [Social Fetch dashboard](https://app.socialfetch.dev/) · [Pricing](https://socialfetch.dev/pricing)
-- [SocialCrawl login](https://www.socialcrawl.dev/auth/login) · [Pricing](https://www.socialcrawl.dev/pricing)
+- [SociaVault dashboard](https://sociavault.com/dashboard), [Pricing](https://sociavault.com/pricing)
+- [Social Fetch dashboard](https://app.socialfetch.dev/), [Pricing](https://socialfetch.dev/pricing)
+- [SocialCrawl login](https://www.socialcrawl.dev/auth/login), [Pricing](https://www.socialcrawl.dev/pricing)
 
 ScrapeCreators had sufficient balance at the last recorded check; this is not a
 fresh balance measurement. Credit purchases and the full paid launch remain with
