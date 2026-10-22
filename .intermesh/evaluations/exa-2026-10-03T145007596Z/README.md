@@ -15,7 +15,7 @@ reference evidence is in `docs/evaluations/investment-assistant-model-selection.
 
 Original trial runner: local build of Intermesh main at `d4095e9c16266e9cae6d6170a340d49ec741fb97`
 (package version still `0.4.3`), installed in this repo from
-`/Users/ducngo/.intermesh/runners/intermesh-main-d4095e9c.tgz`. This is an authorized
+`~/.intermesh/runners/intermesh-main-d4095e9c.tgz`. This is an authorized
 local-runner exception, not the registry `0.4.3` release. Reproduce by building and
 packing that source commit; the local archive path is machine-specific.
 It pins Claude Code 2.1.284,

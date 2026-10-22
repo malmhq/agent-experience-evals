@@ -1,44 +1,93 @@
-# Agent Experience Evals operating guide
+# AGENTS.md
 
-## Core boundary
+Operating rules for agents and humans changing this repository. Rules are
+mandatory unless a task explicitly says otherwise. Human-facing workflow detail
+lives in [CONTRIBUTING.md](CONTRIBUTING.md); maintainer publishing detail lives
+in [docs/publishing.md](docs/publishing.md).
 
-- `.intermesh/evaluations/<product>-<UTC timestamp>/eval.json` is the sole authored evaluation
-  contract. Do not introduce a parallel evaluation schema.
-- `@malmhq/intermesh-cli` is pinned in `package.json`; use that registry
-  package as the validation and execution source of truth.
-- `reports/evaluations/<product>-<UTC timestamp>/` contains a reviewed
-  Intermesh public bundle: `results.json`, `report.html`, and the declared
-  `traces/<trial-id>.json` files. Copy native exports byte-for-byte. They are
-  evidence, never evaluation input.
-- Raw Intermesh evidence, credentials, workspace state, and private per-trial
-  artifacts stay outside Git. Only CLI-generated public trace files belong here.
+## 1. What lives where
 
-## Development rules
+| Path                                                  | Role                                      | Rule                                                                                                                                   |
+| ----------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `.intermesh/evaluations/<product>-<UTC ts>/eval.json` | The **only** authored evaluation contract | Never introduce a parallel evaluation schema. Intermesh owns the format; this repo does not reimplement it.                            |
+| `reports/evaluations/<product>-<UTC ts>/`             | Reviewed public Intermesh bundle          | Exactly `results.json`, `report.html`, and the `traces/<trial-id>.json` files the manifest declares. Evidence, never evaluation input. |
+| `reports/evaluations/catalog.json`                    | Generated run-history index               | Regenerate with `pnpm reports:catalog`; never edit manually.                                                                           |
+| `reports/comparisons/<name>/`                         | Derived cross-run comparisons             | Must identify their source runs; distinct from original report bundles.                                                                |
+| `~/.intermesh` (`INTERMESH_HOME`)                     | Raw evidence, credentials, workspace      | Stays outside Git. Never commit `trajectory.json`, `logs.jsonl`, `.env`, or private per-trial artifacts.                               |
 
-- Use Node.js 22+ and pnpm 11.21.0.
-- Validate authored configurations with the pinned Intermesh CLI before merging.
+`@malmhq/intermesh-cli` is pinned in `package.json`. That registry package is
+the source of truth for validation and execution. Run it as `pnpm exec inter`.
+
+## 2. Naming and identity
+
+- Folder names are `<product>-<UTC timestamp>`, for example
+  `tavily-2026-10-04T151004081Z`. Workload, version, and CLI/MCP details go in
+  the evaluation description, not the folder name.
+- A report folder uses the saved run timestamp. A setup folder without a report
+  uses the setup timestamp from local setup metadata or its first Git commit. A
+  later run gets its own report timestamp.
+- Never rename existing internal evaluation IDs or run IDs; they link
+  historical evidence to runtime records.
+- `evaluation_id` is specific to one evaluation.
+- `company.product.id` is one stable ID and `company.product.name` the official
+  product name, shared across every suite and interface for that product. Use
+  the mapping in [CONTRIBUTING.md](CONTRIBUTING.md#product-identities). Never
+  use a suite title, interface suffix, or CLI package name as the product ID.
+
+## 3. Authoring evaluations
+
 - Pin every candidate to an exact package version or full Git commit SHA.
 - Start new evaluations with read-only scenarios. Mutation scenarios require an
   isolated disposable environment, per-trial reset, and documented cleanup.
 - Use only a current-generation fast/small model for evaluation agents. Prefer
   Luna; comparable fast models such as Haiku, Sonnet, or DeepSeek Flash are
-  acceptable when supported by the selected agent.
-- Preserve historical results. Corrections publish a new original report pair
-  rather than altering prior evidence.
-- The approved October 2026 format backfill is a one-off exception: retain the
-  existing folders, run IDs, attempts, assessments, scores, and original HTML
-  bytes; add identity, recorded scenario context, and available native traces.
-  Missing native traces stay unavailable. Do not add a legacy CLI mode or a
-  permanent migration script.
+  acceptable when the selected agent supports them.
+- Define realistic scenarios with evidence-based checks.
+- Validate with the pinned CLI before merging. Write setup notes with
+  portable paths (`~/.intermesh/...`, `<intermesh-checkout>`), never a
+  personal home directory.
 
-## Required checks
+## 4. Running and publishing
 
-```sh
-pnpm check
-pnpm eval:validate
-```
+- Execute evaluations only on an authorized machine. Never run production
+  writes or assume a request grants authorization. Execution is manual and
+  never part of CI.
+- Review every run before export: grader findings, agent self-assessments,
+  limitations, and each intended public trace. Check for private data.
+- Preserve recorded verdicts. Never regrade or edit results to improve a score.
+- Copy native exports byte-for-byte. Never transform, hand-redact, or
+  hand-assemble a bundle. If an export contains private data, do not publish
+  it: fix the inputs, get authorization, and create a new run.
+- Never run the R2 publisher (`pnpm reports:publish`) locally or as part of a
+  contribution. It runs only from GitHub Actions on `main`.
 
-## Scope discipline
+## 5. Preserving history
 
-Keep changes focused. Do not edit another evaluation's scenarios, result data,
-or published manifests unless the task explicitly requires it.
+- Published results are immutable. A correction publishes a new original
+  report bundle rather than altering prior evidence.
+- One-off exception, already applied: the approved October 2026 format
+  backfill. It retained the existing folders, run IDs, attempts, assessments,
+  scores, and original HTML bytes, and added identity, recorded scenario
+  context, and available native traces. Missing native traces stay
+  unavailable. Do not add a legacy CLI mode or a permanent migration script.
+
+## 6. Tooling
+
+- Node.js 22+ and pnpm 11.21.0.
+- Required before every merge:
+
+  ```sh
+  pnpm check          # lint, format:check, typecheck, test, reports:validate
+  pnpm eval:validate  # every eval.json against the pinned Intermesh CLI
+  ```
+
+- After changing anything under `reports/evaluations/`, also run
+  `pnpm reports:catalog` and commit the regenerated catalog.
+
+## 7. Scope discipline
+
+- Keep changes focused.
+- Do not edit another evaluation's scenarios, result data, or published
+  manifests unless the task explicitly requires it.
+- Never put credentials, customer data, or raw model traces in commits,
+  issues, pull requests, or chat.

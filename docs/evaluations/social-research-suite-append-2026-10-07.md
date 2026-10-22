@@ -1,6 +1,6 @@
 # Social research: ten-scenario append
 
-Checkout: `/Users/ducngo/Desktop/chill_project/agent-experience-evals-main`, branch `codex/social-research-local`.
+Checkout: `<repository-checkout>`, branch `codex/social-research-local`.
 
 ## Scope
 
@@ -10,7 +10,7 @@ New cutoff: 2026-10-06 23:59:59 UTC. SpaceX starts June 1; other additions start
 
 ## Runner exception
 
-Use the existing locally rebuilt `inter` at `/Users/ducngo/.nvm/versions/node/v22.23.2/bin/inter`, version 0.4.5, source Intermesh revision `3868ee83caca86cdb3f8cf59249d8c4da65b4640` plus existing local subscription/readiness/Harbor changes. This is the same local exception as the prior runs, not reproducible from registry version 0.4.5. The repository registry CLI rejects existing subscription `auth` fields. No runner files were changed for this append.
+Use the existing locally rebuilt `inter` at `~/.nvm/versions/node/v22.23.2/bin/inter`, version 0.4.5, source Intermesh revision `3868ee83caca86cdb3f8cf59249d8c4da65b4640` plus existing local subscription/readiness/Harbor changes. This is the same local exception as the prior runs, not reproducible from registry version 0.4.5. The repository registry CLI rejects existing subscription `auth` fields. No runner files were changed for this append.
 
 Saved images retain Claude 2.1.284, Codex 0.159.0 and OpenCode 1.18.33. Existing candidate sources/endpoints remain unchanged. Append imports only selected new definitions and inputs; original definitions, candidate and agent settings remain saved. The CLI rejects `--concurrency` on append; the saved settings already supply 3.
 

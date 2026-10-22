@@ -2,18 +2,42 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
-    "evaluation_id": { "type": "string", "minLength": 1 },
+    "evaluation_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable identity of this evaluation suite, not the product or run. Example: tavily-research-suite."
+    },
     "company": {
       "type": "object",
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "name": { "type": "string", "minLength": 1 },
-        "logo_url": { "type": "string", "format": "uri" },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable company identity across its products and evaluations. Example: tavily."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Official company name, not an evaluation title. Example: Tavily."
+        },
+        "logo_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Public company logo URL. Never include credentials or private URLs."
+        },
         "product": {
           "type": "object",
           "properties": {
-            "id": { "type": "string", "minLength": 1 },
-            "name": { "type": "string", "minLength": 1 }
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Stable identity of the real product across suites and interfaces. Reuse an existing product ID; do not substitute an evaluation ID or append a version/interface suffix. Example: tavily."
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Official product name only, not the suite title, interface or version. Example: Tavily, not Tavily seven research workflows or Tavily CLI."
+            }
           },
           "required": ["id", "name"],
           "additionalProperties": false
@@ -462,40 +486,148 @@
       "minItems": 1,
       "type": "array",
       "items": {
-        "oneOf": [
+        "anyOf": [
           {
-            "type": "object",
-            "properties": {
-              "coding_agent": { "type": "string", "const": "claude" },
-              "model": { "type": "string", "minLength": 1 },
-              "model_credential_env": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
-            },
-            "required": ["coding_agent", "model", "model_credential_env"],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "coding_agent": { "type": "string", "const": "codex" },
-              "model": { "type": "string", "minLength": 1 },
-              "model_credential_env": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
-            },
-            "required": ["coding_agent", "model", "model_credential_env"],
-            "additionalProperties": false
-          },
-          {
-            "type": "object",
-            "properties": {
-              "coding_agent": { "type": "string", "const": "opencode" },
-              "model": {
-                "type": "string",
-                "pattern": "^[^\\s/]+\\/\\S+$",
-                "description": "OpenCode provider/model identifier. Supply provider credentials through env; custom providers require OpenCode configuration."
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "coding_agent": { "type": "string", "const": "claude" },
+                  "model": { "type": "string", "minLength": 1 },
+                  "model_credential_env": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  }
+                },
+                "required": ["coding_agent", "model", "model_credential_env"],
+                "additionalProperties": false
               },
-              "model_credential_env": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
-            },
-            "required": ["coding_agent", "model", "model_credential_env"],
-            "additionalProperties": false
+              {
+                "type": "object",
+                "properties": {
+                  "coding_agent": { "type": "string", "const": "claude" },
+                  "model": { "type": "string", "minLength": 1 },
+                  "auth": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "method": { "type": "string", "const": "api-key" },
+                          "key_env": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
+                        },
+                        "required": ["method", "key_env"],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "method": { "type": "string", "const": "subscription" },
+                          "token_env": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
+                        },
+                        "required": ["method", "token_env"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": ["coding_agent", "model", "auth"],
+                "additionalProperties": false
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "coding_agent": { "type": "string", "const": "codex" },
+                  "model": { "type": "string", "minLength": 1 },
+                  "model_credential_env": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  }
+                },
+                "required": ["coding_agent", "model", "model_credential_env"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "coding_agent": { "type": "string", "const": "codex" },
+                  "model": { "type": "string", "minLength": 1 },
+                  "auth": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "method": { "type": "string", "const": "api-key" },
+                          "key_env": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
+                        },
+                        "required": ["method", "key_env"],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "method": { "type": "string", "const": "subscription" },
+                          "auth_file_env": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                          }
+                        },
+                        "required": ["method", "auth_file_env"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": ["coding_agent", "model", "auth"],
+                "additionalProperties": false
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "coding_agent": { "type": "string", "const": "opencode" },
+                  "model": {
+                    "type": "string",
+                    "pattern": "^[^\\s/]+\\/\\S+$",
+                    "description": "OpenCode provider/model identifier. Supply provider credentials through env; custom providers require OpenCode configuration."
+                  },
+                  "model_credential_env": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  }
+                },
+                "required": ["coding_agent", "model", "model_credential_env"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "coding_agent": { "type": "string", "const": "opencode" },
+                  "model": {
+                    "type": "string",
+                    "pattern": "^[^\\s/]+\\/\\S+$",
+                    "description": "OpenCode provider/model identifier. Supply provider credentials through env; custom providers require OpenCode configuration."
+                  },
+                  "auth": {
+                    "type": "object",
+                    "properties": {
+                      "method": { "type": "string", "const": "api-key" },
+                      "key_env": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" }
+                    },
+                    "required": ["method", "key_env"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["coding_agent", "model", "auth"],
+                "additionalProperties": false
+              }
+            ]
           }
         ]
       }

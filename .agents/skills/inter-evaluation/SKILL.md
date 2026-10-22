@@ -129,6 +129,18 @@ Original Harbor and coding-agent histories remain private evidence links.
 Inspect them locally when needed, and do not paste secrets into reports or chat.
 
 Every finalized run writes `results/report.html`, `results/results.json` and redacted public traces. The versioned JSON excludes raw observations, evidence paths, credentials and machine-local paths.
+Result artifacts use schema version `0.2.0` and expose `auth_method` per agent and
+trial. Trace artifacts retain version `0.1.0`. Subscription trials retain token
+usage in result summaries and show unavailable per-trial charges, rather than
+Harbor's API-price estimate. Saved legacy API-key runs remain readable. Refer to
+the setup Skill for subscription login and credential references; there is no
+automatic switch to paid API access when subscription authentication fails.
+Dry run does not establish live model access or remaining subscription quota.
+If provider evidence rejects the selected model, hand off to `inter-eval-setup`
+to choose an available model under the same login while retaining subscription
+auth. Preview the corrected scope, then rerun only the affected agent or trials
+when authorized. Do not treat a model-access failure as an interface defect or
+silently recover through API billing.
 `--export` copies these artifacts into `<directory>/<run-id>/` without overwriting an existing run. Use it with `eval run` for immediate export or `eval results` for a saved run. Review content before publishing.
 
 ## Current implementation boundary
