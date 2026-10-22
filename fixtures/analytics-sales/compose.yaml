@@ -1,0 +1,40 @@
+name: ax-analytics-sales-20261021
+services:
+  postgres:
+    image: postgres@sha256:918e8e72b35b5370901965ce3da5a355c3537cb5e10c38e82c2b6f174b758334
+    environment:
+      POSTGRES_DB: sales
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set the private fixture .env}
+      LIGHTDASH_DB_PASSWORD: ${LIGHTDASH_DB_PASSWORD:?Set the private fixture .env}
+      METABASE_DB_PASSWORD: ${METABASE_DB_PASSWORD:?Set the private fixture .env}
+    ports:
+      - "127.0.0.1:15439:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./fixture.sql:/docker-entrypoint-initdb.d/fixture.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sales"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  metabase:
+    image: metabase/metabase@sha256:fcf3ad4c00f303d96c63233967a24f0d0348bbb725d4704ee1961f9185674e13
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:13039:3000"
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: postgres
+      MB_DB_DBNAME: metabase_app
+      MB_DB_USER: postgres
+      MB_DB_PASS: ${POSTGRES_PASSWORD:?Set the private fixture .env}
+      MB_SITE_URL: http://host.docker.internal:13039
+      MB_REPORT_TIMEZONE: UTC
+      MB_ANON_TRACKING_ENABLED: "false"
+      MB_AI_FEATURES_ENABLED: "true"
+      MB_MCP_ENABLED: "true"
+      JAVA_TOOL_OPTIONS: -Xmx1536m
+volumes:
+  postgres:
