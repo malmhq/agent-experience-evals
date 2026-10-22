@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="#published-evaluations">Results</a> /
+  <a href="#evaluated-products">Evaluated products</a> /
   <a href="https://github.com/themalmicompany/agent-experience-evals/issues/new?template=evaluation.yml">Request an evaluation</a> /
   <a href="CONTRIBUTING.md">Contribute</a> /
   <a href="https://github.com/themalmicompany/intermesh">Intermesh</a>
@@ -34,70 +34,112 @@ and publishes the reviewed report, including per-trial traces.
 Reports are evidence of a completed run, never evaluation input. Published
 results are never edited; a correction is a new run.
 
-## Published evaluations
+## Evaluated products
 
-### Search-provider comparison
+24 products evaluated through their **MCP servers** and **CLIs** with real coding
+agents (Codex, Claude Code, OpenCode) on realistic tasks. Each row
+links the latest published report, its machine-readable results, and the exact
+`eval.json` used to run it, so every result can be inspected and reproduced.
 
-[Interactive comparison](reports/comparisons/search-research-suite-2026-10-04/results.html) ·
-[JSON](reports/comparisons/search-research-suite-2026-10-04/results.json)
+**Jump to:** [Web search and research](#web-search-and-research) ·
+[Social media data](#social-media-data) ·
+[Developer tools and cloud](#developer-tools-and-cloud) ·
+[Business apps](#business-apps-crm-analytics-invoicing) ·
+[Banking and personal finance](#banking-and-personal-finance)
 
-210 trials: seven research workflows, ten search providers, three agent
-clients. One current report per provider; eight were refreshed on October 12
-([refresh notes](docs/evaluations/search-refresh-2026-10-12/README.md)).
+**Interface:** _CLI_ is a command-line tool; _MCP (local)_ is a pinned MCP
+server package run on the agent's machine; _MCP (remote)_ is the vendor's hosted
+MCP endpoint, as live on the run date. **Tasks · trials** counts distinct
+scenarios and total attempts across agents and repeats.
 
-| Provider  | Report                                                                 | Results                                                                  | Setup                                                                         |
-| --------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| Tavily    | [Report](reports/evaluations/tavily-2026-10-12T181409Z/report.html)    | [Results](reports/evaluations/tavily-2026-10-12T181409Z/results.json)    | [eval.json](.intermesh/evaluations/tavily-2026-10-04T151004081Z/eval.json)    |
-| Parallel  | [Report](reports/evaluations/parallel-2026-10-12T181409Z/report.html)  | [Results](reports/evaluations/parallel-2026-10-12T181409Z/results.json)  | [eval.json](.intermesh/evaluations/parallel-2026-10-04T151004081Z/eval.json)  |
-| Exa       | [Report](reports/evaluations/exa-2026-10-12T181409Z/report.html)       | [Results](reports/evaluations/exa-2026-10-12T181409Z/results.json)       | [eval.json](.intermesh/evaluations/exa-2026-10-04T151004081Z/eval.json)       |
-| Linkup    | [Report](reports/evaluations/linkup-2026-10-12T181409Z/report.html)    | [Results](reports/evaluations/linkup-2026-10-12T181409Z/results.json)    | [eval.json](.intermesh/evaluations/linkup-2026-10-04T151004081Z/eval.json)    |
-| Firecrawl | [Report](reports/evaluations/firecrawl-2026-10-12T181409Z/report.html) | [Results](reports/evaluations/firecrawl-2026-10-12T181409Z/results.json) | [eval.json](.intermesh/evaluations/firecrawl-2026-10-05T104800000Z/eval.json) |
-| Keenable  | [Report](reports/evaluations/keenable-2026-10-12T181409Z/report.html)  | [Results](reports/evaluations/keenable-2026-10-12T181409Z/results.json)  | [eval.json](.intermesh/evaluations/keenable-2026-10-05T104800000Z/eval.json)  |
-| TinyFish  | [Report](reports/evaluations/tinyfish-2026-10-12T181409Z/report.html)  | [Results](reports/evaluations/tinyfish-2026-10-12T181409Z/results.json)  | [eval.json](.intermesh/evaluations/tinyfish-2026-10-05T104800000Z/eval.json)  |
-| Brave     | [Report](reports/evaluations/brave-2026-10-06T093106832Z/report.html)  | [Results](reports/evaluations/brave-2026-10-06T093106832Z/results.json)  | [eval.json](.intermesh/evaluations/brave-2026-10-05T104800000Z/eval.json)     |
-| Octen     | [Report](reports/evaluations/octen-2026-10-06T072215170Z/report.html)  | [Results](reports/evaluations/octen-2026-10-06T072215170Z/results.json)  | [eval.json](.intermesh/evaluations/octen-2026-10-05T104800000Z/eval.json)     |
-| Nimble    | [Report](reports/evaluations/nimble-2026-10-12T181409Z/report.html)    | [Results](reports/evaluations/nimble-2026-10-12T181409Z/results.json)    | [eval.json](.intermesh/evaluations/nimble-2026-10-05T104800000Z/eval.json)    |
+### Web search and research
 
-How the comparison was assembled: [docs/publishing.md](docs/publishing.md#history-search-provider-comparison-consolidation).
+**Comparison:** [interactive search-provider comparison](reports/comparisons/search-research-suite-2026-10-04/results.html) ·
+[JSON](reports/comparisons/search-research-suite-2026-10-04/results.json). Seven research
+workflows, ten providers, three clients, 210 trials; eight providers refreshed on
+October 12 ([notes](docs/evaluations/search-refresh-2026-10-12/README.md)).
 
-### Social-provider comparison
+| Product          | Interface    | Candidate                              | Tasks · trials | Latest run | Report                                                                                                                                         | Setup                                                                         |
+| ---------------- | ------------ | -------------------------------------- | -------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| **Brave Search** | MCP (local)  | `@brave/brave-search-mcp-server@2.1.4` | 7 · 21         | 2026-10-06 | [Report](reports/evaluations/brave-2026-10-06T093106832Z/report.html) · [JSON](reports/evaluations/brave-2026-10-06T093106832Z/results.json)   | [eval.json](.intermesh/evaluations/brave-2026-10-05T104800000Z/eval.json)     |
+| **Exa**          | MCP (remote) | Hosted server                          | 7 · 21         | 2026-10-12 | [Report](reports/evaluations/exa-2026-10-12T181409Z/report.html) · [JSON](reports/evaluations/exa-2026-10-12T181409Z/results.json)             | [eval.json](.intermesh/evaluations/exa-2026-10-04T151004081Z/eval.json)       |
+| **Firecrawl**    | CLI          | `firecrawl-cli@1.25.3`                 | 7 · 21         | 2026-10-12 | [Report](reports/evaluations/firecrawl-2026-10-12T181409Z/report.html) · [JSON](reports/evaluations/firecrawl-2026-10-12T181409Z/results.json) | [eval.json](.intermesh/evaluations/firecrawl-2026-10-05T104800000Z/eval.json) |
+| **Keenable**     | MCP (remote) | Hosted server                          | 7 · 21         | 2026-10-12 | [Report](reports/evaluations/keenable-2026-10-12T181409Z/report.html) · [JSON](reports/evaluations/keenable-2026-10-12T181409Z/results.json)   | [eval.json](.intermesh/evaluations/keenable-2026-10-05T104800000Z/eval.json)  |
+| **Linkup**       | MCP (remote) | Hosted server                          | 7 · 21         | 2026-10-12 | [Report](reports/evaluations/linkup-2026-10-12T181409Z/report.html) · [JSON](reports/evaluations/linkup-2026-10-12T181409Z/results.json)       | [eval.json](.intermesh/evaluations/linkup-2026-10-04T151004081Z/eval.json)    |
+| **Nimble**       | MCP (remote) | Hosted server                          | 7 · 21         | 2026-10-12 | [Report](reports/evaluations/nimble-2026-10-12T181409Z/report.html) · [JSON](reports/evaluations/nimble-2026-10-12T181409Z/results.json)       | [eval.json](.intermesh/evaluations/nimble-2026-10-05T104800000Z/eval.json)    |
+| **Octen**        | MCP (local)  | `octen-mcp@0.6.0`                      | 7 · 21         | 2026-10-06 | [Report](reports/evaluations/octen-2026-10-06T072215170Z/report.html) · [JSON](reports/evaluations/octen-2026-10-06T072215170Z/results.json)   | [eval.json](.intermesh/evaluations/octen-2026-10-05T104800000Z/eval.json)     |
+| **Parallel**     | CLI          | `parallel-web-tools@0.9.3`             | 7 · 21         | 2026-10-12 | [Report](reports/evaluations/parallel-2026-10-12T181409Z/report.html) · [JSON](reports/evaluations/parallel-2026-10-12T181409Z/results.json)   | [eval.json](.intermesh/evaluations/parallel-2026-10-04T151004081Z/eval.json)  |
+| **Tavily**       | CLI          | `tavily-cli@0.1.8`                     | 7 · 21         | 2026-10-12 | [Report](reports/evaluations/tavily-2026-10-12T181409Z/report.html) · [JSON](reports/evaluations/tavily-2026-10-12T181409Z/results.json)       | [eval.json](.intermesh/evaluations/tavily-2026-10-04T151004081Z/eval.json)    |
+| **TinyFish**     | MCP (remote) | Hosted server                          | 7 · 21         | 2026-10-12 | [Report](reports/evaluations/tinyfish-2026-10-12T181409Z/report.html) · [JSON](reports/evaluations/tinyfish-2026-10-12T181409Z/results.json)   | [eval.json](.intermesh/evaluations/tinyfish-2026-10-05T104800000Z/eval.json)  |
 
-[Interactive comparison](https://reports.malmhq.com/evaluations/comparisons/social-research-suite-2026-10-07/results.html) ·
-[JSON](reports/comparisons/social-research-suite-2026-10-07/results.json)
+### Social media data
 
-204 trials: 17 workflows, four providers, three agent clients. Assessments
-include agent self-reviews; independent quote and citation verification is
-pending. Notes: [append](docs/evaluations/social-research-suite-append-2026-10-07.md) ·
-[execution incidents](docs/evaluations/social-research-suite-run-incidents.md).
+**Comparison:** [interactive social-provider comparison](https://reports.malmhq.com/evaluations/comparisons/social-research-suite-2026-10-07/results.html) ·
+[JSON](reports/comparisons/social-research-suite-2026-10-07/results.json). 17 workflows,
+four providers, three clients, 204 trials. Assessments include agent
+self-reviews; independent quote and citation verification is pending
+([append notes](docs/evaluations/social-research-suite-append-2026-10-07.md) ·
+[execution incidents](docs/evaluations/social-research-suite-run-incidents.md)).
 
-| Provider       | Report                                                                                | Results                                                                                 |
-| -------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| ScrapeCreators | [Report](reports/evaluations/scrapecreators-social-2026-10-06T210248368Z/report.html) | [Results](reports/evaluations/scrapecreators-social-2026-10-06T210248368Z/results.json) |
-| SociaVault     | [Report](reports/evaluations/sociavault-social-2026-10-06T221842475Z/report.html)     | [Results](reports/evaluations/sociavault-social-2026-10-06T221842475Z/results.json)     |
-| Social Fetch   | [Report](reports/evaluations/socialfetch-social-2026-10-06T221842467Z/report.html)    | [Results](reports/evaluations/socialfetch-social-2026-10-06T221842467Z/results.json)    |
-| SocialCrawl    | [Report](reports/evaluations/socialcrawl-social-2026-10-06T221842467Z/report.html)    | [Results](reports/evaluations/socialcrawl-social-2026-10-06T221842467Z/results.json)    |
+| Product            | Interface    | Candidate              | Tasks · trials | Latest run | Report                                                                                                                                                                       | Setup                                                                                              |
+| ------------------ | ------------ | ---------------------- | -------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **ScrapeCreators** | MCP (remote) | Hosted server          | 17 · 51        | 2026-10-06 | [Report](reports/evaluations/scrapecreators-social-2026-10-06T210248368Z/report.html) · [JSON](reports/evaluations/scrapecreators-social-2026-10-06T210248368Z/results.json) | [eval.json](.intermesh/evaluations/scrapecreators-social-research-2026-10-05T133928000Z/eval.json) |
+| **Social Fetch**   | MCP (remote) | Hosted server          | 17 · 51        | 2026-10-06 | [Report](reports/evaluations/socialfetch-social-2026-10-06T221842467Z/report.html) · [JSON](reports/evaluations/socialfetch-social-2026-10-06T221842467Z/results.json)       | [eval.json](.intermesh/evaluations/socialfetch-social-research-2026-10-05T133928000Z/eval.json)    |
+| **SocialCrawl**    | MCP (remote) | Hosted server          | 17 · 51        | 2026-10-06 | [Report](reports/evaluations/socialcrawl-social-2026-10-06T221842467Z/report.html) · [JSON](reports/evaluations/socialcrawl-social-2026-10-06T221842467Z/results.json)       | [eval.json](.intermesh/evaluations/socialcrawl-social-research-2026-10-05T133928000Z/eval.json)    |
+| **SociaVault**     | MCP (local)  | `sociavault-mcp@2.0.0` | 17 · 51        | 2026-10-06 | [Report](reports/evaluations/sociavault-social-2026-10-06T221842475Z/report.html) · [JSON](reports/evaluations/sociavault-social-2026-10-06T221842475Z/results.json)         | [eval.json](.intermesh/evaluations/sociavault-social-research-2026-10-05T133928000Z/eval.json)     |
 
-How the social reports were consolidated: [docs/publishing.md](docs/publishing.md#history-social-provider-comparison-consolidation).
+### Developer tools and cloud
 
-### Other products
+| Product       | Interface    | Candidate                     | Tasks · trials | Latest run | Report                                                                                                                                               | Setup                                                                         |
+| ------------- | ------------ | ----------------------------- | -------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| **GitHits**   | CLI          | `githits@0.22.0`              | 25 · 150       | 2026-09-24 | [Report](reports/evaluations/githits-2026-09-24T164115349Z/report.html) · [JSON](reports/evaluations/githits-2026-09-24T164115349Z/results.json)     | [eval.json](.intermesh/evaluations/githits-2026-09-24T164115349Z/eval.json)   |
+| **GitHits**   | MCP (remote) | Hosted server                 | 25 · 150       | 2026-09-24 | [Report](reports/evaluations/githits-2026-09-24T215125218Z/report.html) · [JSON](reports/evaluations/githits-2026-09-24T215125218Z/results.json)     | [eval.json](.intermesh/evaluations/githits-2026-09-24T215125218Z/eval.json)   |
+| **Intermesh** | CLI          | `@malmhq/intermesh-cli@0.4.5` | 3 · 9          | 2026-10-05 | [Report](reports/evaluations/intermesh-2026-10-05T225531352Z/report.html) · [JSON](reports/evaluations/intermesh-2026-10-05T225531352Z/results.json) | [eval.json](.intermesh/evaluations/intermesh-2026-10-05T222926000Z/eval.json) |
+| **Railway**   | CLI          | `@railway/cli@5.62.1`         | 15 · 45        | 2026-10-03 | [Report](reports/evaluations/railway-2026-10-03T110816900Z/report.html) · [JSON](reports/evaluations/railway-2026-10-03T110816900Z/results.json)     | [eval.json](.intermesh/evaluations/railway-2026-10-03T110816900Z/eval.json)   |
+| **Railway**   | MCP (local)  | `@railway/cli@5.62.1`         | 15 · 45        | 2026-10-03 | [Report](reports/evaluations/railway-2026-10-03T113006286Z/report.html) · [JSON](reports/evaluations/railway-2026-10-03T113006286Z/results.json)     | [eval.json](.intermesh/evaluations/railway-2026-10-03T113006286Z/eval.json)   |
+| **Unleash**   | MCP (local)  | `@unleash/mcp@0.4.1`          | 7 · 21         | 2026-09-29 | [Report](reports/evaluations/unleash-2026-09-29T130615831Z/report.html) · [JSON](reports/evaluations/unleash-2026-09-29T130615831Z/results.json)     | [eval.json](.intermesh/evaluations/unleash-2026-09-29T130615831Z/eval.json)   |
 
-| Product       | Interface | Run date   | Report                                                                                                                                                          |
-| ------------- | --------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| BankMCP       | MCP       | 2026-09-30 | [Report](reports/evaluations/bankmcp-2026-09-30T073819133Z/report.html) · [Results](reports/evaluations/bankmcp-2026-09-30T073819133Z/results.json)             |
-| GitHits       | CLI       | 2026-09-24 | [Report](reports/evaluations/githits-2026-09-24T164115349Z/report.html) · [Results](reports/evaluations/githits-2026-09-24T164115349Z/results.json)             |
-| GitHits       | MCP       | 2026-09-24 | [Report](reports/evaluations/githits-2026-09-24T215125218Z/report.html) · [Results](reports/evaluations/githits-2026-09-24T215125218Z/results.json)             |
-| Intermesh     | CLI       | 2026-10-05 | [Report](reports/evaluations/intermesh-2026-10-05T225531352Z/report.html) · [Results](reports/evaluations/intermesh-2026-10-05T225531352Z/results.json)         |
-| Invoice Ninja | MCP       | 2026-10-22 | [Report](reports/evaluations/invoice-ninja-2026-10-22T104249429Z/report.html) · [Results](reports/evaluations/invoice-ninja-2026-10-22T104249429Z/results.json) |
-| Metabase      | MCP       | 2026-09-26 | [Report](reports/evaluations/metabase-2026-09-26T164619891Z/report.html) · [Results](reports/evaluations/metabase-2026-09-26T164619891Z/results.json)           |
-| Railway       | CLI       | 2026-10-03 | [Report](reports/evaluations/railway-2026-10-03T110816900Z/report.html) · [Results](reports/evaluations/railway-2026-10-03T110816900Z/results.json)             |
-| Railway       | MCP       | 2026-10-03 | [Report](reports/evaluations/railway-2026-10-03T113006286Z/report.html) · [Results](reports/evaluations/railway-2026-10-03T113006286Z/results.json)             |
-| Sure          | MCP       | 2026-10-06 | [Report](reports/evaluations/sure-2026-10-06T111439444Z/report.html) · [Results](reports/evaluations/sure-2026-10-06T111439444Z/results.json)                   |
-| Twenty        | MCP       | 2026-09-25 | [Report](reports/evaluations/twenty-2026-09-25T202025672Z/report.html) · [Results](reports/evaluations/twenty-2026-09-25T202025672Z/results.json)               |
-| Unleash       | MCP       | 2026-09-29 | [Report](reports/evaluations/unleash-2026-09-29T130615831Z/report.html) · [Results](reports/evaluations/unleash-2026-09-29T130615831Z/results.json)             |
-| Zoho Invoice  | MCP       | 2026-10-22 | [Report](reports/evaluations/zoho-invoice-2026-10-22T105437684Z/report.html) · [Results](reports/evaluations/zoho-invoice-2026-10-22T105437684Z/results.json)   |
+### Business apps: CRM, analytics, invoicing
 
-Earlier runs for the same products remain in [`reports/evaluations/`](reports/evaluations/)
-and are listed in [`catalog.json`](reports/evaluations/catalog.json).
+| Product           | Interface    | Candidate     | Tasks · trials | Latest run | Report                                                                                                                                                       | Setup                                                                             |
+| ----------------- | ------------ | ------------- | -------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| **Invoice Ninja** | MCP (remote) | Hosted server | 8 · 16         | 2026-10-22 | [Report](reports/evaluations/invoice-ninja-2026-10-22T104249429Z/report.html) · [JSON](reports/evaluations/invoice-ninja-2026-10-22T104249429Z/results.json) | [eval.json](.intermesh/evaluations/invoice-ninja-2026-10-21T200000000Z/eval.json) |
+| **Metabase**      | MCP (remote) | Hosted server | 10 · 90        | 2026-09-26 | [Report](reports/evaluations/metabase-2026-09-26T164619891Z/report.html) · [JSON](reports/evaluations/metabase-2026-09-26T164619891Z/results.json)           | [eval.json](.intermesh/evaluations/metabase-2026-09-26T164619891Z/eval.json)      |
+| **Twenty**        | MCP (remote) | Hosted server | 6 · 54         | 2026-09-25 | [Report](reports/evaluations/twenty-2026-09-25T202025672Z/report.html) · [JSON](reports/evaluations/twenty-2026-09-25T202025672Z/results.json)               | [eval.json](.intermesh/evaluations/twenty-2026-09-25T202025672Z/eval.json)        |
+| **Zoho Invoice**  | MCP (remote) | Hosted server | 8 · 16         | 2026-10-22 | [Report](reports/evaluations/zoho-invoice-2026-10-22T105437684Z/report.html) · [JSON](reports/evaluations/zoho-invoice-2026-10-22T105437684Z/results.json)   | [eval.json](.intermesh/evaluations/zoho-invoice-2026-10-21T200000000Z/eval.json)  |
+
+### Banking and personal finance
+
+| Product     | Interface    | Candidate         | Tasks · trials | Latest run | Report                                                                                                                                           | Setup                                                                       |
+| ----------- | ------------ | ----------------- | -------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| **BankMCP** | MCP (local)  | `bankmcp@f28fac6` | 10 · 30        | 2026-09-30 | [Report](reports/evaluations/bankmcp-2026-09-30T073819133Z/report.html) · [JSON](reports/evaluations/bankmcp-2026-09-30T073819133Z/results.json) | [eval.json](.intermesh/evaluations/bankmcp-2026-09-30T073819133Z/eval.json) |
+| **Sure**    | MCP (remote) | Hosted server     | 9 · 36         | 2026-10-06 | [Report](reports/evaluations/sure-2026-10-06T111439444Z/report.html) · [JSON](reports/evaluations/sure-2026-10-06T111439444Z/results.json)       | [eval.json](.intermesh/evaluations/sure-2026-10-05T154418000Z/eval.json)    |
+
+<details>
+<summary>Earlier runs</summary>
+
+Kept as historical evidence; the tables above link each product's latest run.
+All runs are indexed in [`catalog.json`](reports/evaluations/catalog.json).
+
+- Exa MCP (remote), 2026-10-04: [report](reports/evaluations/exa-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/exa-2026-10-04T151004081Z/results.json)
+- Firecrawl CLI, 2026-10-05: [report](reports/evaluations/firecrawl-2026-10-05T122734869Z/report.html) · [JSON](reports/evaluations/firecrawl-2026-10-05T122734869Z/results.json)
+- Keenable MCP (remote), 2026-10-05: [report](reports/evaluations/keenable-2026-10-05T122731794Z/report.html) · [JSON](reports/evaluations/keenable-2026-10-05T122731794Z/results.json)
+- Linkup MCP (remote), 2026-10-04: [report](reports/evaluations/linkup-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/linkup-2026-10-04T151004081Z/results.json)
+- Metabase MCP (remote), 2026-09-26: [report](reports/evaluations/metabase-2026-09-26T142452337Z/report.html) · [JSON](reports/evaluations/metabase-2026-09-26T142452337Z/results.json)
+- Nimble MCP (remote), 2026-10-06: [report](reports/evaluations/nimble-2026-10-06T072156548Z/report.html) · [JSON](reports/evaluations/nimble-2026-10-06T072156548Z/results.json)
+- Parallel CLI, 2026-10-04: [report](reports/evaluations/parallel-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/parallel-2026-10-04T151004081Z/results.json)
+- Tavily CLI, 2026-09-29: [report](reports/evaluations/tavily-2026-09-29T125046335Z/report.html) · [JSON](reports/evaluations/tavily-2026-09-29T125046335Z/results.json)
+- Tavily CLI, 2026-09-29: [report](reports/evaluations/tavily-2026-09-29T133959819Z/report.html) · [JSON](reports/evaluations/tavily-2026-09-29T133959819Z/results.json)
+- Tavily CLI, 2026-10-04: [report](reports/evaluations/tavily-2026-10-04T151004081Z/report.html) · [JSON](reports/evaluations/tavily-2026-10-04T151004081Z/results.json)
+- TinyFish MCP (remote), 2026-10-05: [report](reports/evaluations/tinyfish-2026-10-05T122731796Z/report.html) · [JSON](reports/evaluations/tinyfish-2026-10-05T122731796Z/results.json)
+- Twenty MCP (remote), 2026-09-25: [report](reports/evaluations/twenty-2026-09-25T160039212Z/report.html) · [JSON](reports/evaluations/twenty-2026-09-25T160039212Z/results.json)
+
+</details>
+
+Setups for Cloudflare, GitHub CLI and You.com are in
+[`.intermesh/evaluations/`](.intermesh/evaluations/); their reports are not
+published yet. Want another product evaluated?
+[Request it](https://github.com/themalmicompany/agent-experience-evals/issues/new?template=evaluation.yml).
 
 ## Quick start
 
