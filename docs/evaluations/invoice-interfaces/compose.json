@@ -1,0 +1,84 @@
+{
+  "name": "invoice-interface-eval",
+  "services": {
+    "app": {
+      "image": "invoiceninja/invoiceninja-debian@sha256:2a20a8a526bdf9be602c1f5f1a66206ad80914972a62bd9d683f7cecfd4f34db",
+      "env_file": [".env"],
+      "volumes": [
+        "app_public:/var/www/html/public",
+        "app_storage:/var/www/html/storage"
+      ],
+      "depends_on": {
+        "mysql": {
+          "condition": "service_healthy"
+        },
+        "redis": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "nginx": {
+      "image": "nginx@sha256:892bb2152464f0c5d8972593a5f5afaf8054552580b699d95f8ff4af08c2d33d",
+      "ports": ["127.0.0.1:18012:80"],
+      "volumes": [
+        "./nginx:/etc/nginx/conf.d:ro",
+        "app_public:/var/www/html/public:ro",
+        "app_storage:/var/www/html/storage:ro"
+      ],
+      "depends_on": {
+        "app": {
+          "condition": "service_healthy"
+        }
+      }
+    },
+    "mysql": {
+      "image": "mysql@sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364",
+      "environment": {
+        "MYSQL_DATABASE": "${DB_DATABASE}",
+        "MYSQL_USER": "${DB_USERNAME}",
+        "MYSQL_PASSWORD": "${DB_PASSWORD}",
+        "MYSQL_ROOT_PASSWORD": "${DB_ROOT_PASSWORD}"
+      },
+      "volumes": ["mysql_data:/var/lib/mysql"],
+      "healthcheck": {
+        "test": ["CMD", "mysqladmin", "ping", "-h", "localhost"],
+        "interval": "5s",
+        "timeout": "5s",
+        "retries": 30
+      }
+    },
+    "redis": {
+      "image": "redis@sha256:3811787313eba226a2ef38658c6ccb91cd5e110edc89c37767de373120a0e5a0",
+      "volumes": ["redis_data:/data"],
+      "healthcheck": {
+        "test": ["CMD", "redis-cli", "ping"],
+        "interval": "5s",
+        "retries": 10
+      }
+    },
+    "mcp": {
+      "image": "invoice-eval-dss:f822b554c526",
+      "environment": {
+        "INVOICE_NINJA_URL": "http://nginx",
+        "INSTANZ_KONFIG": "/app/instanz.yaml",
+        "TZ": "UTC",
+        "INVOICE_NINJA_API_TOKEN": "${INVOICE_NINJA_API_TOKEN}",
+        "MCP_TOKEN_INTERMESH": "${MCP_TOKEN_INTERMESH}"
+      },
+      "volumes": ["./instanz.yaml:/app/instanz.yaml:ro", "mcp_data:/data"],
+      "ports": ["127.0.0.1:18539:8539"],
+      "depends_on": {
+        "nginx": {
+          "condition": "service_started"
+        }
+      }
+    }
+  },
+  "volumes": {
+    "app_public": {},
+    "app_storage": {},
+    "mysql_data": {},
+    "redis_data": {},
+    "mcp_data": {}
+  }
+}

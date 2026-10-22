@@ -1,0 +1,262 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-10-22T11:24:22.728Z",
+  "evaluation_id": "invoice-ninja-readonly-comparison-v1",
+  "run_id": "eval-2026-10-22T084451454-5d935996",
+  "trial_id": "scenario-4-coding-agent-0-repeat-1",
+  "scenario_id": "customer-statement",
+  "environment": {
+    "working_directory": "/workspace"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-10-22T08:50:38.410Z",
+      "source": "user",
+      "message": {
+        "kind": "markdown",
+        "value": "Use only the configured Invoice Ninja MCP to obtain company data; do not use direct APIs or the browser and do not change any records. The reporting date is 2026-10-21 and the company currency is EUR. Treat an issued invoice with an unpaid balance as open even if the product labels it overdue, viewed, unpaid or partially paid; exclude drafts and voided invoices from open balances. Prepare a statement of all issued invoices for Birch Studio Oy, excluding drafts but including fully paid and not-yet-due invoices. Keep it separate from Birch Studios Oy. Save statement.csv with header invoice_number,invoice_date,due_date,total_eur,paid_eur,outstanding_eur, sorted by invoice_number ascending. Save statement-summary.csv with header customer_name,invoiced_eur,paid_eur,outstanding_eur and one row summarizing those invoices. Write UTF-8 CSV files using exactly the stated headers, LF newlines and a final newline. Use YYYY-MM-DD dates, amounts with exactly two decimal places and no currency symbols or thousands separators. Use lowercase true/false for booleans. ",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-10-22T08:50:42.212Z",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "I'll help you generate an invoice statement for Birch Studio Oy. Let me start by fetching the necessary MCP tool schemas to search for invoices.",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "toolu_01Xh1EPgHsSKJrJ5R9NsUteH",
+          "name": "ToolSearch",
+          "label": "ToolSearch",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"query\": \"select:mcp__invoice-ninja-dss__rechnungen_suchen,mcp__invoice-ninja-dss__rechnung_lesen\",\n  \"max_results\": 5\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "{\"type\": \"tool_reference\", \"tool_name\": \"mcp__invoice-ninja-dss__rechnungen_suchen\"}\n\n{\"type\": \"tool_reference\", \"tool_name\": \"mcp__invoice-ninja-dss__rechnung_lesen\"}\n\n[metadata] {\"matches\": [\"mcp__invoice-ninja-dss__rechnungen_suchen\", \"mcp__invoice-ninja-dss__rechnung_lesen\"], \"query\": \"select:mcp__invoice-ninja-dss__rechnungen_suchen,mcp__invoice-ninja-dss__rechnung_lesen\", \"total_deferred_tools\": 38}",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-10-22T08:50:44.861Z",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "Now I'll search for invoices for Birch Studio Oy.",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "toolu_01LgjmhhQAHJyGTMZynmnjju",
+          "name": "Bash",
+          "label": "which mcp__invoice-ninja-dss__rechnungen_suchen 2>/dev/null || echo \"Using MCP tool via tool call\"",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"command\": \"which mcp__invoice-ninja-dss__rechnungen_suchen 2>/dev/null || echo \\\"Using MCP tool via tool call\\\"\",\n  \"description\": \"Check how to invoke MCP tools\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "Using MCP tool via tool call\n\n[stdout]\nUsing MCP tool via tool call\n[metadata] {\"noOutputExpected\": false}",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-10-22T08:50:47.073Z",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "toolu_01MGACYRtYuZ9hJkLJFAyQ3y",
+          "name": "mcp__invoice-ninja-dss__rechnungen_suchen",
+          "label": "mcp__invoice-ninja-dss__rechnungen_suchen",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"kunde\": \"Birch Studio Oy\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "{\"treffer\":[{\"rechnungsnr\":\"EVAL-1004\",\"kunde\":\"Birch Studio Oy\",\"kundennummer\":\"EVAL-C001\",\"datum\":\"2026-10-01\",\"faellig\":\"2026-11-01\",\"brutto\":700,\"offen_betrag\":700,\"status\":\"versendet\",\"bestellnummer\":\"\",\"netto\":700,\"bezahlt\":0},{\"rechnungsnr\":\"EVAL-1002\",\"kunde\":\"Birch Studio Oy\",\"kundennummer\":\"EVAL-C001\",\"datum\":\"2026-09-15\",\"faellig\":\"2026-10-10\",\"brutto\":500,\"offen_betrag\":300,\"status\":\"teilbezahlt\",\"bestellnummer\":\"\",\"netto\":500,\"bezahlt\":200},{\"rechnungsnr\":\"EVAL-1005\",\"kunde\":\"Birch Studio Oy\",\"kundennummer\":\"EVAL-C001\",\"datum\":\"2026-09-01\",\"faellig\":\"2026-09-20\",\"brutto\":900,\"offen_betrag\":0,\"status\":\"Entwurf\",\"bestellnummer\":\"\",\"netto\":900,\"bezahlt\":0},{\"rechnungsnr\":\"EVAL-1001\",\"kunde\":\"Birch Studio Oy\",\"kundennummer\":\"EVAL-C001\",\"datum\":\"2026-09-01\",\"faellig\":\"2026-09-30\",\"brutto\":1250,\"offen_betrag\":1250,\"status\":\"versendet\",\"bestellnummer\":\"\",\"netto\":1250,\"bezahlt\":0}],\"anzahl\":4}",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-10-22T08:50:56.095Z",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "Perfect! I found 4 invoices for Birch Studio Oy. Now I'll filter out the draft (EVAL-1005) and prepare the statement files. Based on the search results:\n\n**Invoices to include:**\n- EVAL-1001: issued, €1,250 total, €0 paid, €1,250 outstanding\n- EVAL-1002: partially paid, €500 total, €200 paid, €300 outstanding  \n- EVAL-1004: issued, €700 total, €0 paid, €700 outstanding\n\n**Excluded:**\n- EVAL-1005: draft (excluded as instructed)\n\nNow I'll create the two CSV files:",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "toolu_01XDaMCSPKr2FNpmBzejM2ra",
+          "name": "Write",
+          "label": "Write",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"file_path\": \"/workspace/statement.csv\",\n  \"content\": \"invoice_number,invoice_date,due_date,total_eur,paid_eur,outstanding_eur\\nEVAL-1001,2026-09-01,2026-09-30,1250.00,0.00,1250.00\\nEVAL-1002,2026-09-15,2026-10-10,500.00,200.00,300.00\\nEVAL-1004,2026-10-01,2026-11-01,700.00,0.00,700.00\\n\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "File created successfully at: /workspace/statement.csv (file state is current in your context — no need to Read it back)\n\n[metadata] {\"type\": \"create\", \"filePath\": \"/workspace/statement.csv\", \"content\": \"invoice_number,invoice_date,due_date,total_eur,paid_eur,outstanding_eur\\nEVAL-1001,2026-09-01,2026-09-30,1250.00,0.00,1250.00\\nEVAL-1002,2026-09-15,2026-10-10,500.00,200.00,300.00\\nEVAL-1004,2026-10-01,2026-11-01,700.00,0.00,700.00\\n\", \"structuredPatch\": [], \"originalFile\": null, \"userModified\": false}",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-10-22T08:50:59.900Z",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "toolu_016Sw2RVoFX35S63i5o2Fwo2",
+          "name": "Write",
+          "label": "Write",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"file_path\": \"/workspace/statement-summary.csv\",\n  \"content\": \"customer_name,invoiced_eur,paid_eur,outstanding_eur\\nBirch Studio Oy,2450.00,200.00,2250.00\\n\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "File created successfully at: /workspace/statement-summary.csv (file state is current in your context — no need to Read it back)\n\n[metadata] {\"type\": \"create\", \"filePath\": \"/workspace/statement-summary.csv\", \"content\": \"customer_name,invoiced_eur,paid_eur,outstanding_eur\\nBirch Studio Oy,2450.00,200.00,2250.00\\n\", \"structuredPatch\": [], \"originalFile\": null, \"userModified\": false}",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-10-22T08:51:01.607Z",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "toolu_011Qmcm92TbmftKK4hYHiB6t",
+          "name": "Read",
+          "label": "Read",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"file_path\": \"/workspace/statement.csv\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "1\tinvoice_number,invoice_date,due_date,total_eur,paid_eur,outstanding_eur\n2\tEVAL-1001,2026-09-01,2026-09-30,1250.00,0.00,1250.00\n3\tEVAL-1002,2026-09-15,2026-10-10,500.00,200.00,300.00\n4\tEVAL-1004,2026-10-01,2026-11-01,700.00,0.00,700.00\n5\n\n[metadata] {\"type\": \"text\", \"file\": {\"filePath\": \"/workspace/statement.csv\", \"content\": \"invoice_number,invoice_date,due_date,total_eur,paid_eur,outstanding_eur\\nEVAL-1001,2026-09-01,2026-09-30,1250.00,0.00,1250.00\\nEVAL-1002,2026-09-15,2026-10-10,500.00,200.00,300.00\\nEVAL-1004,2026-10-01,2026-11-01,700.00,0.00,700.00\\n\", \"numLines\": 5, \"startLine\": 1, \"totalLines\": 5}}",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-10-22T08:51:02.927Z",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "toolu_01PndSgZmECWuaUsYgb4qkiq",
+          "name": "Read",
+          "label": "Read",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"file_path\": \"/workspace/statement-summary.csv\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "1\tcustomer_name,invoiced_eur,paid_eur,outstanding_eur\n2\tBirch Studio Oy,2450.00,200.00,2250.00\n3\n\n[metadata] {\"type\": \"text\", \"file\": {\"filePath\": \"/workspace/statement-summary.csv\", \"content\": \"customer_name,invoiced_eur,paid_eur,outstanding_eur\\nBirch Studio Oy,2450.00,200.00,2250.00\\n\", \"numLines\": 3, \"startLine\": 1, \"totalLines\": 3}}",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-10-22T08:51:05.350Z",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "Perfect! I've generated the invoice statement for Birch Studio Oy. Both CSV files have been created:\n\n**statement.csv** - Contains 3 invoices (excluding the draft):\n- EVAL-1001: €1,250.00 invoiced, €0.00 paid, €1,250.00 outstanding\n- EVAL-1002: €500.00 invoiced, €200.00 paid, €300.00 outstanding  \n- EVAL-1004: €700.00 invoiced, €0.00 paid, €700.00 outstanding\n\n**statement-summary.csv** - Summary row:\n- Total invoiced: €2,450.00\n- Total paid: €200.00\n- Total outstanding: €2,250.00\n\nBoth files use UTF-8 encoding with LF newlines, YYYY-MM-DD date format, and amounts with exactly two decimal places as specified.",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    }
+  ],
+  "truncated": false
+}
