@@ -1,229 +1,158 @@
-# Agent Experience Evals
+![Agents are users too. Open evaluations of the CLIs and MCP servers they use.](docs/assets/banner.png)
 
-Agent Experience Evals is a public corpus of reproducible evaluations for the
-CLI and MCP interfaces agents use. It uses Intermesh to run realistic tasks and
-commits the final, reviewable Intermesh reports for completed evaluations.
+<p align="center">
+  <a href="https://github.com/themalmicompany/agent-experience-evals/actions/workflows/quality.yml"><img alt="Quality checks" src="https://img.shields.io/github/actions/workflow/status/themalmicompany/agent-experience-evals/quality.yml?branch=main&style=flat-square&label=checks&labelColor=2D2D2D&logo=githubactions&logoColor=white"></a>
+  <a href="LICENSE"><img alt="License Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-B74747?style=flat-square&labelColor=2D2D2D"></a>
+  <img alt="Runtime Node 22 or newer" src="https://img.shields.io/badge/runtime-Node%20%E2%89%A522-3E8B61?style=flat-square&labelColor=2D2D2D&logo=nodedotjs&logoColor=white">
+  <a href="https://www.npmjs.com/package/@malmhq/intermesh-cli"><img alt="Intermesh CLI 0.4.5" src="https://img.shields.io/badge/intermesh--cli-0.4.5-9453B8?style=flat-square&labelColor=2D2D2D&logo=npm&logoColor=white"></a>
+</p>
 
-## Source of truth
+<p align="center">
+  <a href="#published-evaluations">Results</a> /
+  <a href="https://github.com/themalmicompany/agent-experience-evals/issues/new?template=evaluation.yml">Request an evaluation</a> /
+  <a href="CONTRIBUTING.md">Contribute</a> /
+  <a href="https://github.com/themalmicompany/intermesh">Intermesh</a>
+</p>
 
-Every authored evaluation lives in:
+---
 
-```text
-.intermesh/evaluations/<evaluation-name>/eval.json
-```
+Agent Experience Evals is a public corpus of reproducible evaluations of the
+CLI and MCP interfaces that coding agents use. Each evaluation runs realistic
+tasks through real agent clients with [Intermesh](https://github.com/themalmicompany/intermesh)
+and publishes the reviewed report, including per-trial traces.
 
-`eval.json` is validated and executed by Intermesh. Reports are evidence of a
-completed run, never evaluation input.
+## How it works
 
-Raw Intermesh evidence, credentials, workspace state, and private per-trial artifacts
-remain private under `INTERMESH_HOME` (normally `~/.intermesh`) and must never
-be committed.
+| Stage   | Location                                            | What it is                                                                 |
+| ------- | --------------------------------------------------- | -------------------------------------------------------------------------- |
+| Author  | `.intermesh/evaluations/<product>-<UTC timestamp>/` | `eval.json` (the only evaluation contract) plus its inputs and setup notes |
+| Run     | `~/.intermesh` (private, never committed)           | Raw evidence, credentials, workspace state                                 |
+| Publish | `reports/evaluations/<product>-<UTC timestamp>/`    | Reviewed native export: `results.json`, `report.html`, `traces/*.json`     |
+| Compare | `reports/comparisons/<name>/`                       | Derived cross-provider views that cite their source runs                   |
+| Index   | `reports/evaluations/catalog.json`                  | Generated run-history index of every published report                      |
 
-## Folder names
+Reports are evidence of a completed run, never evaluation input. Published
+results are never edited; a correction is a new run.
 
-Use `<product>-<UTC timestamp>` for evaluation setup and report folders, for
-example `tavily-2026-10-04T151004081Z`. Keep workload names, versions and
-CLI/MCP details in the evaluation description, not the folder name.
+## Published evaluations
 
-Use the saved run timestamp when a report exists. Otherwise, use the setup
-timestamp recorded in local setup metadata or its first Git commit. A later
-run gets its own report timestamp. Existing
-internal evaluation IDs and run IDs remain unchanged so historical evidence
-and runtime records stay connected.
+### Search-provider comparison
 
-## Development
+[Interactive comparison](reports/comparisons/search-research-suite-2026-10-04/results.html) ·
+[JSON](reports/comparisons/search-research-suite-2026-10-04/results.json)
 
-This repository uses Node.js 22 or newer and pnpm 11.21.0.
+210 trials: seven research workflows, ten search providers, three agent
+clients. One current report per provider; eight were refreshed on October 12
+([refresh notes](docs/evaluations/search-refresh-2026-10-12/README.md)).
+
+| Provider  | Report                                                                 | Results                                                                  | Setup                                                                         |
+| --------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Tavily    | [Report](reports/evaluations/tavily-2026-10-12T181409Z/report.html)    | [Results](reports/evaluations/tavily-2026-10-12T181409Z/results.json)    | [eval.json](.intermesh/evaluations/tavily-2026-10-04T151004081Z/eval.json)    |
+| Parallel  | [Report](reports/evaluations/parallel-2026-10-12T181409Z/report.html)  | [Results](reports/evaluations/parallel-2026-10-12T181409Z/results.json)  | [eval.json](.intermesh/evaluations/parallel-2026-10-04T151004081Z/eval.json)  |
+| Exa       | [Report](reports/evaluations/exa-2026-10-12T181409Z/report.html)       | [Results](reports/evaluations/exa-2026-10-12T181409Z/results.json)       | [eval.json](.intermesh/evaluations/exa-2026-10-04T151004081Z/eval.json)       |
+| Linkup    | [Report](reports/evaluations/linkup-2026-10-12T181409Z/report.html)    | [Results](reports/evaluations/linkup-2026-10-12T181409Z/results.json)    | [eval.json](.intermesh/evaluations/linkup-2026-10-04T151004081Z/eval.json)    |
+| Firecrawl | [Report](reports/evaluations/firecrawl-2026-10-12T181409Z/report.html) | [Results](reports/evaluations/firecrawl-2026-10-12T181409Z/results.json) | [eval.json](.intermesh/evaluations/firecrawl-2026-10-05T104800000Z/eval.json) |
+| Keenable  | [Report](reports/evaluations/keenable-2026-10-12T181409Z/report.html)  | [Results](reports/evaluations/keenable-2026-10-12T181409Z/results.json)  | [eval.json](.intermesh/evaluations/keenable-2026-10-05T104800000Z/eval.json)  |
+| TinyFish  | [Report](reports/evaluations/tinyfish-2026-10-12T181409Z/report.html)  | [Results](reports/evaluations/tinyfish-2026-10-12T181409Z/results.json)  | [eval.json](.intermesh/evaluations/tinyfish-2026-10-05T104800000Z/eval.json)  |
+| Brave     | [Report](reports/evaluations/brave-2026-10-06T093106832Z/report.html)  | [Results](reports/evaluations/brave-2026-10-06T093106832Z/results.json)  | [eval.json](.intermesh/evaluations/brave-2026-10-05T104800000Z/eval.json)     |
+| Octen     | [Report](reports/evaluations/octen-2026-10-06T072215170Z/report.html)  | [Results](reports/evaluations/octen-2026-10-06T072215170Z/results.json)  | [eval.json](.intermesh/evaluations/octen-2026-10-05T104800000Z/eval.json)     |
+| Nimble    | [Report](reports/evaluations/nimble-2026-10-12T181409Z/report.html)    | [Results](reports/evaluations/nimble-2026-10-12T181409Z/results.json)    | [eval.json](.intermesh/evaluations/nimble-2026-10-05T104800000Z/eval.json)    |
+
+How the comparison was assembled: [docs/publishing.md](docs/publishing.md#history-search-provider-comparison-consolidation).
+
+### Social-provider comparison
+
+[Interactive comparison](https://reports.malmhq.com/evaluations/comparisons/social-research-suite-2026-10-07/results.html) ·
+[JSON](reports/comparisons/social-research-suite-2026-10-07/results.json)
+
+204 trials: 17 workflows, four providers, three agent clients. Assessments
+include agent self-reviews; independent quote and citation verification is
+pending. Notes: [append](docs/evaluations/social-research-suite-append-2026-10-07.md) ·
+[execution incidents](docs/evaluations/social-research-suite-run-incidents.md).
+
+| Provider       | Report                                                                                | Results                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| ScrapeCreators | [Report](reports/evaluations/scrapecreators-social-2026-10-06T210248368Z/report.html) | [Results](reports/evaluations/scrapecreators-social-2026-10-06T210248368Z/results.json) |
+| SociaVault     | [Report](reports/evaluations/sociavault-social-2026-10-06T221842475Z/report.html)     | [Results](reports/evaluations/sociavault-social-2026-10-06T221842475Z/results.json)     |
+| Social Fetch   | [Report](reports/evaluations/socialfetch-social-2026-10-06T221842467Z/report.html)    | [Results](reports/evaluations/socialfetch-social-2026-10-06T221842467Z/results.json)    |
+| SocialCrawl    | [Report](reports/evaluations/socialcrawl-social-2026-10-06T221842467Z/report.html)    | [Results](reports/evaluations/socialcrawl-social-2026-10-06T221842467Z/results.json)    |
+
+How the social reports were consolidated: [docs/publishing.md](docs/publishing.md#history-social-provider-comparison-consolidation).
+
+### Other products
+
+| Product       | Interface | Run date   | Report                                                                                                                                                          |
+| ------------- | --------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BankMCP       | MCP       | 2026-09-30 | [Report](reports/evaluations/bankmcp-2026-09-30T073819133Z/report.html) · [Results](reports/evaluations/bankmcp-2026-09-30T073819133Z/results.json)             |
+| GitHits       | CLI       | 2026-09-24 | [Report](reports/evaluations/githits-2026-09-24T164115349Z/report.html) · [Results](reports/evaluations/githits-2026-09-24T164115349Z/results.json)             |
+| GitHits       | MCP       | 2026-09-24 | [Report](reports/evaluations/githits-2026-09-24T215125218Z/report.html) · [Results](reports/evaluations/githits-2026-09-24T215125218Z/results.json)             |
+| Intermesh     | CLI       | 2026-10-05 | [Report](reports/evaluations/intermesh-2026-10-05T225531352Z/report.html) · [Results](reports/evaluations/intermesh-2026-10-05T225531352Z/results.json)         |
+| Invoice Ninja | MCP       | 2026-10-22 | [Report](reports/evaluations/invoice-ninja-2026-10-22T104249429Z/report.html) · [Results](reports/evaluations/invoice-ninja-2026-10-22T104249429Z/results.json) |
+| Metabase      | MCP       | 2026-09-26 | [Report](reports/evaluations/metabase-2026-09-26T164619891Z/report.html) · [Results](reports/evaluations/metabase-2026-09-26T164619891Z/results.json)           |
+| Railway       | CLI       | 2026-10-03 | [Report](reports/evaluations/railway-2026-10-03T110816900Z/report.html) · [Results](reports/evaluations/railway-2026-10-03T110816900Z/results.json)             |
+| Railway       | MCP       | 2026-10-03 | [Report](reports/evaluations/railway-2026-10-03T113006286Z/report.html) · [Results](reports/evaluations/railway-2026-10-03T113006286Z/results.json)             |
+| Sure          | MCP       | 2026-10-06 | [Report](reports/evaluations/sure-2026-10-06T111439444Z/report.html) · [Results](reports/evaluations/sure-2026-10-06T111439444Z/results.json)                   |
+| Twenty        | MCP       | 2026-09-25 | [Report](reports/evaluations/twenty-2026-09-25T202025672Z/report.html) · [Results](reports/evaluations/twenty-2026-09-25T202025672Z/results.json)               |
+| Unleash       | MCP       | 2026-09-29 | [Report](reports/evaluations/unleash-2026-09-29T130615831Z/report.html) · [Results](reports/evaluations/unleash-2026-09-29T130615831Z/results.json)             |
+| Zoho Invoice  | MCP       | 2026-10-22 | [Report](reports/evaluations/zoho-invoice-2026-10-22T105437684Z/report.html) · [Results](reports/evaluations/zoho-invoice-2026-10-22T105437684Z/results.json)   |
+
+Earlier runs for the same products remain in [`reports/evaluations/`](reports/evaluations/)
+and are listed in [`catalog.json`](reports/evaluations/catalog.json).
+
+## Quick start
+
+Requires Node.js 22+ and pnpm 11.21.0.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm check
+pnpm check          # lint, format, typecheck, tests, report validation
+pnpm eval:validate  # validate every eval.json with the pinned Intermesh CLI
 ```
 
-To validate authored configurations against the exact registry-published
-Intermesh CLI pinned in `package.json`, run:
+Run an evaluation (on an authorized machine, with credentials outside Git):
 
 ```sh
-pnpm eval:validate
-```
-
-The current pin is `@malmhq/intermesh-cli@0.4.5`. Evaluation execution and
-configuration validation are deliberately manual; they do not run in CI. To
-run an evaluation after validating it, use the same pinned CLI:
-
-```sh
+pnpm exec inter --project-dir . eval setup <evaluation-name> --check-only
+pnpm exec inter --project-dir . eval setup <evaluation-name>
 pnpm exec inter --project-dir . eval run <evaluation-name>
-```
-
-## Saving results
-
-For every completed evaluation, commit the public bundle generated by
-Intermesh under `reports/evaluations/<run-folder>/`:
-
-```text
-results.json
-report.html
-traces/<trial-id>.json  # only when declared available in results.json
-```
-
-Export a native public bundle into its `<run-id>` folder:
-
-```sh
 pnpm exec inter --project-dir . eval results <evaluation-name> --run <run-id> --export reports/evaluations
 ```
 
-Do not transform exports or commit raw `trajectory.json`, `logs.jsonl`,
-credentials, or private workspace artifacts. Review the run and its public
-traces before committing them.
+CI validates every `eval.json` without credentials but never prepares or runs
+an evaluation; execution is always manual. The full authoring, review, and
+export workflow is in
+[CONTRIBUTING.md](CONTRIBUTING.md#contribute-an-executable-case).
 
-The October 2026 historical backfill updates the ten existing report folders
-in place without running or grading evaluations again. It preserves all 609
-attempts, result classifications, scores, and original HTML bytes (renamed to
-`report.html`). Identity comes from reviewed evaluation configurations; task
-text was checked against every retained HTML attempt. Four runs include 418
-native public traces. The remaining 191 attempts declare their native traces
-unavailable; any traces already visible in the original HTML remain there.
-This is a one-off artifact migration, not a legacy compatibility mode in the
-CLI. Future reports use native exports directly.
+## Repository layout
 
-Combined comparisons belong under `reports/comparisons/`. They identify their
-source runs and are distinct from the original Intermesh report pairs above.
-
-## Evaluation catalog
-
-`reports/evaluations/catalog.json` is the generated directory and run-history
-index for all published reports. It contains identities, interfaces, versions,
-dates, outcome summaries and result paths, without trials, feedback or traces.
-After changing published results, run `pnpm reports:catalog` and commit the
-updated catalog. `pnpm reports:validate` checks it against the saved results.
-Do not edit it manually.
-
-The publisher regenerates and uploads the catalog after all report artifacts
-have uploaded successfully, before removing stale artifacts. An upload failure
-before that step leaves the previous remote catalog available. Catalog responses
-have a 60-second cache lifetime. The website loads full results and traces only
-when requested. Publish this catalog before deploying its website reader.
-
-## Mirroring reports to object storage
-
-The `Publish reports` GitHub Actions workflow mirrors the current contents of
-`reports/evaluations/` and `reports/comparisons/` whenever either directory changes
-on `main`. It uploads the manifest, HTML, and every declared public trace for each
-evaluation. Comparison bundles publish `results.html`, `results.json`, and any
-`model-costs.json`, `api-costs.json`, or `costs.csv` alongside them. Unexpected
-files are rejected before publication. Comparisons are separate from the
-evaluation catalog. Edits
-overwrite the corresponding
-object keys, and removing a report or artifact from Git removes its object on
-the next run. The workflow can also be started manually from the `main`
-branch to reconcile the full mirror.
-
-The publisher checks the bundle's file inventory and linked identities, not
-the complete result/trace payload schemas or arbitrary secret values. Those
-contracts remain owned by Intermesh and the landing application; public
-exports still require review before committing.
-
-Configure these repository variables and secrets in GitHub before enabling
-the workflow:
-
-| Name                           | Type     | Purpose                                                                               |
-| ------------------------------ | -------- | ------------------------------------------------------------------------------------- |
-| `R2_REPORTS_ENDPOINT_URL`      | Variable | Cloudflare R2 S3-compatible endpoint URL                                              |
-| `R2_REPORTS_REGION`            | Variable | R2 region; use `auto`                                                                 |
-| `R2_REPORTS_BUCKET`            | Variable | Destination bucket                                                                    |
-| `R2_REPORTS_PREFIX`            | Variable | Dedicated destination prefix, such as `evaluations`                                   |
-| `R2_REPORTS_FORCE_PATH_STYLE`  | Variable | Set to `true` for providers that require path-style addressing; otherwise leave unset |
-| `R2_REPORTS_ACCESS_KEY_ID`     | Secret   | Cloudflare R2 object-write credential ID                                              |
-| `R2_REPORTS_SECRET_ACCESS_KEY` | Secret   | Cloudflare R2 object-write credential secret                                          |
-
-For Cloudflare R2, set `R2_REPORTS_ENDPOINT_URL` to
-`https://<account-id>.r2.cloudflarestorage.com`, create a bucket, and create an
-R2 API token limited to object read and write access for that bucket. Use its
-S3 access key ID and secret as the two GitHub secrets. The same workflow
-supports other S3-compatible stores by changing the endpoint, region, and
-credentials.
-
-For the public archive, connect the bucket to the custom domain
-`reports.malmhq.com` in Cloudflare and set `R2_REPORTS_PREFIX` to `evaluations`.
-An artifact such as
-`reports/evaluations/metabase-2026-09-26T164619891Z/report.html` will then
-be available at
-`https://reports.malmhq.com/evaluations/metabase-2026-09-26T164619891Z/report.html`.
-
-Comparison files use `<prefix>/comparisons/<bundle>/<filename>`. The search
-comparison will be available after publication at
-`https://reports.malmhq.com/evaluations/comparisons/search-research-suite-2026-10-04/results.html`.
-
-The same workflow also retains each comparison's exact `results.json` bytes at
-`writings/comparisons/<sha256>/results.json`, outside the report mirror. Existing
-snapshots are never overwritten or removed by mirror cleanup. Blog articles can
-pin this object key and verify its hash, so later report updates do not change
-their source data. Publish and verify the snapshot before merging an article
-that references it. This uses the existing workflow credentials.
-
-`R2_REPORTS_PREFIX` must be a dedicated prefix because the publisher deletes
-objects beneath it that no longer exist in Git. Keep unrelated objects and
-other applications outside that prefix. The mirror contains current object
-keys; provider-side object versioning or backups may retain older versions.
-This workflow uploads objects but does not make the bucket public or configure
-a custom domain.
+```text
+.intermesh/evaluations/   Authored evaluations (eval.json, inputs, setup notes)
+reports/evaluations/      Published Intermesh bundles and catalog.json
+reports/comparisons/      Derived cross-run comparisons
+src/                      Report bundle and catalog schemas/validation
+scripts/                  validate, catalog, and publish entry points
+test/                     node:test suites
+docs/                     Maintainer docs and assets
+```
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Please do not include credentials,
-customer data, or raw model traces in issues, pull requests, or result files.
+[Request an evaluation](https://github.com/themalmicompany/agent-experience-evals/issues/new?template=evaluation.yml)
+without running anything, or contribute an executable case following
+[CONTRIBUTING.md](CONTRIBUTING.md). Agents working in this repository follow
+[AGENTS.md](AGENTS.md). Never include credentials, customer data, or raw model
+traces in issues, pull requests, or result files.
+
+- Questions and problem reports: [SUPPORT.md](SUPPORT.md)
+- Security and leaked data: [SECURITY.md](SECURITY.md)
+- Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- Publishing and the report mirror (maintainers): [docs/publishing.md](docs/publishing.md)
 
 ## License
 
-Licensed under the [Apache License 2.0](LICENSE).
+Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Malm Wealth Oy.
 
-## Railway reports
-
-- [CLI report](reports/evaluations/railway-2026-10-03T110816900Z/report.html)
-- [MCP report](reports/evaluations/railway-2026-10-03T113006286Z/report.html)
-
-## Search-provider comparison
-
-[Interactive comparison](reports/comparisons/search-research-suite-2026-10-04/results.html) · [Comparison JSON](reports/comparisons/search-research-suite-2026-10-04/results.json).
-
-210 retained trials: seven workflows, ten providers and three clients. This comparison uses one latest result bundle per search provider. Existing historical reports, traces and evaluation setups are preserved, including the earlier Tavily runs. Combined bundles are labelled as derived; each trial preserves its original source run/trial identity and public trace bytes. Additional retry snapshots and recovery-only setups are kept privately instead of adding more report bundles per provider. No evaluations were rerun for this consolidation.
-
-| Provider  | HTML                                                                      | JSON                                                                        | Setup                                                                         |
-| --------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Tavily    | [Report](reports/evaluations/tavily-2026-10-04T151004081Z/report.html)    | [Results](reports/evaluations/tavily-2026-10-04T151004081Z/results.json)    | [eval.json](.intermesh/evaluations/tavily-2026-10-04T151004081Z/eval.json)    |
-| Parallel  | [Report](reports/evaluations/parallel-2026-10-04T151004081Z/report.html)  | [Results](reports/evaluations/parallel-2026-10-04T151004081Z/results.json)  | [eval.json](.intermesh/evaluations/parallel-2026-10-04T151004081Z/eval.json)  |
-| Exa       | [Report](reports/evaluations/exa-2026-10-04T151004081Z/report.html)       | [Results](reports/evaluations/exa-2026-10-04T151004081Z/results.json)       | [eval.json](.intermesh/evaluations/exa-2026-10-04T151004081Z/eval.json)       |
-| Linkup    | [Report](reports/evaluations/linkup-2026-10-04T151004081Z/report.html)    | [Results](reports/evaluations/linkup-2026-10-04T151004081Z/results.json)    | [eval.json](.intermesh/evaluations/linkup-2026-10-04T151004081Z/eval.json)    |
-| Firecrawl | [Report](reports/evaluations/firecrawl-2026-10-05T122734869Z/report.html) | [Results](reports/evaluations/firecrawl-2026-10-05T122734869Z/results.json) | [eval.json](.intermesh/evaluations/firecrawl-2026-10-05T104800000Z/eval.json) |
-| Keenable  | [Report](reports/evaluations/keenable-2026-10-05T122731794Z/report.html)  | [Results](reports/evaluations/keenable-2026-10-05T122731794Z/results.json)  | [eval.json](.intermesh/evaluations/keenable-2026-10-05T104800000Z/eval.json)  |
-| TinyFish  | [Report](reports/evaluations/tinyfish-2026-10-05T122731796Z/report.html)  | [Results](reports/evaluations/tinyfish-2026-10-05T122731796Z/results.json)  | [eval.json](.intermesh/evaluations/tinyfish-2026-10-05T104800000Z/eval.json)  |
-| Brave     | [Report](reports/evaluations/brave-2026-10-06T093106832Z/report.html)     | [Results](reports/evaluations/brave-2026-10-06T093106832Z/results.json)     | [eval.json](.intermesh/evaluations/brave-2026-10-05T104800000Z/eval.json)     |
-| Octen     | [Report](reports/evaluations/octen-2026-10-06T072215170Z/report.html)     | [Results](reports/evaluations/octen-2026-10-06T072215170Z/results.json)     | [eval.json](.intermesh/evaluations/octen-2026-10-05T104800000Z/eval.json)     |
-| Nimble    | [Report](reports/evaluations/nimble-2026-10-06T072156548Z/report.html)    | [Results](reports/evaluations/nimble-2026-10-06T072156548Z/results.json)    | [eval.json](.intermesh/evaluations/nimble-2026-10-05T104800000Z/eval.json)    |
-
-All 210 retained public traces were verified against their source identities and SHA-256 hashes; 199 are size-limited. Outcome, review and usage values are unchanged. The report validator checks each retained trace against its declared source evaluation, run, trial and schema version, including mixed-source recovery bundles. All repository quality checks pass.
-
-## Social-provider comparison
-
-[Interactive comparison](https://reports.malmhq.com/evaluations/comparisons/social-research-suite-2026-10-07/results.html) · [Comparison JSON](reports/comparisons/social-research-suite-2026-10-07/results.json).
-
-204 retained trials: 17 workflows, four providers and three clients. The original
-84 results remain unchanged; the 120 additions include authorized recovery
-attempts. Assessments include agent self-reviews; independent quote and citation
-verification remains pending.
-
-The four main social evaluation setups contain all 17 workflows. Recovery and
-diagnostic setups remain private; report rows retain their original source
-identities. [Append notes](docs/evaluations/social-research-suite-append-2026-10-07.md)
-document the local runner exception for subscription authentication.
-[Execution incidents](docs/evaluations/social-research-suite-run-incidents.md)
-record failures and authorized recoveries.
-
-### Current social provider reports
-
-The four combined reports each contain 51 selected trials across 17 workflows and three clients. They preserve native source identities and public trace bytes; native exports and recovery-only report bundles are archived privately. No additional trials were run for this consolidation. Landing scores use passed / (passed + failed); comparison workflow pass rates include all 51 trials. Unassessable outcomes remain visible.
-
-- [ScrapeCreators report](reports/evaluations/scrapecreators-social-2026-10-06T210248368Z/report.html)
-- [SociaVault report](reports/evaluations/sociavault-social-2026-10-06T221842475Z/report.html)
-- [Social Fetch report](reports/evaluations/socialfetch-social-2026-10-06T221842467Z/report.html)
-- [SocialCrawl report](reports/evaluations/socialcrawl-social-2026-10-06T221842467Z/report.html)
+Third-party material vendored as evaluation inputs, such as vendor-published
+Skills under `.intermesh/evaluations/*/inputs/`, keeps its original license;
+see the `LICENSE` file shipped beside it. Product names and trademarks belong
+to their respective owners.

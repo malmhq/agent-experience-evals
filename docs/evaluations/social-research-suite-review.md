@@ -90,7 +90,7 @@ pin, required for the requested report repair:
 - Source commit: `3868ee83caca86cdb3f8cf59249d8c4da65b4640`.
 - Relevant committed fixes: `c07f4172` and `e6c39b3c`.
 - Source: `apps/eval-agent/src/results/trace/redact-trace-value.ts`.
-- Executable: `/Users/ducngo/.nvm/versions/node/v22.23.2/bin/inter`.
+- Executable: `~/.nvm/versions/node/v22.23.2/bin/inter`.
 - Resolved bundle SHA-256: `ed72c1f192401160f2f4dce6e895634dd1b1556a9052499f7c3c2b6c8ae47b87`.
 - Locally fixed Codex adapter SHA-256: `1dad2b45aca50f7eb4358d027302d26301a2bf54c91d5c67d74d99c4dfeca1fb`.
 - CLI reports version 0.4.5, but the registry's 0.4.5 bundle does **not** contain

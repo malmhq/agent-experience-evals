@@ -1,44 +1,52 @@
 # Contributing to Agent Experience Evals
 
-Contributions are welcome through issues and pull requests.
+Contributions are welcome through issues and pull requests. By participating
+you agree to the [Code of Conduct](CODE_OF_CONDUCT.md). The binding repository
+rules are in [AGENTS.md](AGENTS.md); this guide walks through them.
 
-## Request an evaluation
+> [!IMPORTANT]
+> Never include credentials, private endpoints, customer data, or raw model
+> traces in an issue, pull request, or result file. The only completed-run
+> artifacts committed here are reviewed public `results.json`, `report.html`,
+> and declared CLI-generated `traces/<trial-id>.json` files.
 
-Open the [evaluation request form](https://github.com/themalmicompany/agent-experience-evals/issues/new?template=evaluation.yml).
-No CLI installation or completed run is needed to make a request.
-Provide the official product name and public interface URL, CLI/MCP selection,
-version or commit if known, a realistic task, observable expected outcome,
-and allowed/prohibited actions. Maintainers review the proposal before execution.
-Do not attach credentials, private endpoints, customer data, or raw model traces.
+## Ways to contribute
 
-## Before you start
+| You want to…                              | Do this                                                                                                                          |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Suggest a product to evaluate             | Open the [evaluation request form](https://github.com/themalmicompany/agent-experience-evals/issues/new?template=evaluation.yml) |
+| Flag a wrong or outdated published result | Open a [result problem report](https://github.com/themalmicompany/agent-experience-evals/issues/new?template=result-problem.yml) |
+| Contribute a runnable evaluation          | Follow [Contribute an executable case](#contribute-an-executable-case)                                                           |
+| Improve tooling, validation, or docs      | Open a pull request; discuss significant methodology changes in an issue first                                                   |
 
-- Check existing discussions and issues.
-- Discuss significant evaluation methodology changes before implementation.
-- Never include credentials or private workspace artifacts in an issue or pull
-  request. The only completed-run artifacts committed to this repository are
-  the reviewed public `results.json`, `report.html`, and declared CLI-generated
-  `traces/<trial-id>.json` files. Raw trajectories and diagnostic logs stay private.
+### Requesting an evaluation
 
-## Development
+No CLI installation or completed run is needed. Provide the official product
+name and public interface URL, CLI/MCP selection, version or commit if known, a
+realistic task, an observable expected outcome, and allowed/prohibited actions.
+Maintainers review the proposal before anything runs.
+
+## Development setup
 
 Install Node.js 22 or newer and pnpm 11.21.0.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm check
-pnpm eval:validate
+pnpm check          # lint, format:check, typecheck, test, reports:validate
+pnpm eval:validate  # every eval.json against the pinned Intermesh CLI
 ```
 
-The validation command invokes the exact registry-published Intermesh CLI
-pinned in `package.json`. Intermesh owns the `eval.json` contract; this
-repository does not reimplement it.
+`pnpm format` fixes formatting. `eval:validate` invokes the exact
+registry-published Intermesh CLI pinned in `package.json`; Intermesh owns the
+`eval.json` contract.
 
 ## Product identities
 
-Use this reviewed mapping from [identity correction PR #19](https://github.com/themalmicompany/agent-experience-evals/pull/19),
-now merged. Older configs can contain suite names or interface-specific
-IDs; do not copy those values. Keep each `evaluation_id` separate from this mapping.
+Use this reviewed mapping from [identity correction PR #19](https://github.com/themalmicompany/agent-experience-evals/pull/19).
+Older configs can contain suite names or interface-specific IDs; do not copy
+those values. Keep each `evaluation_id` separate from this mapping. For a new
+product, use its official name and a stable product ID, not a suite title or
+CLI package name.
 
 | Product ID   | Product name | Company ID   | Company name |
 | ------------ | ------------ | ------------ | ------------ |
@@ -57,63 +65,82 @@ IDs; do not copy those values. Keep each `evaluation_id` separate from this mapp
 
 ## Contribute an executable case
 
-1. **Author:** create `.intermesh/evaluations/<product>-<UTC timestamp>/eval.json` using the
+1. **Author.** Create `.intermesh/evaluations/<product>-<UTC timestamp>/eval.json`
+   using the
    [Intermesh 0.4.5 authoring schema](https://github.com/themalmicompany/intermesh/blob/3622dce89738ee918fef9947cb29252bbbe64739/packages/contracts/src/eval/config/eval-config.schema.ts),
-   matching the CLI pin in `package.json`; update this reference when that pin changes.
-   Keep `evaluation_id` specific to the evaluation. Use one stable
-   `company.product.id` and official `company.product.name` across suites and
-   interfaces for the same product. Use the mapping above when the product
-   is already represented here; for a new product, use its official name and
-   a stable product ID, not a suite title or CLI package name.
-   Pin the candidate to an exact package version or full Git commit.
-   Define realistic scenarios and evidence-based checks. Use read-only access
-   by default; mutations require a disposable environment, per-trial reset,
-   and cleanup.
-   Use only a current-generation fast/small model. Prefer Luna; comparable
-   fast models such as Haiku, Sonnet, or DeepSeek Flash are acceptable when
-   supported by the selected agent. Follow `AGENTS.md` before execution.
-2. **Validate:** run
-   `pnpm exec inter --project-dir . eval setup <name> --check-only`
-   against the pinned Intermesh CLI. This validates your case's configuration
-   and reports missing local credential values. It does not authenticate credentials,
-   verify endpoint reachability, prepare or execute the candidate.
-   Fix configuration errors before preparation. Repository-wide
-   `pnpm eval:validate` remains a merge gate, not this case-scoped check.
-3. **Prepare:** on an authorized machine, run
-   `pnpm exec inter --project-dir . eval setup <name>`.
+   which matches the CLI pin in `package.json` (update this link when the pin
+   changes).
+   - Use the [product identity](#product-identities) rules above.
+   - Pin the candidate to an exact package version or full Git commit.
+   - Define realistic scenarios and evidence-based checks.
+   - Read-only by default; mutations require a disposable environment,
+     per-trial reset, and cleanup.
+   - Use a current-generation fast/small model: prefer Luna; Haiku, Sonnet, or
+     DeepSeek Flash are acceptable when the selected agent supports them.
+
+2. **Validate.**
+
+   ```sh
+   pnpm exec inter --project-dir . eval setup <name> --check-only
+   ```
+
+   This validates the configuration and reports missing local credential
+   values. It does not authenticate credentials, check endpoint reachability,
+   or prepare or execute the candidate. Fix configuration errors before
+   preparing. The repository-wide `pnpm eval:validate` remains the merge gate.
+
+3. **Prepare** (authorized machine only).
+
+   ```sh
+   pnpm exec inter --project-dir . eval setup <name>
+   ```
+
    Validation alone does not install the candidate or check readiness. Resolve
-   preparation errors before running; keep credentials outside Git and chat.
-4. **Run:** only on an authorized machine, run
-   `pnpm exec inter --project-dir . eval run <name>`.
+   preparation errors before running. Keep credentials outside Git and chat.
+
+4. **Run** (authorized machine only).
+
+   ```sh
+   pnpm exec inter --project-dir . eval run <name>
+   ```
+
    Keep credentials and raw evidence outside Git. Do not run production writes
-   or assume that a request grants authorization.
-5. **Review:** inspect the run, external grader findings, agent self-assessments,
-   limitations, and every intended public trace. Check for private data.
-   A completed execution can contain failed or unassessable trials; preserve
-   the recorded verdicts. Do not regrade or edit results to improve a score.
-6. **Export:** use the run ID reported by the CLI:
+   or assume a request grants authorization.
+
+5. **Review.** Inspect the run, external grader findings, agent
+   self-assessments, limitations, and every intended public trace. Check for
+   private data. A completed execution can contain failed or unassessable
+   trials; preserve the recorded verdicts. Do not regrade or edit results to
+   improve a score.
+
+6. **Export** using the run ID reported by the CLI.
 
    ```sh
    pnpm exec inter --project-dir . eval results <name> --run <run-id> --export reports/evaluations
-   pnpm reports:validate
+   pnpm reports:catalog
    pnpm check
    ```
 
-   Review the exported `reports/evaluations/<product>-<UTC timestamp>/` bundle before staging.
-   Commit only `results.json`, `report.html`, and public `traces/<trial-id>.json`
-   declared available in its manifest. Preserve native bytes; do not copy
-   private evidence directories. If an export contains private data, do not
-   publish it or manually redact it; correct the inputs and obtain authorization
-   before creating a new safe run.
+   Review the exported `reports/evaluations/<product>-<UTC timestamp>/` bundle
+   before staging. Commit only `results.json`, `report.html`, the public
+   `traces/<trial-id>.json` declared available in its manifest, and the
+   regenerated `catalog.json`. Preserve native bytes; do not copy private
+   evidence directories. If an export contains private data, do not publish it
+   or redact it by hand: correct the inputs and obtain authorization before
+   creating a new safe run.
 
-7. **Open a PR:** include the authored config, reviewed public bundle, source
-   run ID, safety boundary, and exact verification commands. Link the request
-   if applicable. Never run the R2 publisher as part of submitting a case.
+7. **Open a pull request** with the authored config, reviewed public bundle,
+   source run ID, safety boundary, and exact verification commands. Link the
+   request issue if there is one. Never run the R2 publisher as part of a
+   contribution.
 
 ## Pull requests
 
-Describe the evaluation change, its safety boundary, and the exact verification
-commands run. Keep changes small and make all required checks pass.
+- Keep changes small and focused; do not edit other evaluations' scenarios or
+  results.
+- Fill in the pull request template: what changed, safety boundary, and the
+  verification commands you ran.
+- All required checks must pass.
 
 By submitting a contribution, you agree that it may be distributed under the
 repository's [Apache License 2.0](LICENSE).

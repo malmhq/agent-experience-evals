@@ -1,9 +1,23 @@
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 
-import { listEvaluationNames } from "../src/evaluation-directories.ts";
+import {
+  evaluationRoot,
+  listEvaluationNames,
+} from "../src/evaluation-directories.ts";
 
 const repositoryRoot = process.cwd();
-const names = await listEvaluationNames(repositoryRoot);
+const names: string[] = [];
+for (const name of await listEvaluationNames(repositoryRoot)) {
+  // Local Intermesh state (for example an ignored .env) can leave folders
+  // without a configuration; those are not evaluations.
+  if (existsSync(join(evaluationRoot(repositoryRoot), name, "eval.json"))) {
+    names.push(name);
+  } else {
+    console.warn(`Skipped "${name}": no eval.json.`);
+  }
+}
 if (names.length === 0) throw new Error("No Intermesh evaluations were found.");
 
 for (const name of names) {

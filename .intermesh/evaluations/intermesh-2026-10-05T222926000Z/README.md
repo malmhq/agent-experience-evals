@@ -137,15 +137,15 @@ available inside a nested agent run. No host runtime or credential access is add
 For the current matrix, invoke the previously approved local runner directly:
 
 ```sh
-node /Users/ph.khnguyen/Documents/Startups/malmhq/intermesh/apps/cli/dist/index.js --json eval setup intermesh-2026-10-05T222926000Z --check-only
-node /Users/ph.khnguyen/Documents/Startups/malmhq/intermesh/apps/cli/dist/index.js eval setup intermesh-2026-10-05T222926000Z
-node /Users/ph.khnguyen/Documents/Startups/malmhq/intermesh/apps/cli/dist/index.js --json --dry-run eval run intermesh-2026-10-05T222926000Z
-node /Users/ph.khnguyen/Documents/Startups/malmhq/intermesh/apps/cli/dist/index.js --json eval run intermesh-2026-10-05T222926000Z --yes
+node <intermesh-checkout>/apps/cli/dist/index.js --json eval setup intermesh-2026-10-05T222926000Z --check-only
+node <intermesh-checkout>/apps/cli/dist/index.js eval setup intermesh-2026-10-05T222926000Z
+node <intermesh-checkout>/apps/cli/dist/index.js --json --dry-run eval run intermesh-2026-10-05T222926000Z
+node <intermesh-checkout>/apps/cli/dist/index.js --json eval run intermesh-2026-10-05T222926000Z --yes
 ```
 
 For Claude subscription auth, run `claude setup-token` privately and supply its
 token through interactive setup or the ignored evaluation `.env`, never chat.
-The dedicated Codex login path is `/Users/ph.khnguyen/.intermesh/credentials/codex/auth.json`.
+The dedicated Codex login path is `~/.intermesh/credentials/codex/auth.json`.
 The DeepSeek key and OpenAI key are used only by the OpenCode cells. No automatic
 fallback from subscription to API billing is authorized.
 
