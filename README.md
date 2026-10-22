@@ -107,7 +107,7 @@ self-reviews; independent quote and citation verification is pending. See the
 
 ### Business apps: CRM, analytics, invoicing
 
-**Analytics comparison:** [matched Lightdash/Metabase findings](docs/evaluations/lightdash-metabase-extension-results-2026-10-22.md). Seven read-only workflows, a shared synthetic sales fixture, 84 subscription trials. Native grades and independent answer checks are reported separately.
+**Analytics comparison:** [matched Lightdash/Metabase findings](.intermesh/evaluations/metabase-2026-10-21T145541Z/README.md#independent-verification). Seven read-only workflows, a shared synthetic sales fixture, 84 subscription trials. Native grades and independent answer checks are reported separately.
 
 | Product                                           | Interface        | Version tested                                                                                                | Tasks | Trials | Latest run | Report                                                                        | Results                                                                      | Setup                                                                             |
 | ------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------- | ----- | ------ | ---------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
