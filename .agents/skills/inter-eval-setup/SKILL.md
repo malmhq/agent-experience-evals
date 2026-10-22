@@ -51,11 +51,39 @@ maximum number of calls to the evaluated interface, or their required order.
 
 ## Author the configuration
 
-Use `evaluation_id` as the stable evaluation identifier. Declare `company` with
-its stable `id`, public `name` and `logo_url`, and the evaluated `product` with
-its own stable `id` and public `name`. Product identity lives under
-`company.product`; do not use a `subject` wrapper. Reuse these identities across
-evaluations of the same product. Set `interface` to:
+Use `evaluation_id` as the stable evaluation suite identifier, not the product or
+run identifier. Author `company` before scenarios; product identity lives under
+`company.product`, not a `subject` wrapper:
+
+- `company.id`/`company.name`: stable company ID and official company name.
+- `company.product.id`/`company.product.name`: stable real-product ID and official product name.
+  Reuse the identity in existing evaluations of that product, across suites,
+  CLI/MCP interfaces and versions. A different product from the same company
+  needs its own ID. Do not equate company identity with product identity.
+- `company.logo_url`: a public logo URL without credentials or private access.
+
+For example, `tavily-research-suite` and `tavily-model-selection` are different
+`evaluation_id` values but both use this same company/product (identity excerpt only):
+
+```json
+{
+  "company": {
+    "id": "tavily",
+    "name": "Tavily",
+    "logo_url": "https://tavily.com/app-icons/icon-512.png",
+    "product": { "id": "tavily", "name": "Tavily" }
+  }
+}
+```
+
+Do not use names such as "Tavily seven research workflows" or append CLI/MCP to
+the product just to describe the interface. An official distinct product such as
+"GitHub CLI" may legitimately include CLI in its name. Verify against supplied
+official product context; ask when the identity is unclear, rather than inventing
+a new product ID. Put the interface in `interface`, and the version in `source`.
+See the [complete HTTP MCP example](references/examples/mcp-http.json).
+
+Set `interface` to:
 
 - CLI: `{ "kind": "cli", "command": "<executable>" }`. The command is explicit;
 do not infer it from a source filename or package name.
@@ -92,8 +120,8 @@ Header-authenticated HTTP MCP is supported through the credential proxy; OAuth
 login and refresh are not supported.
 
 Declare each requested coding agent and model in `coding_agents`: Claude Code, Codex
-or OpenCode, using the `coding_agent` discriminator. Every agent declares `model_credential_env`, naming an entry under
-`env`; OpenCode uses `provider/model`. Put `repetitions` and `concurrency` in
+or OpenCode, using the `coding_agent` discriminator. Each entry declares `auth`,
+naming a host reference under `env`; OpenCode uses `provider/model`. Put `repetitions` and `concurrency` in
 `settings`. Preparation includes the selected coding agents in one candidate image.
 Execution supports Codex, Claude Code and OpenCode.
 Add one entry per coding agent/model combination. Repeat the same `coding_agent`
@@ -101,6 +129,84 @@ with different models to compare them; duplicate agent/model pairs are rejected.
 Each entry chooses its own credential reference. OpenCode execution currently
 supports the `openai`, `anthropic` and `deepseek` providers.
 See [the multiple-model example](references/examples/multiple-models.json).
+
+Choose authentication per agent:
+
+```json
+{
+  "coding_agents": [
+    { "coding_agent": "opencode", "model": "deepseek/deepseek-chat", "auth": { "method": "api-key", "key_env": "DEEPSEEK_API_KEY" } },
+    { "coding_agent": "claude", "model": "claude-sonnet-4-6", "auth": { "method": "subscription", "token_env": "CLAUDE_CODE_OAUTH_TOKEN" } },
+    { "coding_agent": "codex", "model": "gpt-5.4", "auth": { "method": "subscription", "auth_file_env": "CODEX_AUTH_JSON_PATH" } }
+  ],
+  "env": {
+    "DEEPSEEK_API_KEY": { "env": "DEEPSEEK_API_KEY" },
+    "CLAUDE_CODE_OAUTH_TOKEN": { "env": "CLAUDE_CODE_OAUTH_TOKEN" },
+    "CODEX_AUTH_JSON_PATH": { "env": "CODEX_AUTH_JSON_PATH" }
+  },
+  "settings": { "repetitions": 1, "concurrency": 1 }
+}
+```
+
+This is an excerpt; retain the suite's company, source, interface and scenarios.
+API-key auth works with all three agents. OpenCode does not accept subscription
+auth. Existing `model_credential_env` entries remain valid as API-key auth; use
+either that legacy field or `auth`, never both. Compare authentication methods
+in separate runs because agent/model pairs must remain unique.
+
+Ask whether each agent should use an API key or subscription when that choice is
+not already explicit. Preserve an existing choice when repairing configuration.
+Check whether the owner's `codex` or `claude` executable is available before
+suggesting login. If missing, point to the official
+[Codex installation](https://learn.chatgpt.com/docs/codex/cli) or
+[Claude Code installation](https://code.claude.com/docs/en/setup); candidate-image
+installation does not install these commands on the owner's computer.
+
+For Claude subscriptions, the owner runs `claude setup-token` and supplies its
+token through the chosen host variable or the workflow's private `.env` file.
+Do not paste it into chat or put it in `eval.json`. The adapter selects OAuth
+explicitly and excludes competing API auth.
+
+For Codex subscriptions, create a dedicated login outside the repository and
+evaluation evidence:
+
+```bash
+mkdir -p "$HOME/.intermesh/credentials/codex"
+CODEX_HOME="$HOME/.intermesh/credentials/codex" codex login --device-auth
+chmod 600 "$HOME/.intermesh/credentials/codex/auth.json"
+export CODEX_AUTH_JSON_PATH="$HOME/.intermesh/credentials/codex/auth.json"
+```
+
+The referenced absolute path must contain a writable ChatGPT `auth.json` with
+refreshable tokens and permissions 600. Do not copy or share the desktop app's
+active login. Codex subscription trials can share the managed login at the
+configured concurrency. Only the local replacement of refreshed credentials is
+locked; task and debrief sessions remain concurrent. Refreshed credentials are
+saved atomically before Harbor cleanup. If another session updated the login,
+the refresh is retained in a private `.pending` file instead of overwriting it.
+If saving fails, preserve the private
+`.codex-auth-*.pending` file beside the login and resolve the storage error before
+retrying. Changing only auth does not rebuild the candidate image.
+
+`inter eval setup <name>` explains missing subscription credentials before
+collecting them. The Codex file path is visible input; Claude tokens use hidden
+input. Setup can save either reference in the private workflow `.env` for future
+commands. For non-interactive agents, `--check-only` returns credential names,
+availability and `setup_hint` instructions; never ask the user to send a token
+in chat. Supply an absolute expanded Codex path, not a literal `~` path.
+
+Run `inter --dry-run eval run <name>` to check the login file and execution
+prerequisites without starting a trial. Subscription results retain token usage
+but report per-trial cost as unavailable. There is no automatic API fallback;
+subscription quota and model availability still apply.
+Model examples above are configuration examples, not proof of account access.
+Choose a model available in the owner's native client under the same login.
+Dry run checks local prerequisites; it cannot verify live subscription model
+access or quota. If a real run reports an unsupported model, keep subscription
+auth, correct only the model, preview again and rerun the affected agent or trial
+within the authorized scope. Never switch to an API key to recover without the
+user choosing API billing.
+
 Trials = scenarios × agent/model combinations × repetitions. `concurrency` limits
 simultaneous trials across the whole run. For example, four scenarios, two OpenCode
 models and two repetitions schedule 16 trials. Preparation installs OpenCode once

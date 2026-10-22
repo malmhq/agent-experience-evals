@@ -67,7 +67,7 @@ CLI package name.
 
 1. **Author.** Create `.intermesh/evaluations/<product>-<UTC timestamp>/eval.json`
    using the
-   [Intermesh 0.4.5 authoring schema](https://github.com/themalmicompany/intermesh/blob/3622dce89738ee918fef9947cb29252bbbe64739/packages/contracts/src/eval/config/eval-config.schema.ts),
+   [Intermesh 0.4.6 authoring schema](https://github.com/themalmicompany/intermesh/blob/936ebfeb6d7d02df9a34950a5d0bf81ae22dbdc5/packages/contracts/src/eval/config/eval-config.schema.ts),
    which matches the CLI pin in `package.json` (update this link when the pin
    changes).
    - Use the [product identity](#product-identities) rules above.

@@ -4,7 +4,7 @@
   <a href="https://github.com/themalmicompany/agent-experience-evals/actions/workflows/quality.yml"><img alt="Quality checks" src="https://img.shields.io/github/actions/workflow/status/themalmicompany/agent-experience-evals/quality.yml?branch=main&style=flat-square&label=checks&labelColor=2D2D2D&logo=githubactions&logoColor=white"></a>
   <a href="LICENSE"><img alt="License Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-B74747?style=flat-square&labelColor=2D2D2D"></a>
   <img alt="Runtime Node 22 or newer" src="https://img.shields.io/badge/runtime-Node%20%E2%89%A522-3E8B61?style=flat-square&labelColor=2D2D2D&logo=nodedotjs&logoColor=white">
-  <a href="https://www.npmjs.com/package/@malmhq/intermesh-cli"><img alt="Intermesh CLI 0.4.5" src="https://img.shields.io/badge/intermesh--cli-0.4.5-9453B8?style=flat-square&labelColor=2D2D2D&logo=npm&logoColor=white"></a>
+  <a href="https://www.npmjs.com/package/@malmhq/intermesh-cli"><img alt="Intermesh CLI 0.4.6" src="https://img.shields.io/badge/intermesh--cli-0.4.6-9453B8?style=flat-square&labelColor=2D2D2D&logo=npm&logoColor=white"></a>
 </p>
 
 <p align="center">
