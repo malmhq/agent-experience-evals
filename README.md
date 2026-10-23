@@ -36,7 +36,7 @@ results are never edited; a correction is a new run.
 
 ## Evaluated products
 
-26 products evaluated through their **MCP servers** and **CLIs** with real coding
+27 products evaluated through their **MCP servers** and **CLIs** with real coding
 agents (Codex, Claude Code, OpenCode) on realistic tasks. Each product name
 links to its official site, and each version links to the exact package or
 commit tested. Every row links the latest published report, its
@@ -112,10 +112,13 @@ configs also retain three planned write workflows, which remain unrun.
 
 ### Business apps: CRM, analytics, invoicing
 
+**Analytics comparison:** [matched Lightdash/Metabase findings](.intermesh/evaluations/metabase-2026-10-21T145541Z/README.md#independent-verification). Seven read-only workflows, a shared synthetic sales fixture, 84 subscription trials. Native grades and independent answer checks are reported separately.
+
 | Product                                           | Interface        | Version tested                                                                                                | Tasks | Trials | Latest run | Report                                                                        | Results                                                                      | Setup                                                                             |
 | ------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------- | ----- | ------ | ---------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | [**Invoice Ninja**](https://invoiceninja.com)     | MCP (local HTTP) | Local endpoint                                                                                                | 8     | 16     | 2026-10-22 | [Report](reports/evaluations/invoice-ninja-2026-10-22T104249429Z/report.html) | [JSON](reports/evaluations/invoice-ninja-2026-10-22T104249429Z/results.json) | [eval.json](.intermesh/evaluations/invoice-ninja-2026-10-21T200000000Z/eval.json) |
-| [**Metabase**](https://www.metabase.com)          | MCP (local HTTP) | Docker image, digest-pinned                                                                                   | 10    | 90     | 2026-09-26 | [Report](reports/evaluations/metabase-2026-09-26T164619891Z/report.html)      | [JSON](reports/evaluations/metabase-2026-09-26T164619891Z/results.json)      | [eval.json](.intermesh/evaluations/metabase-2026-09-26T164619891Z/eval.json)      |
+| [**Lightdash**](https://www.lightdash.com)        | MCP (hosted)     | [Cloud v3.21.4](https://github.com/lightdash/lightdash/releases/tag/3.21.4), observed                         | 7     | 42     | 2026-10-22 | [Report](reports/evaluations/lightdash-2026-10-22T100429021Z/report.html)     | [JSON](reports/evaluations/lightdash-2026-10-22T100429021Z/results.json)     | [eval.json](.intermesh/evaluations/lightdash-2026-10-21T145541Z/eval.json)        |
+| [**Metabase**](https://www.metabase.com)          | MCP (local HTTP) | [v0.64.1](https://github.com/metabase/metabase/releases/tag/v0.64.1), digest-pinned                           | 7     | 42     | 2026-10-22 | [Report](reports/evaluations/metabase-2026-10-22T094110290Z/report.html)      | [JSON](reports/evaluations/metabase-2026-10-22T094110290Z/results.json)      | [eval.json](.intermesh/evaluations/metabase-2026-10-21T145541Z/eval.json)         |
 | [**Twenty**](https://twenty.com)                  | MCP (local HTTP) | [`twentyhq/twenty@9a54a0a`](https://github.com/twentyhq/twenty/tree/9a54a0ab209b51e8ae96ddc601540200f772b7e4) | 6     | 54     | 2026-09-25 | [Report](reports/evaluations/twenty-2026-09-25T202025672Z/report.html)        | [JSON](reports/evaluations/twenty-2026-09-25T202025672Z/results.json)        | [eval.json](.intermesh/evaluations/twenty-2026-09-25T202025672Z/eval.json)        |
 | [**Zoho Invoice**](https://www.zoho.com/invoice/) | MCP (local HTTP) | Local endpoint                                                                                                | 8     | 16     | 2026-10-22 | [Report](reports/evaluations/zoho-invoice-2026-10-22T105437684Z/report.html)  | [JSON](reports/evaluations/zoho-invoice-2026-10-22T105437684Z/results.json)  | [eval.json](.intermesh/evaluations/zoho-invoice-2026-10-21T200000000Z/eval.json)  |
 
@@ -137,6 +140,7 @@ All runs are indexed in [`catalog.json`](reports/evaluations/catalog.json).
 - Keenable, MCP (hosted), 2026-10-05: [report](reports/evaluations/keenable-2026-10-05T122731794Z/report.html), [JSON](reports/evaluations/keenable-2026-10-05T122731794Z/results.json)
 - Linkup, MCP (hosted), 2026-10-04: [report](reports/evaluations/linkup-2026-10-04T151004081Z/report.html), [JSON](reports/evaluations/linkup-2026-10-04T151004081Z/results.json)
 - Metabase, MCP (local HTTP), 2026-09-26: [report](reports/evaluations/metabase-2026-09-26T142452337Z/report.html), [JSON](reports/evaluations/metabase-2026-09-26T142452337Z/results.json)
+- Metabase, MCP (local HTTP), 2026-09-26: [report](reports/evaluations/metabase-2026-09-26T164619891Z/report.html), [JSON](reports/evaluations/metabase-2026-09-26T164619891Z/results.json) (earlier Sample Database suite)
 - Nimble, MCP (hosted), 2026-10-06: [report](reports/evaluations/nimble-2026-10-06T072156548Z/report.html), [JSON](reports/evaluations/nimble-2026-10-06T072156548Z/results.json)
 - Parallel, CLI, 2026-10-04: [report](reports/evaluations/parallel-2026-10-04T151004081Z/report.html), [JSON](reports/evaluations/parallel-2026-10-04T151004081Z/results.json)
 - Tavily, CLI, 2026-09-29: [report](reports/evaluations/tavily-2026-09-29T125046335Z/report.html), [JSON](reports/evaluations/tavily-2026-09-29T125046335Z/results.json)
