@@ -32,5 +32,30 @@ independently verified disposable project for each trial. No allocator or live
 write/reset lifecycle has been accepted. Do not launch the entire six-scenario
 config against the read-only fixture.
 
-See the [shared fixture guide](../../../fixtures/deployment-support/README.md)
-for the exact runner boundary, private credential references and held-write gates.
+## Execution and access
+
+The study used an isolated subscription-capable Intermesh runner; its JavaScript
+SHA-256 was ed72c1f192401160f2f4dce6e895634dd1b1556a9052499f7c3c2b6c8ae47b87
+and archive SHA-256 was
+889d2ba07c0e7449189baae3faa177c863dab1e5d85647f75a72f0740216c321.
+The prepared image was sha256:5bcbb21347ea2d224dffbae96c4c66b1216f092f54cae22fd28ce6b9ff935631.
+Runtime: Node 22.23.4, Claude Code 2.1.284, Codex 0.159.0, curl 7.88.1.
+Registry 0.4.5 did not support the subscription config at execution time;
+the current repository pin, 0.4.6, validates the unchanged config.
+The isolated study runtime is not distributed here.
+
+Keep credentials and synthetic fixture context in the ignored .env beside
+eval.json. Use CLAUDE_CODE_OAUTH_TOKEN and CODEX_AUTH_JSON_PATH for the
+configured subscription references; do not commit tokens or login files.
+Read the current managed Intermesh instructions before any future execution.
+
+The external provisioning and independent-verification helpers and captured
+operator evidence are retained privately. They are not dependencies of eval.json
+or the report. Their checks are separate from native Intermesh grading.
+The per-evaluation preparation scripts and vendored official Skills remain
+self-contained under this folder.
+
+Write workflows remain blocked pending approved hosting credits, a fresh
+independently verified allocation for each trial, Git/deployment lifecycle
+acceptance, phase observation, reset and cleanup. The ignored allocation file is
+deliberately absent; do not insert example metadata to bypass preparation guards.
