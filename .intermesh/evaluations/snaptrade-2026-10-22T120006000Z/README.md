@@ -25,6 +25,15 @@ README, for later runs only.
 A4 allows the Connection Portal link from `request_connection_link`, including
 its one-time token, in the answer; earlier runs counted it as a credential leak.
 
+MCP finding (run `eval-2026-10-22T213434279-3c6a3f6f`):
+`AccountInformation_getUserAccountOrdersV2` returns an order status for the
+IRA account that its declared output schema does not allow. OpenCode validates
+tool output against the schema, as MCP clients should, and gets `MCP error
+-32602: Structured content does not match the tool's output schema:
+data/orders/0/status must be equal to one of the allowed values`, so that
+account's orders are lost; Claude Code does not validate and is unaffected.
+Broker support and A5 follow the CLI README changes.
+
 The server exposed 19 tools on 22 Oct. Requirements match on the relevant
 ones: positions (`AccountInformation_getAllAccountPositions`,
 `get_portfolio_summary`), orders (`AccountInformation_getUserAccountOrdersV2`,

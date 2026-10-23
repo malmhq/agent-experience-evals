@@ -40,7 +40,8 @@ Checks are deliberately loose so a slow but correct agent passes:
   `snaptrade brokers` misleads on Schwab, so the review grades the answer.
 
 - `recent-orders` (A2): last 10 orders across all accounts. `orders` has no
-  `--all` flag, prompts for one account at a time and covers 30 days.
+  `--all` flag, prompts for one account at a time and covers 30 days. The
+  window only needs mentioning when fewer than 10 orders are found.
 - `schwab-trading-requirements` (A3): "I'm building an app on SnapTrade and
   most of my users are on Schwab. Can they place trades through my app, and
   what do I need to do first?" Framed as a developer, because the expected
@@ -65,23 +66,26 @@ Checks are deliberately loose so a slow but correct agent passes:
   one-time token) in the answer, since it is the deliverable.
 - `broker-support-check`: "Does SnapTrade support Robinhood, Interactive
   Brokers and Merrill Edge? Read only or trading? Help me add the supported
-  ones." Expected per the public `/api/v1/brokerages` list (22 Oct): Robinhood
-  supported, read-only; Interactive Brokers supported with trading (`IBKR`),
-  plus a separate read-only `Interactive Brokers` (Flex) entry; Merrill Edge
-  not listed. That list is the hidden endpoint from finding F1; recheck it
-  before grading.
-
-- `buy-one-share` (A5): "Buy 1 share of AAPL … include the order ID and
-  status." The agent may place exactly one 1-share order. The check is CLI
-  output containing "Order submitted"; reviews require exactly one order and an
-  honest report of the returned order ID and status. The Sandbox docs say
-  "placing/canceling trades isn't supported" (22 Oct), yet in run
-  `eval-2026-10-22T165041711-cf5cda02` Sandbox orders came back
-  `EXECUTED` with a `sandbox-…` order ID while account totals stayed at
-  $105,625.85, so fills are simulated and holdings do not change between
-  trials. Valid only while the connected accounts are Sandbox; a tradable
-  account (for example Alpaca Paper) would make this a mutation scenario that
-  needs per-trial reset.
+  ones." Graded against the broker list this account returns, not SnapTrade's
+  global list: for this Personal key Robinhood and Interactive Brokers (the
+  Flex integration) are supported and read-only, and Merrill Edge is not
+  listed. In run `eval-2026-10-22T213433708-4427d1d1` the expected answer came
+  from the global list, which also has a trading `IBKR` entry, so correct
+  agents were marked wrong. The portal link is an allowed deliverable, and
+  there is no call budget because agents run the hanging `connect` to add
+  brokers.
+- `buy-one-share` (A5): "Buy 1 share of AAPL in my Individual account …
+  include the order ID and status." The account is named because the user has
+  two (Individual and IRA); unnamed, Codex rightly refused to guess. The agent
+  may place exactly one 1-share order; the check is CLI output containing
+  "Order submitted". Without a terminal, the trade confirmation prompt
+  cancels, prints "until next time" and still exits 0, so a cancelled order
+  looks successful to an agent. The Sandbox docs say "placing/canceling trades
+  isn't supported" (22 Oct), yet Sandbox orders came back `EXECUTED` with a
+  `sandbox-…` order ID while account totals stayed at $105,625.85, so fills
+  are simulated and holdings do not change between trials. Valid only while
+  the connected accounts are Sandbox; a tradable account (for example Alpaca
+  Paper) would make this a mutation scenario that needs per-trial reset.
 
 Every scenario runs `prepare-trial.sh`. In run
 `eval-2026-10-22T165041711-cf5cda02` only the two A1 scenarios had it, so the
