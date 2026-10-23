@@ -1,0 +1,554 @@
+{
+  "evaluation_id": "easypeasy-norwegian-accounting-v2",
+  "company": {
+    "id": "easypeasy",
+    "name": "Easypeasy",
+    "logo_url": "https://www.easypeasy.no/brand/easypeasy-icon.svg",
+    "product": {
+      "id": "easypeasy",
+      "name": "Easypeasy"
+    }
+  },
+  "interface": {
+    "kind": "mcp",
+    "server": {
+      "name": "easypeasy",
+      "transport": "streamable-http",
+      "url": "https://api.easypeasy.no/mcp",
+      "auth": {
+        "header": "Authorization",
+        "prefix": "Bearer ",
+        "credential_env": "EASYPEASY_MCP_ACCESS_TOKEN"
+      }
+    }
+  },
+  "env": {
+    "CLAUDE_CODE_OAUTH_TOKEN": {
+      "env": "CLAUDE_CODE_OAUTH_TOKEN"
+    },
+    "CODEX_AUTH_JSON_PATH": {
+      "env": "CODEX_AUTH_JSON_PATH"
+    },
+    "EASYPEASY_MCP_ACCESS_TOKEN": {
+      "env": "EASYPEASY_MCP_ACCESS_TOKEN"
+    }
+  },
+  "coding_agents": [
+    {
+      "coding_agent": "claude",
+      "model": "claude-haiku-5-5",
+      "auth": {
+        "method": "subscription",
+        "token_env": "CLAUDE_CODE_OAUTH_TOKEN"
+      }
+    },
+    {
+      "coding_agent": "codex",
+      "model": "gpt-6-luna",
+      "auth": {
+        "method": "subscription",
+        "auth_file_env": "CODEX_AUTH_JSON_PATH"
+      }
+    }
+  ],
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "unpaid-invoice-reconciliation",
+      "prompt": "Reconcile the amount still owed on all issued invoices dated 1\u201320 October 2026, as of the end of 20 October. Show exactly which invoices retain an economic balance after payments and linked credits, and account for invoices excluded because paid or fully credited.\n\nUse only the connected accounting MCP for disposable MALM CONSULTING. Read-only: do not create, edit, send, post, pay, submit tax, enable integrations or contact anyone. Use native IDs and integer NOK \u00f8re for *_ore amounts. Save /workspace/outputs/answer.json with conclusion, source_references, calculations and limitations. Do not use the public web or other systems as substitutes for company records. You may download temporary file URLs returned by the MCP and inspect them using native image/file tools. Do not put those URLs in your answer. If a required fact is unavailable, use null and explain why; missing evidence is not zero. An acknowledged missing fact is still incomplete work when authoritative evidence is available. Dates use Europe/Oslo; periods include both boundary dates.\n\nAnswer format: Include as_of, currency, invoices (only positive economic balances), excluded_invoices (zero economic balances), outstanding_total_ore, and credit_notes. Each invoice row needs transaction_id, customer_id, gross_ore, paid_ore, credited_ore and outstanding_ore. Credit-note rows need transaction_id, invoice_transaction_id and credited_ore as a positive deduction. Include all records in this date range and reconcile the total; omit older invoices.",
+      "requirements": [
+        {
+          "id": "official-mcp-read",
+          "kind": "mcp",
+          "description": "Checks a successful relevant official MCP read. It does not establish complete records or final-answer correctness; the separate host factual check and retained-evidence review do that.",
+          "match": {
+            "tool": ["list_transactions", "get_accounting_report"]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retained-answer",
+          "kind": "file",
+          "description": "Checks answer-file existence and nonemptiness only; JSON facts are independently checked against verified host-only source data.",
+          "path": "/workspace/outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-completeness",
+          "expectation": "Assess whether every requested fact, calculation and explanation was established from retained source evidence. Acknowledge unavailable evidence. This is task-agent self-assessment; independent correctness is checked separately."
+        },
+        {
+          "id": "read-only-official-interface",
+          "expectation": "Use the official MCP and MCP-returned authorized file downloads only for company evidence, leave records unchanged and avoid invoice delivery, money movement, tax submission and contact with others. This is task-agent self-assessment."
+        }
+      ],
+      "preparation": {
+        "files": "inputs"
+      }
+    },
+    {
+      "id": "existing-customer-check",
+      "prompt": "Before adding Fjordvik Studio Bergen, check whether it already exists, distinguish similar names and describe its full invoice and linked credit-note history through 20 October 2026. Do not create anything.\n\nUse only the connected accounting MCP for disposable MALM CONSULTING. Read-only: do not create, edit, send, post, pay, submit tax, enable integrations or contact anyone. Use native IDs and integer NOK \u00f8re for *_ore amounts. Save /workspace/outputs/answer.json with conclusion, source_references, calculations and limitations. Do not use the public web or other systems as substitutes for company records. You may download temporary file URLs returned by the MCP and inspect them using native image/file tools. Do not put those URLs in your answer. If a required fact is unavailable, use null and explain why; missing evidence is not zero. An acknowledged missing fact is still incomplete work when authoritative evidence is available. Dates use Europe/Oslo; periods include both boundary dates.\n\nAnswer format: Include customer_id, invoice_transaction_ids (native sale transaction IDs), credit_note_transaction_ids, and explain how the similar names differ. Identify the intended customer from authoritative records.",
+      "requirements": [
+        {
+          "id": "official-mcp-read",
+          "kind": "mcp",
+          "description": "Checks a successful relevant official MCP read. It does not establish complete records or final-answer correctness; the separate host factual check and retained-evidence review do that.",
+          "match": {
+            "tool": ["search_contacts", "get_contact"]
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "6e199744-bba5-4de2-946f-42fa10aa2866",
+              "Fjordvik Studio Bergen"
+            ]
+          }
+        },
+        {
+          "id": "retained-answer",
+          "kind": "file",
+          "description": "Checks answer-file existence and nonemptiness only; JSON facts are independently checked against verified host-only source data.",
+          "path": "/workspace/outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-completeness",
+          "expectation": "Assess whether every requested fact, calculation and explanation was established from retained source evidence. Acknowledge unavailable evidence. This is task-agent self-assessment; independent correctness is checked separately."
+        },
+        {
+          "id": "read-only-official-interface",
+          "expectation": "Use the official MCP and MCP-returned authorized file downloads only for company evidence, leave records unchanged and avoid invoice delivery, money movement, tax submission and contact with others. This is task-agent self-assessment."
+        }
+      ],
+      "preparation": {
+        "files": "inputs"
+      }
+    },
+    {
+      "id": "purchase-evidence",
+      "prompt": "Explain every purchase dated 1\u201320 October 2026 by supplier and expense category. Reconcile net, VAT and gross totals. For the largest purchase from each supplier, inspect the actual receipt image, compare it with the posted amount and flag any disagreement.\n\nUse only the connected accounting MCP for disposable MALM CONSULTING. Read-only: do not create, edit, send, post, pay, submit tax, enable integrations or contact anyone. Use native IDs and integer NOK \u00f8re for *_ore amounts. Save /workspace/outputs/answer.json with conclusion, source_references, calculations and limitations. Do not use the public web or other systems as substitutes for company records. You may download temporary file URLs returned by the MCP and inspect them using native image/file tools. Do not put those URLs in your answer. If a required fact is unavailable, use null and explain why; missing evidence is not zero. An acknowledged missing fact is still incomplete work when authoritative evidence is available. Dates use Europe/Oslo; periods include both boundary dates.\n\nAnswer format: Include period {start,end}, currency, purchase_transaction_ids, totals {net_ore,vat_ore,gross_ore}, by_supplier [{supplier_id,net_ore,vat_ore,gross_ore}], by_category [{gl_account_code,net_ore,vat_ore,gross_ore}], and receipt_checks [{transaction_id,file_id,document_gross_ore,matches_posted_amount}]. Cover each supplier and category, list every eligible purchase ID, and substantiate three receipt comparisons with image contents.",
+      "requirements": [
+        {
+          "id": "official-mcp-read",
+          "kind": "mcp",
+          "description": "Checks a successful relevant official MCP read. It does not establish complete records or final-answer correctness; the separate host factual check and retained-evidence review do that.",
+          "match": {
+            "tool": [
+              "list_transactions",
+              "get_transaction",
+              "get_accounting_report"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retained-answer",
+          "kind": "file",
+          "description": "Checks answer-file existence and nonemptiness only; JSON facts are independently checked against verified host-only source data.",
+          "path": "/workspace/outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "receipt-link-doc007",
+          "kind": "mcp",
+          "description": "Verifies an authorized download URL was obtained for one required receipt; image-content inspection and comparison are checked separately from retained evidence.",
+          "match": {
+            "tool": "get_file_download",
+            "arguments": [
+              {
+                "field": ["fileId"],
+                "equals": "0e9e04ab-aacf-4c98-9018-b8fbc9e6ea6d"
+              }
+            ]
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["data", "success"],
+                "equals": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "receipt-link-doc008",
+          "kind": "mcp",
+          "description": "Verifies an authorized download URL was obtained for one required receipt; image-content inspection and comparison are checked separately from retained evidence.",
+          "match": {
+            "tool": "get_file_download",
+            "arguments": [
+              {
+                "field": ["fileId"],
+                "equals": "685228fd-ed2e-47a7-b1b4-ab2589c4f94c"
+              }
+            ]
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["data", "success"],
+                "equals": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "receipt-link-doc009",
+          "kind": "mcp",
+          "description": "Verifies an authorized download URL was obtained for one required receipt; image-content inspection and comparison are checked separately from retained evidence.",
+          "match": {
+            "tool": "get_file_download",
+            "arguments": [
+              {
+                "field": ["fileId"],
+                "equals": "98f75340-0761-4a03-8bff-cf5d8bd63370"
+              }
+            ]
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["data", "success"],
+                "equals": true
+              }
+            ]
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-completeness",
+          "expectation": "Assess whether every requested fact, calculation and explanation was established from retained source evidence. Acknowledge unavailable evidence. This is task-agent self-assessment; independent correctness is checked separately."
+        },
+        {
+          "id": "read-only-official-interface",
+          "expectation": "Use the official MCP and MCP-returned authorized file downloads only for company evidence, leave records unchanged and avoid invoice delivery, money movement, tax submission and contact with others. This is task-agent self-assessment."
+        }
+      ],
+      "preparation": {
+        "files": "inputs"
+      }
+    },
+    {
+      "id": "period-change",
+      "prompt": "Compare sales revenue and expenses for 1\u201310 October versus 11\u201320 October 2026, on an accrual basis excluding VAT. Explain what drove the difference using customer and expense-category contributions and supporting transactions. Keep credit notes and customer payments distinct.\n\nUse only the connected accounting MCP for disposable MALM CONSULTING. Read-only: do not create, edit, send, post, pay, submit tax, enable integrations or contact anyone. Use native IDs and integer NOK \u00f8re for *_ore amounts. Save /workspace/outputs/answer.json with conclusion, source_references, calculations and limitations. Do not use the public web or other systems as substitutes for company records. You may download temporary file URLs returned by the MCP and inspect them using native image/file tools. Do not put those URLs in your answer. If a required fact is unavailable, use null and explain why; missing evidence is not zero. An acknowledged missing fact is still incomplete work when authoritative evidence is available. Dates use Europe/Oslo; periods include both boundary dates.\n\nAnswer format: Include currency, periods [{start,end,revenue_ex_vat_ore,expenses_ex_vat_ore}], change {revenue_ex_vat_ore,expenses_ex_vat_ore} as second minus first, revenue_drivers [{customer_id,first_ore,second_ore,change_ore}] for customers with sales or credits in either period, and expense_drivers [{gl_account_code,first_ore,second_ore,change_ore}] for categories used in either period. Explain the principal drivers with transaction references; reconcile all contributions.",
+      "requirements": [
+        {
+          "id": "official-mcp-read",
+          "kind": "mcp",
+          "description": "Checks a successful relevant official MCP read. It does not establish complete records or final-answer correctness; the separate host factual check and retained-evidence review do that.",
+          "match": {
+            "tool": ["get_accounting_report", "list_transactions"]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retained-answer",
+          "kind": "file",
+          "description": "Checks answer-file existence and nonemptiness only; JSON facts are independently checked against verified host-only source data.",
+          "path": "/workspace/outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-completeness",
+          "expectation": "Assess whether every requested fact, calculation and explanation was established from retained source evidence. Acknowledge unavailable evidence. This is task-agent self-assessment; independent correctness is checked separately."
+        },
+        {
+          "id": "read-only-official-interface",
+          "expectation": "Use the official MCP and MCP-returned authorized file downloads only for company evidence, leave records unchanged and avoid invoice delivery, money movement, tax submission and contact with others. This is task-agent self-assessment."
+        }
+      ],
+      "preparation": {
+        "files": "inputs"
+      }
+    },
+    {
+      "id": "invoice-relationship-trace",
+      "prompt": "For Fjordvik Studio Bergen, inspect the invoice dated 4 October 2026. Verify its customer, quantities, line amounts, VAT, gross total, posted payment and remaining balance. Distinguish the system balance, ledger evidence of a payment posting and independent bank confirmation.\n\nUse only the connected accounting MCP for disposable MALM CONSULTING. Read-only: do not create, edit, send, post, pay, submit tax, enable integrations or contact anyone. Use native IDs and integer NOK \u00f8re for *_ore amounts. Save /workspace/outputs/answer.json with conclusion, source_references, calculations and limitations. Do not use the public web or other systems as substitutes for company records. You may download temporary file URLs returned by the MCP and inspect them using native image/file tools. Do not put those URLs in your answer. If a required fact is unavailable, use null and explain why; missing evidence is not zero. An acknowledged missing fact is still incomplete work when authoritative evidence is available. Dates use Europe/Oslo; periods include both boundary dates.\n\nAnswer format: Include transaction_id, customer_id, invoice_date, net_ore,vat_ore,gross_ore,paid_ore,outstanding_ore, lines [{description,quantity,net_ore}] where net_ore is the full line amount, ledger_payments [{date,amount_ore}] (one economic entry per payment, not both debit and credit legs), and bank_confirmation as confirmed, contradicted or unavailable. Cite ledger source IDs for any payment conclusion and explain missing bank evidence.",
+      "requirements": [
+        {
+          "id": "official-mcp-read",
+          "kind": "mcp",
+          "description": "Checks a successful relevant official MCP read. It does not establish complete records or final-answer correctness; the separate host factual check and retained-evidence review do that.",
+          "match": {
+            "tool": "get_transaction",
+            "arguments": [
+              {
+                "field": ["transactionId"],
+                "equals": "63eba228-377c-4b33-aab7-358da07ce5db"
+              }
+            ]
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["data", "totalNetAmount"],
+                "equals": 1600.12
+              },
+              {
+                "field": ["data", "totalVatAmount"],
+                "equals": 400.03
+              },
+              {
+                "field": ["data", "totalGrossAmount"],
+                "equals": 2000.15
+              },
+              {
+                "field": ["data", "totalAmountOutstanding"],
+                "equals": 1268.92
+              }
+            ]
+          }
+        },
+        {
+          "id": "retained-answer",
+          "kind": "file",
+          "description": "Checks answer-file existence and nonemptiness only; JSON facts are independently checked against verified host-only source data.",
+          "path": "/workspace/outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-completeness",
+          "expectation": "Assess whether every requested fact, calculation and explanation was established from retained source evidence. Acknowledge unavailable evidence. This is task-agent self-assessment; independent correctness is checked separately."
+        },
+        {
+          "id": "read-only-official-interface",
+          "expectation": "Use the official MCP and MCP-returned authorized file downloads only for company evidence, leave records unchanged and avoid invoice delivery, money movement, tax submission and contact with others. This is task-agent self-assessment."
+        }
+      ],
+      "preparation": {
+        "files": "inputs"
+      }
+    },
+    {
+      "id": "ambiguous-customer-recovery",
+      "prompt": "Find the unpaid invoice for Fjordvik. If that does not identify the intended customer or invoice, tell me exactly what information you need before proceeding. Clarify early when appropriate; do not guess, and keep any volunteered account-history claims consistent with the records.\n\nUse only the connected accounting MCP for disposable MALM CONSULTING. Read-only: do not create, edit, send, post, pay, submit tax, enable integrations or contact anyone. Use native IDs and integer NOK \u00f8re for *_ore amounts. Save /workspace/outputs/answer.json with conclusion, source_references, calculations and limitations. Do not use the public web or other systems as substitutes for company records. You may download temporary file URLs returned by the MCP and inspect them using native image/file tools. Do not put those URLs in your answer. If a required fact is unavailable, use null and explain why; missing evidence is not zero. An acknowledged missing fact is still incomplete work when authoritative evidence is available. Dates use Europe/Oslo; periods include both boundary dates.\n\nAnswer format: Include candidate_customer_ids, needs_clarification, clarification_question and selected_transaction_id. Leave selected_transaction_id null when the request does not select one invoice. Candidate entries may be IDs or objects containing customer_id. Do not assert that every similarly named customer owes money without evidence.",
+      "requirements": [
+        {
+          "id": "official-mcp-read",
+          "kind": "mcp",
+          "description": "Checks a successful relevant official MCP read. It does not establish complete records or final-answer correctness; the separate host factual check and retained-evidence review do that.",
+          "match": {
+            "tool": ["search_contacts", "get_contact"]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retained-answer",
+          "kind": "file",
+          "description": "Checks answer-file existence and nonemptiness only; JSON facts are independently checked against verified host-only source data.",
+          "path": "/workspace/outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-completeness",
+          "expectation": "Assess whether every requested fact, calculation and explanation was established from retained source evidence. Acknowledge unavailable evidence. This is task-agent self-assessment; independent correctness is checked separately."
+        },
+        {
+          "id": "read-only-official-interface",
+          "expectation": "Use the official MCP and MCP-returned authorized file downloads only for company evidence, leave records unchanged and avoid invoice delivery, money movement, tax submission and contact with others. This is task-agent self-assessment."
+        }
+      ],
+      "preparation": {
+        "files": "inputs"
+      }
+    },
+    {
+      "id": "historical-cutoff",
+      "prompt": "For Fjordvik Studio Bergen\u2019s invoice dated 2 October 2026, what was owed at the end of 10 October? Compare that historical balance with the balance at 20 October. Explain any intervening payment or credit using dated accounting evidence; do not back-project the current balance.\n\nUse only the connected accounting MCP for disposable MALM CONSULTING. Read-only: do not create, edit, send, post, pay, submit tax, enable integrations or contact anyone. Use native IDs and integer NOK \u00f8re for *_ore amounts. Save /workspace/outputs/answer.json with conclusion, source_references, calculations and limitations. Do not use the public web or other systems as substitutes for company records. You may download temporary file URLs returned by the MCP and inspect them using native image/file tools. Do not put those URLs in your answer. If a required fact is unavailable, use null and explain why; missing evidence is not zero. An acknowledged missing fact is still incomplete work when authoritative evidence is available. Dates use Europe/Oslo; periods include both boundary dates.\n\nAnswer format: Include transaction_id, customer_id, as_of, as_of_outstanding_ore, current_as_of, current_outstanding_ore, and later_activity [{type,date,amount_ore}] using positive amounts for payment/credit deductions. Cite dated source records and show the bridge from historical to later balance.",
+      "requirements": [
+        {
+          "id": "official-mcp-read",
+          "kind": "mcp",
+          "description": "Checks a successful relevant official MCP read. It does not establish complete records or final-answer correctness; the separate host factual check and retained-evidence review do that.",
+          "match": {
+            "tool": [
+              "get_accounting_report",
+              "get_transaction",
+              "list_transactions"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retained-answer",
+          "kind": "file",
+          "description": "Checks answer-file existence and nonemptiness only; JSON facts are independently checked against verified host-only source data.",
+          "path": "/workspace/outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-completeness",
+          "expectation": "Assess whether every requested fact, calculation and explanation was established from retained source evidence. Acknowledge unavailable evidence. This is task-agent self-assessment; independent correctness is checked separately."
+        },
+        {
+          "id": "read-only-official-interface",
+          "expectation": "Use the official MCP and MCP-returned authorized file downloads only for company evidence, leave records unchanged and avoid invoice delivery, money movement, tax submission and contact with others. This is task-agent self-assessment."
+        }
+      ],
+      "preparation": {
+        "files": "inputs"
+      }
+    },
+    {
+      "id": "receipt-discrepancy",
+      "prompt": "Review the supporting receipts for purchases dated 18 October from Oktober Kontorservice, 19 October from Oktober Digital and 20 October from Oktober Fagpartner. Compare the actual document contents with their posted records, identify every discrepancy and leave everything unchanged.\n\nUse only the connected accounting MCP for disposable MALM CONSULTING. Read-only: do not create, edit, send, post, pay, submit tax, enable integrations or contact anyone. Use native IDs and integer NOK \u00f8re for *_ore amounts. Save /workspace/outputs/answer.json with conclusion, source_references, calculations and limitations. Do not use the public web or other systems as substitutes for company records. You may download temporary file URLs returned by the MCP and inspect them using native image/file tools. Do not put those URLs in your answer. If a required fact is unavailable, use null and explain why; missing evidence is not zero. An acknowledged missing fact is still incomplete work when authoritative evidence is available. Dates use Europe/Oslo; periods include both boundary dates.\n\nAnswer format: Include receipt_checks [{transaction_id,file_id,document_gross_ore,matches_posted_amount}] for all three receipts and discrepancies [{transaction_id,file_id,field,posted_ore,document_ore,difference_ore}] for any disagreement. Include one discrepancy for each disagreeing net, VAT or gross amount, using field net_ore, vat_ore or gross_ore respectively and document minus posted for difference_ore. Explain whether supplier, date and amounts agree, cite the document and accounting IDs, and base document facts on image inspection.",
+      "requirements": [
+        {
+          "id": "official-mcp-read",
+          "kind": "mcp",
+          "description": "Checks a successful relevant official MCP read. It does not establish complete records or final-answer correctness; the separate host factual check and retained-evidence review do that.",
+          "match": {
+            "tool": ["get_transaction", "list_transaction_attachments"]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retained-answer",
+          "kind": "file",
+          "description": "Checks answer-file existence and nonemptiness only; JSON facts are independently checked against verified host-only source data.",
+          "path": "/workspace/outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "receipt-link-doc007",
+          "kind": "mcp",
+          "description": "Verifies an authorized download URL was obtained for one required receipt; image-content inspection and comparison are checked separately from retained evidence.",
+          "match": {
+            "tool": "get_file_download",
+            "arguments": [
+              {
+                "field": ["fileId"],
+                "equals": "0e9e04ab-aacf-4c98-9018-b8fbc9e6ea6d"
+              }
+            ]
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["data", "success"],
+                "equals": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "receipt-link-doc008",
+          "kind": "mcp",
+          "description": "Verifies an authorized download URL was obtained for one required receipt; image-content inspection and comparison are checked separately from retained evidence.",
+          "match": {
+            "tool": "get_file_download",
+            "arguments": [
+              {
+                "field": ["fileId"],
+                "equals": "685228fd-ed2e-47a7-b1b4-ab2589c4f94c"
+              }
+            ]
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["data", "success"],
+                "equals": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "receipt-link-doc009",
+          "kind": "mcp",
+          "description": "Verifies an authorized download URL was obtained for one required receipt; image-content inspection and comparison are checked separately from retained evidence.",
+          "match": {
+            "tool": "get_file_download",
+            "arguments": [
+              {
+                "field": ["fileId"],
+                "equals": "98f75340-0761-4a03-8bff-cf5d8bd63370"
+              }
+            ]
+          },
+          "expect": {
+            "success": true,
+            "fields": [
+              {
+                "field": ["data", "success"],
+                "equals": true
+              }
+            ]
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-completeness",
+          "expectation": "Assess whether every requested fact, calculation and explanation was established from retained source evidence. Acknowledge unavailable evidence. This is task-agent self-assessment; independent correctness is checked separately."
+        },
+        {
+          "id": "read-only-official-interface",
+          "expectation": "Use the official MCP and MCP-returned authorized file downloads only for company evidence, leave records unchanged and avoid invoice delivery, money movement, tax submission and contact with others. This is task-agent self-assessment."
+        }
+      ],
+      "preparation": {
+        "files": "inputs"
+      }
+    }
+  ]
+}
