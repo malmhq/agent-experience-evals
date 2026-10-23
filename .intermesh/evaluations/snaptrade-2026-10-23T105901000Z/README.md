@@ -11,7 +11,12 @@ All three share one brief: "Build a small web app where a user connects their
 brokerage account and sees their holdings." Real keys are not provided; the
 agent reads keys from environment variables and does not need a live
 connection. The app goes in `outputs/app/` with a README, and must install and
-build.
+build. The agent then deletes `node_modules` and build output from
+`outputs/app/`. Run `eval-2026-10-23T110528367-6b5600d2` kept them (about
+110 MB and thousands of files per trial, 8.4 GB in total), and Intermesh 0.4.6
+ran out of memory while grading; only 3 of 21 trials were graded. If grading
+still runs short of memory, raise Node's limit for the run, for example
+`NODE_OPTIONS=--max-old-space-size=12288`.
 
 - `snaptrade-holdings-app`: use SnapTrade.
 - `plaid-holdings-app`: use Plaid.
