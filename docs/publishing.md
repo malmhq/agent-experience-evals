@@ -19,6 +19,24 @@ The website loads full results and traces only when requested. Catalog
 responses have a 60-second cache lifetime. Publish a catalog before deploying
 the website reader that depends on it.
 
+## Unlisted reports
+
+`reports/private-evaluations/` holds native bundles that are shared by link
+but never listed. The publish workflow does not mirror that folder, and the
+catalog does not include it. To share runs, export, scan and upload them with:
+
+```sh
+pnpm exec tsx scripts/share-private-reports.ts --slug <name> --title <text> \
+  --report <label>=<run-id> [--report ...] [--allow-env <NAME>] [--upload]
+```
+
+The script exports each run with `inter eval results --export`, blocks the
+upload if any file contains a value from the evaluation's `.env`, a key or
+token pattern, or a personal path, then uploads under `private-evaluations/`
+in the reports bucket with a `noindex` index page. It runs as a dry run unless
+`--upload` is passed, needs the same credentials as the publisher, and refuses
+to write to the public prefix. Anyone with the link can open the files.
+
 ## Mirroring to object storage
 
 The [`Publish reports`](../.github/workflows/publish-reports.yml) workflow

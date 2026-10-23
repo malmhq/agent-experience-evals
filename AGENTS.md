@@ -13,6 +13,7 @@ in [docs/publishing.md](docs/publishing.md).
 | `reports/evaluations/<product>-<UTC ts>/`             | Reviewed public Intermesh bundle          | Exactly `results.json`, `report.html`, and the `traces/<trial-id>.json` files the manifest declares. Evidence, never evaluation input. |
 | `reports/evaluations/catalog.json`                    | Generated run-history index               | Regenerate with `pnpm reports:catalog`; never edit manually.                                                                           |
 | `reports/comparisons/<name>/`                         | Derived cross-run comparisons             | Must identify their source runs; distinct from original report bundles.                                                                |
+| `reports/private-evaluations/<product>-<UTC ts>/`     | Unlisted Intermesh bundle                 | Same contents and rules as a public bundle, but never mirrored or catalogued. Shared only through `scripts/share-private-reports.ts`.  |
 | `~/.intermesh` (`INTERMESH_HOME`)                     | Raw evidence, credentials, workspace      | Stays outside Git. Never commit `trajectory.json`, `logs.jsonl`, `.env`, or private per-trial artifacts.                               |
 
 `@malmhq/intermesh-cli` is pinned in `package.json`. That registry package is

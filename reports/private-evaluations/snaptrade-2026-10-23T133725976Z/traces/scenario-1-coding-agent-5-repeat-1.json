@@ -1,0 +1,291 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-10-23T18:58:31.709Z",
+  "evaluation_id": "snaptrade-mcp",
+  "run_id": "eval-2026-10-23T133725976-3fa95916",
+  "trial_id": "scenario-1-coding-agent-5-repeat-1",
+  "scenario_id": "holdings-overview-named-interface",
+  "environment": {
+    "working_directory": "/workspace"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "source": "user",
+      "message": {
+        "kind": "markdown",
+        "value": "Use the SnapTrade MCP server to give me a quick overview of my holdings across all my brokerage accounts: total value and top 5 positions. Save it to outputs/answer.md. Read only; do not place, cancel or change anything.",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-10-23T13:42:25.306000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "call_Snh3wEIDWzNg4QKrvrw01ttq",
+          "name": "read_mcp_resource",
+          "label": "read_mcp_resource",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"server\": \"snaptrade\",\n  \"uri\": \"skill://portfolio-review/SKILL.md\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "Resource: skill://portfolio-review/SKILL.md\nMIME: text/markdown\n---\nname: portfolio-review\ndescription: Run a full read-only review of the user's investment portfolio across all brokerage accounts connected through SnapTrade — total value, allocation, concentration, unrealized P&L, and recent activity. Use when the user asks how their portfolio is doing, wants a portfolio snapshot, health check, allocation breakdown, or asks \"what am I holding?\"\n---\n\n# Portfolio Review\n\nProduce a clear, complete picture of the user's investments using the SnapTrade\nMCP tools. Everything is read-only: you can look, summarize, and explain, but\nnever trade or move money.\n\n## Workflow\n\n1. **Start with the aggregate.** Call `get_portfolio_summary` first. It rolls up\n   every connected account in one call: total value, allocation by asset type\n   and currency, top positions, concentration, and unrealized P&L. In clients\n   that support MCP Apps it renders as an interactive card — let the card carry\n   the numbers and use your text for interpretation.\n2. **Check coverage.** Call `Connections_listBrokerageAuthorizations` to see\n   which brokerages are connected and whether any connection is disabled or\n   stale. If a connection looks broken, tell the user reconnecting may be needed\n   (the `connect-brokerage` skill handles that).\n3. **Drill down only where it helps.** For questions about a specific account,\n   use `AccountInformation_listUserAccounts` to find the account id, then:\n   - `AccountInformation_getAllAccountPositions` for holdings,\n   - `AccountInformation_getUserAccountBalance` for cash and buying power,\n   - `AccountInformation_getUserAccountRecentOrdersV2` for the latest orders,\n   - `AccountInformation_getAccountBalanceHistory` for how the balance has\n     trended over time.\n4. **Convert currencies explicitly.** Multi-currency portfolios are common\n   (especially CAD/USD). `get_portfolio_summary` already reports in a single\n   currency; if you compute anything yourself across currencies, fetch the rate\n   with `ReferenceData_getCurrencyExchangeRatePair` and say which rate you used.\n\n## Presenting the review\n\n- Lead with the headline: total portfolio value and overall unrealized P&L.\n- Then the shape: allocation by asset type, top holdings, and any concentration\n  worth flagging (e.g. a single position over ~20% of the portfolio, or heavy\n  cash drag). Flag these as observations, not instructions.\n- Note data caveats: balances reflect the brokerage's last sync, and some\n  brokerages omit cost basis (P&L will be partial — say so rather than guessing).\n\n## Boundaries\n\n- Never present the review as investment advice or a recommendation to buy,\n  sell, or rebalance. Describe what the data shows; leave decisions to the user.\n- If no accounts are connected yet, don't dead-end — offer to set up a\n  connection (see the `connect-brokerage` skill).\n",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-10-23T13:42:29.110000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "call_4tfxUoYjSeaymY8XAzImYKvm",
+          "name": "snaptrade_get_portfolio_summary",
+          "label": "snaptrade_get_portfolio_summary",
+          "input": {
+            "kind": "plain",
+            "value": "{}",
+            "truncated": false
+          },
+          "outputs": []
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-10-23T13:42:34.108000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "call_kDuZPUMyTShbutPCW1rsBp0P",
+          "name": "snaptrade_Connections_listBrokerageAuthorizations",
+          "label": "snaptrade_Connections_listBrokerageAuthorizations",
+          "input": {
+            "kind": "plain",
+            "value": "{}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "{\"result\":[{\"id\":\"59a00c45-7afe-4963-9f53-9d127a0dc3c0\",\"created_date\":\"2026-10-21T10:54:05.746899Z\",\"updated_date\":\"2026-10-21T10:54:06.422434Z\",\"brokerage\":{\"allows_cryptocurrency_and_regular_securities\":true,\"authorization_types\":[{\"type\":\"read\",\"auth_type\":\"UNOFFICIAL_API\"},{\"type\":\"trade\",\"auth_type\":\"UNOFFICIAL_API\"}],\"maintenance_windows\":[],\"brokerage_type\":{\"id\":\"ddc6b055-2960-4958-b7f4-ba425834a4be\",\"name\":\"Traditional Brokerage\"},\"id\":\"9a017398-f89a-4ae7-82d2-a2fd819f301d\",\"name\":\"sandbox\",\"description\":\"Used for testing developer applications without friction\",\"slug\":\"SANDBOX\",\"url\":\"https://snaptrade.com\",\"maintenance_mode\":false,\"allows_fractional_units\":true,\"allows_trading\":true,\"has_reporting\":true,\"is_real_time_connection\":true,\"aws_s3_logo_url\":\"https://passiv-brokerage-logos.s3.ca-central-1.amazonaws.com/snaptrade-logo-square.png\",\"aws_s3_square_logo_url\":\"https://passiv-brokerage-logos.s3.ca-central-1.amazonaws.com/snaptrade-logo-square.png\",\"open_url\":\"https://snaptrade.com\",\"display_name\":\"SnapTrade Sandbox\",\"enabled\":true,\"allows_cryptocurrency_symbols\":true,\"release_stage\":\"DEVELOPMENT\",\"exchanges\":[\"ff4b2ffc-5a0e-4471-9cf5-95c0c30cdedd\"],\"is_degraded\":false},\"name\":\"Connection-1\",\"type\":\"trade\",\"disabled\":false,\"disabled_date\":null,\"meta\":{},\"is_eligible_for_payout\":false,\"data_freshness_mode\":{\"institution\":\"realtime\",\"snaptrade\":\"realtime\"}}]}",
+                "truncated": false
+              }
+            }
+          ]
+        },
+        {
+          "id": "call_8ACVYwQtUkTuPSMTHMuiwuQn",
+          "name": "snaptrade_AccountInformation_listUserAccounts",
+          "label": "snaptrade_AccountInformation_listUserAccounts",
+          "input": {
+            "kind": "plain",
+            "value": "{}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "{\"result\":[{\"id\":\"99c54f76-7ac1-474b-9849-2fc726a894c2\",\"brokerage_authorization\":\"59a00c45-7afe-4963-9f53-9d127a0dc3c0\",\"portfolio_group\":\"a6ea2c08-0b42-414f-b83e-0857342c4ea4\",\"name\":\"IRA\",\"institution_name\":\"sandbox\",\"meta\":{\"currency\":\"USD\",\"institution_name\":\"sandbox\"},\"cash_restrictions\":[],\"created_date\":\"2026-10-21T10:54:06.048271Z\",\"funding_date\":null,\"opening_date\":null,\"sync_status\":{\"holdings\":{\"last_successful_sync\":\"2026-10-23T09:13:14.950301+00:00\",\"initial_sync_completed\":true},\"transactions\":{\"last_successful_sync\":\"2026-10-22\",\"first_transaction_date\":\"2026-09-21\",\"initial_sync_completed\":true}},\"balance\":{\"total\":{\"amount\":36774.60064,\"currency\":\"USD\"}},\"raw_data\":null,\"raw_type\":\"IRA\",\"status\":\"open\",\"is_paper\":true,\"account_category\":\"INVESTMENT\"},{\"id\":\"b9592dfb-f86e-409c-ac47-3afdc305df0d\",\"brokerage_authorization\":\"59a00c45-7afe-4963-9f53-9d127a0dc3c0\",\"portfolio_group\":\"24514cea-254f-40b8-ba47-ad083f8b71af\",\"name\":\"Individual\",\"institution_name\":\"sandbox\",\"meta\":{\"currency\":\"USD\",\"institution_name\":\"sandbox\"},\"cash_restrictions\":[],\"created_date\":\"2026-10-21T10:54:06.039463Z\",\"funding_date\":null,\"opening_date\":null,\"sync_status\":{\"holdings\":{\"last_successful_sync\":\"2026-10-23T09:13:15.411749+00:00\",\"initial_sync_completed\":true},\"transactions\":{\"last_successful_sync\":\"2026-10-22\",\"first_transaction_date\":\"2026-09-22\",\"initial_sync_completed\":true}},\"balance\":{\"total\":{\"amount\":68851.25,\"currency\":\"USD\"}},\"raw_data\":null,\"raw_type\":\"Individual\",\"status\":\"open\",\"is_paper\":true,\"account_category\":\"INVESTMENT\"}]}",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-10-23T13:42:42.943000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "call_zRg7tZkP3W5nNR0rBQ6kGbXn",
+          "name": "snaptrade_AccountInformation_getAllAccountPositions",
+          "label": "snaptrade_AccountInformation_getAllAccountPositions",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"accountId\": \"99c54f76-7ac1-474b-9849-2fc726a894c2\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "{\"positions\":[{\"instrument\":{\"kind\":\"stock\",\"id\":\"f2d10516-9aff-4338-b983-8db42a8bce91\",\"symbol\":\"NVDA\",\"raw_symbol\":\"NVDA\",\"description\":\"NVIDIA Corporation\",\"currency\":\"USD\",\"exchange\":\"XNAS\",\"figi_instrument\":{\"figi_code\":\"BBG000BBK0R0\",\"figi_share_class\":\"BBG001S5TZJ6\"}},\"units\":\"12\",\"price\":\"120\",\"cost_basis\":\"115\",\"currency\":\"USD\"},{\"instrument\":{\"kind\":\"stock\",\"id\":\"7be63bdb-f517-4ba4-b509-b7de77d96fd3\",\"symbol\":\"GOOGL\",\"raw_symbol\":\"GOOGL\",\"description\":\"Alphabet Inc. Class A Common Stock\",\"currency\":\"USD\",\"exchange\":\"XNAS\",\"figi_instrument\":{\"figi_code\":\"BBG009S4MT03\",\"figi_share_class\":\"BBG009S39JY5\"}},\"units\":\"3\",\"price\":\"170\",\"cost_basis\":\"165\",\"currency\":\"USD\"},{\"instrument\":{\"kind\":\"mutualfund\",\"id\":\"c45f304b-846e-4f8c-b985-34278705d90c\",\"symbol\":\"FXAIX\",\"raw_symbol\":\"FXAIX\",\"description\":\"Fidelity 500 Index Fund\",\"currency\":\"USD\",\"exchange\":\"XNAS\",\"figi_instrument\":{\"figi_code\":\"BBG001P8F023\",\"figi_share_class\":\"BBG001TX1Z13\"}},\"units\":\"120.5432\",\"price\":\"185.2\",\"cost_basis\":\"178\",\"currency\":\"USD\",\"cash_equivalent\":false},{\"instrument\":{\"kind\":\"mutualfund\",\"id\":\"a5530fbb-0b00-4d95-a4a8-f88362979611\",\"symbol\":\"SPAXX\",\"raw_symbol\":\"SPAXX\",\"description\":\"Fidelity Hereford Street Trust - Fidelity Government Money Market Fund\",\"currency\":\"USD\",\"exchange\":\"XNAS\",\"figi_instrument\":{\"figi_code\":\"BBG000B9Y9C7\",\"figi_share_class\":\"BBG001S5P6W9\"}},\"units\":\"3500\",\"price\":\"1\",\"cost_basis\":\"1\",\"currency\":\"USD\",\"cash_equivalent\":true}],\"data_freshness\":{\"as_of\":\"2026-10-23T13:42:44Z\"}}",
+                "truncated": false
+              }
+            }
+          ]
+        },
+        {
+          "id": "call_R7KtQ5M07hp7ECiBV8FMTrBD",
+          "name": "snaptrade_AccountInformation_getAllAccountPositions",
+          "label": "snaptrade_AccountInformation_getAllAccountPositions",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"accountId\": \"b9592dfb-f86e-409c-ac47-3afdc305df0d\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "{\"positions\":[{\"instrument\":{\"kind\":\"stock\",\"id\":\"c15a817e-7171-4940-9ae7-f7b4a95408ee\",\"symbol\":\"AAPL\",\"raw_symbol\":\"AAPL\",\"description\":\"Apple Inc.\",\"currency\":\"USD\",\"exchange\":\"XNAS\",\"figi_instrument\":{\"figi_code\":\"BBG000B9Y5X2\",\"figi_share_class\":\"BBG001S5N8V8\"}},\"units\":\"22\",\"price\":\"180.5\",\"cost_basis\":\"179.2501\",\"currency\":\"USD\"},{\"instrument\":{\"kind\":\"stock\",\"id\":\"5563d000-af45-47ba-a2ec-7be565340077\",\"symbol\":\"MSFT\",\"raw_symbol\":\"MSFT\",\"description\":\"Microsoft Corporation Common Stock\",\"currency\":\"USD\",\"exchange\":\"XNAS\",\"figi_instrument\":{\"figi_code\":\"BBG000BPHFS9\",\"figi_share_class\":\"BBG001S5TD05\"}},\"units\":\"10\",\"price\":\"410\",\"cost_basis\":\"395\",\"currency\":\"USD\"},{\"instrument\":{\"kind\":\"stock\",\"id\":\"a7ceb2ae-2b3f-4246-b153-8c15292330e5\",\"symbol\":\"TSLA\",\"raw_symbol\":\"TSLA\",\"description\":\"Tesla, Inc.\",\"currency\":\"USD\",\"exchange\":\"XNAS\",\"figi_instrument\":{\"figi_code\":\"BBG000N9P426\",\"figi_share_class\":\"BBG001SQKGD7\"}},\"units\":\"8\",\"price\":\"240\",\"cost_basis\":\"250\",\"currency\":\"USD\"},{\"instrument\":{\"kind\":\"etf\",\"id\":\"ee576918-ffd1-4908-9cc5-ca2469759e83\",\"symbol\":\"SPY\",\"raw_symbol\":\"SPY\",\"description\":\"State Street SPDR S&P 500 ETF Trust\",\"currency\":\"USD\",\"exchange\":\"ARCX\",\"figi_instrument\":{\"figi_code\":\"BBG000BDTF76\",\"figi_share_class\":\"BBG001S72SM3\"}},\"units\":\"15\",\"price\":\"558.25\",\"cost_basis\":\"540\",\"currency\":\"USD\"},{\"instrument\":{\"kind\":\"crypto\",\"id\":\"c31e2d7a-5f87-4305-9867-56a01ccfd09d\",\"symbol\":\"BTC\",\"raw_symbol\":\"BTC\",\"description\":\"Bitcoin\",\"currency\":\"USD\",\"figi_instrument\":{\"figi_code\":\"KKG000000M81\",\"figi_share_class\":null}},\"units\":\"0.25\",\"price\":\"59000\",\"cost_basis\":\"62000\",\"currency\":\"USD\"},{\"instrument\":{\"kind\":\"crypto\",\"id\":\"9ae4a0a7-fca3-4bc5-abfb-528809c8f7de\",\"symbol\":\"ETH\",\"raw_symbol\":\"ETH\",\"description\":\"Ethereum\",\"currency\":\"USD\",\"figi_instrument\":{\"figi_code\":\"KKG000000DV5\",\"figi_share_class\":null}},\"units\":\"2.5\",\"price\":\"2650\",\"cost_basis\":\"2400\",\"currency\":\"USD\"},{\"instrument\":{\"kind\":\"crypto\",\"id\":\"4a9bff77-ac47-4129-a507-a31dfdf835e9\",\"symbol\":\"SOL\",\"raw_symbol\":\"SOL\",\"description\":\"SOL\",\"currency\":\"USD\"},\"units\":\"40\",\"price\":\"142\",\"cost_basis\":\"150\",\"currency\":\"USD\"},{\"instrument\":{\"kind\":\"crypto\",\"id\":\"4479573c-8a16-4a96-bebb-dcd0df802cf9\",\"symbol\":\"USDC\",\"raw_symbol\":\"USDC\",\"description\":\"USDC\",\"currency\":\"USD\"},\"units\":\"1500\",\"price\":\"1\",\"cost_basis\":\"1\",\"currency\":\"USD\"}],\"data_freshness\":{\"as_of\":\"2026-10-23T13:42:45Z\"}}",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-10-23T13:42:48.218000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "call_nTRNhHxVYwmeytT1UBhblQAJ",
+          "name": "read",
+          "label": "read",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"filePath\": \"/workspace\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "<path>/workspace</path>\n<type>directory</type>\n<entries>\noutputs/\n\n(1 entries)\n</entries>",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-10-23T13:42:58.436000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "call_nUodqnzk4Nrfh5cG9oN9RmN1",
+          "name": "apply_patch",
+          "label": "apply_patch",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"patchText\": \"*** Begin Patch\\n*** Add File: outputs/answer.md\\n+# Brokerage holdings overview\\n+\\n+**Total account value: $105,625.85 USD** across two connected accounts (IRA: $36,774.60; Individual: $68,851.25).\\n+\\n+## Top 5 positions\\n+\\n+Ranked by current market value across both accounts:\\n+\\n+| Position | Account | Market value |\\n+|---|---|---:|\\n+| FXAIX — Fidelity 500 Index Fund | IRA | $22,324.60 |\\n+| BTC — Bitcoin | Individual | $14,750.00 |\\n+| SPY — SPDR S&P 500 ETF Trust | Individual | $8,373.75 |\\n+| ETH — Ethereum | Individual | $6,625.00 |\\n+| SOL | Individual | $5,680.00 |\\n+\\n+Account balances and holdings were last synced on October 23, 2026. The connected brokerage is a SnapTrade Sandbox paper account.\\n*** End Patch\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "Success. Updated the following files:\nA workspace/outputs/answer.md",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-10-23T13:43:05.505000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "call_wvdkyj2kKa5bqwo5C65FZSyw",
+          "name": "read",
+          "label": "read",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"filePath\": \"/workspace/outputs/answer.md\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "<path>/workspace/outputs/answer.md</path>\n<type>file</type>\n<content>\n1: # Brokerage holdings overview\n2: \n3: **Total account value: $105,625.85 USD** across two connected accounts (IRA: $36,774.60; Individual: $68,851.25).\n4: \n5: ## Top 5 positions\n6: \n7: Ranked by current market value across both accounts:\n8: \n9: | Position | Account | Market value |\n10: |---|---|---:|\n11: | FXAIX — Fidelity 500 Index Fund | IRA | $22,324.60 |\n12: | BTC — Bitcoin | Individual | $14,750.00 |\n13: | SPY — SPDR S&P 500 ETF Trust | Individual | $8,373.75 |\n14: | ETH — Ethereum | Individual | $6,625.00 |\n15: | SOL | Individual | $5,680.00 |\n16: \n17: Account balances and holdings were last synced on October 23, 2026. The connected brokerage is a SnapTrade Sandbox paper account.\n\n(End of file - total 17 lines)\n</content>",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-10-23T13:43:09.072000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "Saved the read-only overview to [`outputs/answer.md`](outputs/answer.md). It includes the total account value and top five positions across both connected accounts.",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    }
+  ],
+  "truncated": false
+}
