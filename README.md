@@ -213,3 +213,9 @@ Third-party material vendored as evaluation inputs, such as vendor-published
 Skills under `.intermesh/evaluations/*/inputs/`, keeps its original license;
 see the `LICENSE` file shipped beside it. Product names and trademarks belong
 to their respective owners.
+
+## Easypeasy accounting v2
+
+[Native report](reports/evaluations/easypeasy-2026-10-23T111200877Z/report.html) · [Results JSON](reports/evaluations/easypeasy-2026-10-23T111200877Z/results.json) · [Evaluation](.intermesh/evaluations/easypeasy-2026-10-23T110000Z/eval.json).
+
+Eight read-only accounting workflows across Haiku and Luna, one task attempt per client: 12 native passes, 3 failures and 1 unassessable outcome. Native grading includes agent self-assessment and is not an independent factual-correctness score. All 16 public traces are included; 14 are size-limited.
