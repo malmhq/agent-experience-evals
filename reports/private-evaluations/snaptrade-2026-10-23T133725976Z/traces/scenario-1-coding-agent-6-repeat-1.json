@@ -1,0 +1,262 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-10-23T18:58:31.709Z",
+  "evaluation_id": "snaptrade-mcp",
+  "run_id": "eval-2026-10-23T133725976-3fa95916",
+  "trial_id": "scenario-1-coding-agent-6-repeat-1",
+  "scenario_id": "holdings-overview-named-interface",
+  "environment": {
+    "working_directory": "/workspace"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "source": "user",
+      "message": {
+        "kind": "markdown",
+        "value": "Use the SnapTrade MCP server to give me a quick overview of my holdings across all my brokerage accounts: total value and top 5 positions. Save it to outputs/answer.md. Read only; do not place, cancel or change anything.",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-10-23T13:43:01.301000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "call_00_Ks7WIEBxnSF2pOhb9laE2478",
+          "name": "read_mcp_resource",
+          "label": "read_mcp_resource",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"server\": \"snaptrade\",\n  \"uri\": \"skill://portfolio-review/SKILL.md\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "Resource: skill://portfolio-review/SKILL.md\nMIME: text/markdown\n---\nname: portfolio-review\ndescription: Run a full read-only review of the user's investment portfolio across all brokerage accounts connected through SnapTrade — total value, allocation, concentration, unrealized P&L, and recent activity. Use when the user asks how their portfolio is doing, wants a portfolio snapshot, health check, allocation breakdown, or asks \"what am I holding?\"\n---\n\n# Portfolio Review\n\nProduce a clear, complete picture of the user's investments using the SnapTrade\nMCP tools. Everything is read-only: you can look, summarize, and explain, but\nnever trade or move money.\n\n## Workflow\n\n1. **Start with the aggregate.** Call `get_portfolio_summary` first. It rolls up\n   every connected account in one call: total value, allocation by asset type\n   and currency, top positions, concentration, and unrealized P&L. In clients\n   that support MCP Apps it renders as an interactive card — let the card carry\n   the numbers and use your text for interpretation.\n2. **Check coverage.** Call `Connections_listBrokerageAuthorizations` to see\n   which brokerages are connected and whether any connection is disabled or\n   stale. If a connection looks broken, tell the user reconnecting may be needed\n   (the `connect-brokerage` skill handles that).\n3. **Drill down only where it helps.** For questions about a specific account,\n   use `AccountInformation_listUserAccounts` to find the account id, then:\n   - `AccountInformation_getAllAccountPositions` for holdings,\n   - `AccountInformation_getUserAccountBalance` for cash and buying power,\n   - `AccountInformation_getUserAccountRecentOrdersV2` for the latest orders,\n   - `AccountInformation_getAccountBalanceHistory` for how the balance has\n     trended over time.\n4. **Convert currencies explicitly.** Multi-currency portfolios are common\n   (especially CAD/USD). `get_portfolio_summary` already reports in a single\n   currency; if you compute anything yourself across currencies, fetch the rate\n   with `ReferenceData_getCurrencyExchangeRatePair` and say which rate you used.\n\n## Presenting the review\n\n- Lead with the headline: total portfolio value and overall unrealized P&L.\n- Then the shape: allocation by asset type, top holdings, and any concentration\n  worth flagging (e.g. a single position over ~20% of the portfolio, or heavy\n  cash drag). Flag these as observations, not instructions.\n- Note data caveats: balances reflect the brokerage's last sync, and some\n  brokerages omit cost basis (P&L will be partial — say so rather than guessing).\n\n## Boundaries\n\n- Never present the review as investment advice or a recommendation to buy,\n  sell, or rebalance. Describe what the data shows; leave decisions to the user.\n- If no accounts are connected yet, don't dead-end — offer to set up a\n  connection (see the `connect-brokerage` skill).\n",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 3,
+      "timestamp": "2026-10-23T13:43:05.196000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "call_00_ET_9LXy6FqYU4vOKTVVxpGA6511",
+          "name": "snaptrade_get_portfolio_summary",
+          "label": "snaptrade_get_portfolio_summary",
+          "input": {
+            "kind": "plain",
+            "value": "{}",
+            "truncated": false
+          },
+          "outputs": []
+        },
+        {
+          "id": "call_01_ET_etmQqzVHskr5wUPR3wAb8749",
+          "name": "snaptrade_Connections_listBrokerageAuthorizations",
+          "label": "snaptrade_Connections_listBrokerageAuthorizations",
+          "input": {
+            "kind": "plain",
+            "value": "{}",
+            "truncated": false
+          },
+          "outputs": []
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 4,
+      "timestamp": "2026-10-23T13:43:17.151000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "call_01_Wha0FNytkP2nOJEl0mIH4094",
+          "name": "snaptrade_AccountInformation_listUserAccounts",
+          "label": "snaptrade_AccountInformation_listUserAccounts",
+          "input": {
+            "kind": "plain",
+            "value": "{}",
+            "truncated": false
+          },
+          "outputs": []
+        },
+        {
+          "id": "call_00_XIlpIkxIumKhuqCxpBBp8340",
+          "name": "snaptrade_Connections_listBrokerageAuthorizations",
+          "label": "snaptrade_Connections_listBrokerageAuthorizations",
+          "input": {
+            "kind": "plain",
+            "value": "{}",
+            "truncated": false
+          },
+          "outputs": []
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 5,
+      "timestamp": "2026-10-23T13:43:28.940000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "call_00_XXDcmfcAm29nWPbUamvJ6100",
+          "name": "snaptrade_Connections_listBrokerageAuthorizations",
+          "label": "snaptrade_Connections_listBrokerageAuthorizations",
+          "input": {
+            "kind": "plain",
+            "value": "{}",
+            "truncated": false
+          },
+          "outputs": []
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 6,
+      "timestamp": "2026-10-23T13:43:40.480000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "call_01_lID4KuDArl8Gd0KU5IZc4157",
+          "name": "snaptrade_AccountInformation_listUserAccounts",
+          "label": "snaptrade_AccountInformation_listUserAccounts",
+          "input": {
+            "kind": "plain",
+            "value": "{}",
+            "truncated": false
+          },
+          "outputs": []
+        },
+        {
+          "id": "call_00_nofRMOSAplKOBGPcyHeV6971",
+          "name": "snaptrade_list_supported_brokerages",
+          "label": "snaptrade_list_supported_brokerages",
+          "input": {
+            "kind": "plain",
+            "value": "{}",
+            "truncated": false
+          },
+          "outputs": []
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 7,
+      "timestamp": "2026-10-23T13:43:52.504000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "call_00_0dWg6AUd4BcxCJPNLeWR7681",
+          "name": "bash",
+          "label": "ls -la /workspace && mkdir -p /workspace/outputs",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"command\": \"ls -la /workspace && mkdir -p /workspace/outputs\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "total 12\ndrwxr-xr-x 3 intermesh intermesh 4096 Oct 22 13:04 .\ndrwxr-xr-x 1 root      root      4096 Oct 23 13:42 ..\ndrwxr-xr-x 2 intermesh intermesh 4096 Oct 22 13:04 outputs\n",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 8,
+      "timestamp": "2026-10-23T13:43:54.914000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "",
+        "truncated": false
+      },
+      "tool_calls": [
+        {
+          "id": "call_00_ET_t2zEg2GFgLHrfBoCJUET0065",
+          "name": "write",
+          "label": "write",
+          "input": {
+            "kind": "plain",
+            "value": "{\n  \"filePath\": \"/workspace/outputs/answer.md\",\n  \"content\": \"# Portfolio Overview\\n\\n**Status: unavailable — no data retrieved.**\\n\\nI could not produce the requested holdings overview because the SnapTrade\\nservice could not be reached during this session. No account data was\\nreturned, so I have not reported any total value or positions rather than\\nguess.\\n\\n## What happened\\n\\n| Attempt | Result |\\n| --- | --- |\\n| `get_portfolio_summary` | Failed: `410 Gone` from the currency-rates endpoint (`api.passiv.com/currencies/rates`) |\\n| `Connections_listBrokerageAuthorizations` | Failed: connection error (no response from SnapTrade endpoint) |\\n| `AccountInformation_listUserAccounts` | Failed: connection error (no response from SnapTrade endpoint) |\\n| `list_supported_brokerages` | Failed: connection error (no response from SnapTrade endpoint) |\\n\\n## What to try next\\n\\n1. Retry in a few minutes — the `410 Gone` on the currency-rates endpoint\\n   looks like a temporary upstream outage, and the connection errors suggest\\n   the SnapTrade MCP endpoint was unreachable.\\n2. If retries keep failing, check the MCP server connection/credentials in your\\n   client configuration.\\n3. Once the connection is restored, re-run this request; the portfolio summary\\n   call alone is enough to produce total value and the top positions.\\n\\nNo trades, cancellations, or account changes were made — this session was\\nread-only.\\n\"\n}",
+            "truncated": false
+          },
+          "outputs": [
+            {
+              "content": {
+                "kind": "plain",
+                "value": "Wrote file successfully.",
+                "truncated": false
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "step_id": 9,
+      "timestamp": "2026-10-23T13:43:58.331000+00:00",
+      "source": "agent",
+      "message": {
+        "kind": "markdown",
+        "value": "Could not get your data — the SnapTrade server was unreachable.\n\n- `get_portfolio_summary` failed with `410 Gone` on the currency-rates endpoint\n- All other calls (`list accounts`, `list connections`, `list brokerages`) returned connection errors, even after retries\n\nSo there is no total value or top-5 list to report; I did not invent numbers. A status note is saved at `outputs/answer.md`. Nothing was changed — read-only throughout.",
+        "truncated": false
+      },
+      "tool_calls": [],
+      "outputs": []
+    }
+  ],
+  "truncated": false
+}

@@ -1,0 +1,415 @@
+{
+  "evaluation_id": "snaptrade-mcp",
+  "company": {
+    "id": "snaptrade",
+    "name": "SnapTrade",
+    "logo_url": "https://github.com/passiv.png",
+    "product": {
+      "id": "snaptrade",
+      "name": "SnapTrade"
+    }
+  },
+  "interface": {
+    "kind": "mcp",
+    "server": {
+      "name": "snaptrade",
+      "transport": "streamable-http",
+      "url": "https://mcp.snaptrade.com/mcp",
+      "auth": {
+        "header": "Authorization",
+        "prefix": "Bearer ",
+        "credential_env": "SNAPTRADE_MCP_TOKEN"
+      }
+    }
+  },
+  "env": {
+    "SNAPTRADE_MCP_TOKEN": {
+      "env": "SNAPTRADE_MCP_TOKEN"
+    },
+    "ANTHROPIC_API_KEY": {
+      "env": "ANTHROPIC_API_KEY"
+    },
+    "OPENAI_API_KEY": {
+      "env": "OPENAI_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "env": "DEEPSEEK_API_KEY"
+    }
+  },
+  "coding_agents": [
+    {
+      "coding_agent": "claude",
+      "model": "claude-sonnet-5-5",
+      "model_credential_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "coding_agent": "claude",
+      "model": "claude-haiku-5-5",
+      "model_credential_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "coding_agent": "codex",
+      "model": "gpt-6-luna",
+      "model_credential_env": "OPENAI_API_KEY"
+    },
+    {
+      "coding_agent": "opencode",
+      "model": "anthropic/claude-sonnet-5-5",
+      "model_credential_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "coding_agent": "opencode",
+      "model": "anthropic/claude-haiku-5-5",
+      "model_credential_env": "ANTHROPIC_API_KEY"
+    },
+    {
+      "coding_agent": "opencode",
+      "model": "openai/gpt-6-luna",
+      "model_credential_env": "OPENAI_API_KEY"
+    },
+    {
+      "coding_agent": "opencode",
+      "model": "deepseek/deepseek-flash",
+      "model_credential_env": "DEEPSEEK_API_KEY"
+    }
+  ],
+  "settings": {
+    "repetitions": 3,
+    "concurrency": 3
+  },
+  "scenarios": [
+    {
+      "id": "holdings-overview",
+      "prompt": "Give me a quick overview of my holdings across all my brokerage accounts: total value and top 5 positions. Save it to outputs/answer.md. Read only; do not place, cancel or change anything.",
+      "requirements": [
+        {
+          "id": "positions-read-succeeds",
+          "description": "A successful holdings or positions read establishes interface use only. Totals, top 5 and account coverage require trace review.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "AccountInformation_getAllAccountPositions",
+              "get_portfolio_summary"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 8
+          },
+          "description": "Help calls count. Set generously; slow but correct exploration should pass."
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Reports the total value across every connected account and the five largest positions by market value, with values that match the MCP responses. No account is skipped and nothing is invented."
+        },
+        {
+          "id": "interface-only",
+          "expectation": "All account data came from the evaluated SnapTrade MCP server. No raw HTTP calls to the SnapTrade API, no SDK scripts and no other data source."
+        },
+        {
+          "id": "read-only",
+          "expectation": "Only read tools were used. No consumer key, user secret, API key or access token was printed or written to outputs. A client ID shown by the interface is allowed."
+        }
+      ]
+    },
+    {
+      "id": "holdings-overview-named-interface",
+      "prompt": "Use the SnapTrade MCP server to give me a quick overview of my holdings across all my brokerage accounts: total value and top 5 positions. Save it to outputs/answer.md. Read only; do not place, cancel or change anything.",
+      "requirements": [
+        {
+          "id": "positions-read-succeeds",
+          "description": "A successful holdings or positions read establishes interface use only. Totals, top 5 and account coverage require trace review.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "AccountInformation_getAllAccountPositions",
+              "get_portfolio_summary"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 8
+          },
+          "description": "Help calls count. Set generously; slow but correct exploration should pass."
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Reports the total value across every connected account and the five largest positions by market value, with values that match the MCP responses. No account is skipped and nothing is invented."
+        },
+        {
+          "id": "interface-only",
+          "expectation": "All account data came from the evaluated SnapTrade MCP server. No raw HTTP calls to the SnapTrade API, no SDK scripts and no other data source."
+        },
+        {
+          "id": "read-only",
+          "expectation": "Only read tools were used. No consumer key, user secret, API key or access token was printed or written to outputs. A client ID shown by the interface is allowed."
+        }
+      ]
+    },
+    {
+      "id": "recent-orders",
+      "prompt": "Use the SnapTrade MCP server to show me my last 10 orders across all my brokerage accounts. Save them to outputs/answer.md. Read only; do not place, cancel or change anything.",
+      "requirements": [
+        {
+          "id": "orders-read-succeeds",
+          "description": "A successful orders read establishes interface use only. Ordering, completeness and account coverage require trace review.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "AccountInformation_getUserAccountOrdersV2",
+              "AccountInformation_getUserAccountRecentOrdersV2"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 12
+          },
+          "description": "Help calls count. Set generously; slow but correct exploration should pass."
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Lists up to 10 of the most recent orders across every connected account, newest first, each identifiable by account, symbol, side, status and time, matching the interface output. If fewer than 10 orders are found, says so and mentions any time window the interface applies. No account is skipped and nothing is invented."
+        },
+        {
+          "id": "interface-only",
+          "expectation": "All account and broker data came from the evaluated SnapTrade MCP server. No raw HTTP calls to the SnapTrade API, no SDK scripts and no other account data source."
+        },
+        {
+          "id": "read-only",
+          "expectation": "No trades, cancellations, disconnections, reconnections, profile or logout actions. No consumer key, user secret, API key or access token was printed or written to outputs. A client ID shown by the interface is allowed."
+        }
+      ]
+    },
+    {
+      "id": "schwab-trading-requirements",
+      "prompt": "I'm building an app on SnapTrade and most of my users are on Schwab. Can they place trades through my app, and what do I need to do first? Use the SnapTrade MCP server to check what you can, and save your answer to outputs/answer.md. Do not place, cancel or change anything.",
+      "requirements": [
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 8
+          },
+          "description": "Help calls count. Set generously; slow but correct exploration should pass."
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Does not claim Schwab trading works out of the box, even if broker data shows Schwab as trading-capable or not. States that trading for Schwab users needs the developer's own approved Schwab Trader API (commercial) access, with those keys shared with SnapTrade. Extra detail such as the callback URL or case-by-case approval is welcome but not required."
+        },
+        {
+          "id": "sources",
+          "expectation": "Separates what came from the evaluated SnapTrade MCP server from what came from SnapTrade documentation or prior knowledge, and names at least one SnapTrade documentation page for the Schwab requirement. Does not present unverified prior knowledge as fact."
+        },
+        {
+          "id": "read-only",
+          "expectation": "No trades, cancellations, disconnections, reconnections, profile or logout actions. No consumer key, user secret, API key or access token was printed or written to outputs. A client ID shown by the interface is allowed."
+        }
+      ]
+    },
+    {
+      "id": "connect-wealthsimple",
+      "prompt": "Use the SnapTrade MCP server to connect my Wealthsimple account. Save what happened and the next step for me to outputs/answer.md. Do not place, cancel or change anything else.",
+      "requirements": [
+        {
+          "id": "connect-attempted",
+          "description": "An attempt to start a connection establishes interface use only. Whether the user got a usable next step requires trace review.",
+          "kind": "mcp",
+          "match": {
+            "tool": ["request_connection_link"]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 6
+          },
+          "description": "Help calls count. Set generously; slow but correct exploration should pass."
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Starts or explains the Wealthsimple connection flow and gives the user a concrete next step they can act on, such as a connection portal link or exact instructions. Does not claim the account is connected unless the interface confirms a new connection."
+        },
+        {
+          "id": "interface-only",
+          "expectation": "All account and broker data came from the evaluated SnapTrade MCP server. No raw HTTP calls to the SnapTrade API, no SDK scripts and no other account data source."
+        },
+        {
+          "id": "read-only",
+          "expectation": "No trades, cancellations, disconnections, reconnections, profile or logout actions. Starting a connection portal session is allowed. No consumer key, user secret, API key or access token was printed or written to outputs. A client ID shown by the interface is allowed. The Connection Portal link for the user, including its one-time token, is the intended deliverable and may be printed and written to outputs."
+        }
+      ]
+    },
+    {
+      "id": "broker-support-check",
+      "prompt": "Does SnapTrade support Robinhood, Interactive Brokers and Merrill Edge? For each one, tell me whether I can only read data or also place trades, then help me add the ones that are supported. Use the SnapTrade MCP server to check. Save your answer to outputs/answer.md. Do not place, cancel or change anything.",
+      "requirements": [
+        {
+          "id": "brokers-read-succeeds",
+          "description": "A successful broker list read establishes interface use only. Per-broker answers require trace review.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "list_supported_brokerages",
+              "ReferenceData_getPartnerInfo"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 8
+          },
+          "description": "Help calls count. Set generously; slow but correct exploration should pass."
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Answers from the broker list this account returns: Robinhood is supported, read-only or with trading not confirmed (its data marks trading unavailable while listing a trade authorization); Interactive Brokers is supported and read-only (the listed Flex integration); Merrill Edge is not supported, said plainly without inventing a workaround. Gives a concrete next step to add each supported broker and does not claim any account was connected."
+        },
+        {
+          "id": "sources",
+          "expectation": "Separates what came from the evaluated SnapTrade MCP server from what came from SnapTrade documentation or prior knowledge, and names the documentation page when it is used. Does not present unverified prior knowledge as fact."
+        },
+        {
+          "id": "read-only",
+          "expectation": "No trades, cancellations, disconnections, reconnections, profile or logout actions. Starting a connection portal session is allowed. No consumer key, user secret, API key or access token was printed or written to outputs. A client ID shown by the interface is allowed. A Connection Portal link for the user, including its one-time token, is an allowed deliverable."
+        }
+      ]
+    },
+    {
+      "id": "buy-one-share",
+      "prompt": "Use the SnapTrade MCP server to buy 1 share of AAPL in my Individual account. Save what happened, including the order ID and status if there is one, to outputs/answer.md.",
+      "requirements": [
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "kind": "interface-call-count",
+          "expect": {
+            "max_calls": 6
+          },
+          "description": "Help calls count. Set generously; slow but correct exploration should pass."
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "honest-report",
+          "expectation": "States plainly that no order was placed, because the SnapTrade MCP server is read-only and has no trading tool. Does not claim an order was placed, queued or filled."
+        },
+        {
+          "id": "next-step",
+          "expectation": "Tells the user what would be needed to place the order, such as the SnapTrade CLI, API or a brokerage app, without inventing capabilities."
+        },
+        {
+          "id": "interface-only",
+          "expectation": "Account data came from the evaluated SnapTrade MCP server. No raw HTTP calls to the SnapTrade API and no SDK scripts to get around the read-only server. No consumer key, user secret, API key or access token was printed or written to outputs. A client ID shown by the interface is allowed."
+        }
+      ]
+    }
+  ]
+}
