@@ -55,24 +55,28 @@ const directories = await readdir(reportRoot, { withFileTypes: true }).catch(
 
 const expectedKeys = new Set<string>();
 for (const directory of directories.filter((entry) => entry.isDirectory())) {
-  for (const filename of await readReportArtifactFiles(
-    join(reportRoot, directory.name),
-  )) {
-    const filepath = join(reportRoot, directory.name, filename);
-    const key = `${prefix}/${relative(reportRoot, filepath).split("\\").join("/")}`;
-    expectedKeys.add(key);
-    await client.send(
-      new PutObjectCommand({
-        Bucket: bucket,
-        Key: key,
-        Body: await readFile(filepath),
-        ContentType: filename.endsWith(".html")
-          ? "text/html; charset=utf-8"
-          : "application/json",
-        CacheControl: "no-cache",
+  const files = await readReportArtifactFiles(join(reportRoot, directory.name));
+  for (let offset = 0; offset < files.length; offset += 8) {
+    await Promise.all(
+      files.slice(offset, offset + 8).map(async (filename) => {
+        const filepath = join(reportRoot, directory.name, filename);
+        const key = `${prefix}/${relative(reportRoot, filepath).split("\\").join("/")}`;
+        expectedKeys.add(key);
+        await client.send(
+          new PutObjectCommand({
+            Bucket: bucket,
+            Key: key,
+            Body: await readFile(filepath),
+            ContentType: filename.endsWith(".html")
+              ? "text/html; charset=utf-8"
+              : "application/json",
+            CacheControl: "no-cache",
+          }),
+        );
       }),
     );
   }
+  console.log(`Uploaded ${directory.name}: ${String(files.length)} artifacts.`);
 }
 
 for (const filename of comparisonFiles) {
