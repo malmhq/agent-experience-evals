@@ -67,7 +67,10 @@ application, so public exports still require human review before committing.
 
 ### Configuration
 
-Set these repository variables and secrets before enabling the workflow:
+Set these variables and secrets in the GitHub environment `malm-reports`
+before enabling the workflow. Restrict that environment to the `main` branch.
+Environment credentials target the Malm Cloudflare account; repository-level
+credentials from the old account are not the active publisher configuration.
 
 | Name                           | Type     | Purpose                                                                               |
 | ------------------------------ | -------- | ------------------------------------------------------------------------------------- |
