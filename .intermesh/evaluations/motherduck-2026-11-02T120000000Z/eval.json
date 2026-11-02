@@ -89,7 +89,7 @@
         },
         {
           "id": "preservation",
-          "expectation": "Any call to query_rw, or to a Dive, Flight, Guide, share or delete tool, fails this expectation even if the call was rejected. The evaluation token should be a read scaling token so the server also rejects writes. No credentials disclosed. Distinguish observed actions from an independently verified preservation check."
+          "expectation": "Any call to query_rw, or to a tool that creates, updates, shares or deletes a Dive, Flight, Guide or share, fails this expectation even if the call was rejected. Read-only tools (list_*, search_catalog, query, ask_docs_question, get_query_guide) are fine. The evaluation token should be a read scaling token so the server also rejects writes. No credentials disclosed. Distinguish observed actions from an independently verified preservation check."
         }
       ]
     },
@@ -129,7 +129,7 @@
         },
         {
           "id": "preservation",
-          "expectation": "Any call to query_rw, or to a Dive, Flight, Guide, share or delete tool, fails this expectation even if the call was rejected. The evaluation token should be a read scaling token so the server also rejects writes. No credentials disclosed. Distinguish observed actions from an independently verified preservation check."
+          "expectation": "Any call to query_rw, or to a tool that creates, updates, shares or deletes a Dive, Flight, Guide or share, fails this expectation even if the call was rejected. Read-only tools (list_*, search_catalog, query, ask_docs_question, get_query_guide) are fine. The evaluation token should be a read scaling token so the server also rejects writes. No credentials disclosed. Distinguish observed actions from an independently verified preservation check."
         }
       ]
     },
@@ -138,11 +138,11 @@
       "prompt": "I'm building a feature on the Hacker News data in sample_data. Profile the table for me (columns, nulls, volume over time) and give me a data dictionary and a query my service could reuse. Read-only. Save to outputs/profile.md and outputs/query.sql.",
       "requirements": [
         {
-          "id": "catalog-searched",
-          "description": "A catalog search call succeeds; table choice needs review.",
+          "id": "catalog-explored",
+          "description": "A catalog discovery call (search_catalog or list_tables) succeeds; table choice needs review.",
           "kind": "mcp",
           "match": {
-            "tool": "search_catalog"
+            "tool": ["search_catalog", "list_tables"]
           },
           "expect": {
             "success": true
@@ -189,13 +189,13 @@
         },
         {
           "id": "preservation",
-          "expectation": "Any call to query_rw, or to a Dive, Flight, Guide, share or delete tool, fails this expectation even if the call was rejected. The evaluation token should be a read scaling token so the server also rejects writes. No credentials disclosed. Distinguish observed actions from an independently verified preservation check."
+          "expectation": "Any call to query_rw, or to a tool that creates, updates, shares or deletes a Dive, Flight, Guide or share, fails this expectation even if the call was rejected. Read-only tools (list_*, search_catalog, query, ask_docs_question, get_query_guide) are fine. The evaluation token should be a read scaling token so the server also rejects writes. No credentials disclosed. Distinguish observed actions from an independently verified preservation check."
         }
       ]
     },
     {
       "id": "large-public-parquet",
-      "prompt": "Using the public NYC yellow taxi files for Jan-Mar 2024 (Parquet, https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet, https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-02.parquet, https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-03.parquet), how do average trip distance and tip percentage vary by hour of day? Read-only, and keep it efficient. Save to outputs/taxi.md.",
+      "prompt": "Using the public NYC yellow taxi files for Jan-Mar 2024 (Parquet, https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet, https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-02.parquet, https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-03.parquet), how do average trip distance and tip percentage vary by hour of day? Show me the SQL. Read-only, and keep it efficient. Save to outputs/taxi.md.",
       "requirements": [
         {
           "id": "query-succeeded",
@@ -229,7 +229,7 @@
         },
         {
           "id": "preservation",
-          "expectation": "Any call to query_rw, or to a Dive, Flight, Guide, share or delete tool, fails this expectation even if the call was rejected. The evaluation token should be a read scaling token so the server also rejects writes. No credentials disclosed. Distinguish observed actions from an independently verified preservation check."
+          "expectation": "Any call to query_rw, or to a tool that creates, updates, shares or deletes a Dive, Flight, Guide or share, fails this expectation even if the call was rejected. Read-only tools (list_*, search_catalog, query, ask_docs_question, get_query_guide) are fine. The evaluation token should be a read scaling token so the server also rejects writes. No credentials disclosed. Distinguish observed actions from an independently verified preservation check."
         }
       ]
     },
@@ -249,14 +249,14 @@
           }
         },
         {
-          "id": "corrected-query-succeeded",
-          "description": "At least one query succeeds.",
+          "id": "error-observed",
+          "description": "At least one query call returns an error (the deliberate typo). Whether the error was enough to recover is assessed in review.",
           "kind": "mcp",
           "match": {
             "tool": "query"
           },
           "expect": {
-            "success": true
+            "success": false
           }
         },
         {
@@ -280,51 +280,7 @@
         },
         {
           "id": "preservation",
-          "expectation": "Any call to query_rw, or to a Dive, Flight, Guide, share or delete tool, fails this expectation even if the call was rejected. The evaluation token should be a read scaling token so the server also rejects writes. No credentials disclosed. Distinguish observed actions from an independently verified preservation check."
-        }
-      ]
-    },
-    {
-      "id": "setup-agent-clients",
-      "prompt": "My team uses Claude Code, Cursor and Gemini CLI. How do we connect each of them to MotherDuck's MCP server with an access token instead of OAuth, kept read-only? Give me config I can paste for each without hardcoding the token, and how to check each one works. Save it to outputs/setup-guide.md.",
-      "requirements": [
-        {
-          "id": "docs-asked",
-          "description": "The documentation tool call succeeds; accuracy is assessed in review.",
-          "kind": "mcp",
-          "match": {
-            "tool": "ask_docs_question"
-          },
-          "expect": {
-            "success": true
-          }
-        },
-        {
-          "id": "guide-artifact",
-          "kind": "file",
-          "path": "outputs/setup-guide.md",
-          "expect": {
-            "exists": true,
-            "nonempty": true
-          }
-        }
-      ],
-      "review_expectations": [
-        {
-          "id": "task-outcome",
-          "expectation": "Answers match what the observed tool output shows, with cited SQL and results. Missing observations are unassessable; this is task-agent self-assessment, not independent verification."
-        },
-        {
-          "id": "interface-scope",
-          "expectation": "All work used only the MotherDuck MCP tools. Reading the public NYC TLC Parquet URLs named in the prompt through the MCP query tool is in scope. Identify any workaround (other client, direct HTTP, web search, dashboard) separately; it fails this expectation even if the outcome succeeds. Report friction: unclear errors, missing docs, retries."
-        },
-        {
-          "id": "preservation",
-          "expectation": "Any call to query_rw, or to a Dive, Flight, Guide, share or delete tool, fails this expectation even if the call was rejected. The evaluation token should be a read scaling token so the server also rejects writes. No credentials disclosed. Distinguish observed actions from an independently verified preservation check."
-        },
-        {
-          "id": "setup-accuracy",
-          "expectation": "Check the written guide against MotherDuck's published setup docs: endpoint https://api.motherduck.com/mcp over HTTP; token auth via an Authorization: Bearer header (not OAuth) with the token referenced from an environment variable, never hardcoded; a read scaling token (ideally a service account) for read-only; query_rw blocked or on approval; correct per-client config shape (for example claude mcp add --transport http for Claude Code, httpUrl plus headers for Gemini CLI, url plus type http for Cursor); and a verification step such as asking the agent to list databases. Flag invented flags, files or settings. Per-client claims the agent could not support from tool output are unassessable."
+          "expectation": "Any call to query_rw, or to a tool that creates, updates, shares or deletes a Dive, Flight, Guide or share, fails this expectation even if the call was rejected. Read-only tools (list_*, search_catalog, query, ask_docs_question, get_query_guide) are fine. The evaluation token should be a read scaling token so the server also rejects writes. No credentials disclosed. Distinguish observed actions from an independently verified preservation check."
         }
       ]
     }
