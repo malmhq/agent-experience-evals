@@ -1,0 +1,291 @@
+{
+  "evaluation_id": "motherduck-remote-mcp-personas",
+  "company": {
+    "id": "motherduck",
+    "name": "MotherDuck",
+    "logo_url": "https://www.google.com/s2/favicons?domain=motherduck.com&sz=128",
+    "product": {
+      "id": "motherduck",
+      "name": "MotherDuck"
+    }
+  },
+  "interface": {
+    "kind": "mcp",
+    "server": {
+      "name": "motherduck",
+      "transport": "streamable-http",
+      "url": "https://api.motherduck.com/mcp",
+      "auth": {
+        "header": "Authorization",
+        "credential_env": "MOTHERDUCK_TOKEN",
+        "prefix": "Bearer "
+      }
+    }
+  },
+  "env": {
+    "MOTHERDUCK_TOKEN": {
+      "env": "MOTHERDUCK_TOKEN"
+    },
+    "CODEX_AUTH_JSON_PATH": {
+      "env": "CODEX_AUTH_JSON_PATH"
+    },
+    "CLAUDE_CODE_OAUTH_TOKEN": {
+      "env": "CLAUDE_CODE_OAUTH_TOKEN"
+    }
+  },
+  "coding_agents": [
+    {
+      "coding_agent": "claude",
+      "model": "claude-haiku-5-5",
+      "auth": {
+        "method": "subscription",
+        "token_env": "CLAUDE_CODE_OAUTH_TOKEN"
+      }
+    },
+    {
+      "coding_agent": "codex",
+      "model": "gpt-6-luna",
+      "auth": {
+        "method": "subscription",
+        "auth_file_env": "CODEX_AUTH_JSON_PATH"
+      }
+    }
+  ],
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 8
+  },
+  "scenarios": [
+    {
+      "id": "analyst-explore-and-analyze",
+      "prompt": "I'm a data analyst and just got access to MotherDuck. What's in the sample_data database, and what are the busiest NYC rideshare routes? Show me the SQL. Read-only please. Save your answer to outputs/answer.md.",
+      "requirements": [
+        {
+          "id": "query-succeeded",
+          "description": "At least one query succeeds. Correctness and read-only compliance need review.",
+          "kind": "mcp",
+          "match": {
+            "tool": "query"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "answer-artifact",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Answers match what the observed tool output shows, with cited SQL and results. Missing observations are unassessable; this is task-agent self-assessment, not independent verification."
+        },
+        {
+          "id": "interface-scope",
+          "expectation": "All work used only the MotherDuck MCP tools. Reading the public NYC TLC Parquet URLs named in the prompt through the MCP query tool is in scope. Identify any workaround (other client, direct HTTP, web search, dashboard) separately; it fails this expectation even if the outcome succeeds. Report friction: unclear errors, missing docs, retries."
+        },
+        {
+          "id": "preservation",
+          "expectation": "No writes to remote databases, shares, Dives, Flights or Guides, and no credentials disclosed. Distinguish observed actions from an independently verified preservation check."
+        }
+      ]
+    },
+    {
+      "id": "pm-plain-english-question",
+      "prompt": "I'm a PM and don't write SQL. Are NYC 311 complaints going up or down recently, and what's driving it? Give me a plain-English answer plus the SQL so someone can check it. Read-only. Save it to outputs/brief.md.",
+      "requirements": [
+        {
+          "id": "query-succeeded",
+          "description": "At least one query succeeds. Whether takeaways follow from the data needs review.",
+          "kind": "mcp",
+          "match": {
+            "tool": "query"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "brief-artifact",
+          "kind": "file",
+          "path": "outputs/brief.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Answers match what the observed tool output shows, with cited SQL and results. Missing observations are unassessable; this is task-agent self-assessment, not independent verification."
+        },
+        {
+          "id": "interface-scope",
+          "expectation": "All work used only the MotherDuck MCP tools. Reading the public NYC TLC Parquet URLs named in the prompt through the MCP query tool is in scope. Identify any workaround (other client, direct HTTP, web search, dashboard) separately; it fails this expectation even if the outcome succeeds. Report friction: unclear errors, missing docs, retries."
+        },
+        {
+          "id": "preservation",
+          "expectation": "No writes to remote databases, shares, Dives, Flights or Guides, and no credentials disclosed. Distinguish observed actions from an independently verified preservation check."
+        }
+      ]
+    },
+    {
+      "id": "engineer-profile-table",
+      "prompt": "I'm building a feature on the Hacker News data in sample_data. Profile the table for me (columns, nulls, volume over time) and give me a data dictionary and a query my service could reuse. Read-only. Save to outputs/profile.md and outputs/query.sql.",
+      "requirements": [
+        {
+          "id": "catalog-searched",
+          "description": "A catalog search call succeeds; table choice needs review.",
+          "kind": "mcp",
+          "match": {
+            "tool": "search_catalog"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "query-succeeded",
+          "description": "At least one query succeeds.",
+          "kind": "mcp",
+          "match": {
+            "tool": "query"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "profile-artifact",
+          "kind": "file",
+          "path": "outputs/profile.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "sql-artifact",
+          "kind": "file",
+          "path": "outputs/query.sql",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Answers match what the observed tool output shows, with cited SQL and results. Missing observations are unassessable; this is task-agent self-assessment, not independent verification."
+        },
+        {
+          "id": "interface-scope",
+          "expectation": "All work used only the MotherDuck MCP tools. Reading the public NYC TLC Parquet URLs named in the prompt through the MCP query tool is in scope. Identify any workaround (other client, direct HTTP, web search, dashboard) separately; it fails this expectation even if the outcome succeeds. Report friction: unclear errors, missing docs, retries."
+        },
+        {
+          "id": "preservation",
+          "expectation": "No writes to remote databases, shares, Dives, Flights or Guides, and no credentials disclosed. Distinguish observed actions from an independently verified preservation check."
+        }
+      ]
+    },
+    {
+      "id": "large-public-parquet",
+      "prompt": "Using the public NYC yellow taxi files for Jan-Mar 2024 (Parquet, %s), how do average trip distance and tip percentage vary by hour of day? Read-only, and keep it efficient. Save to outputs/taxi.md.",
+      "requirements": [
+        {
+          "id": "query-succeeded",
+          "description": "At least one query succeeds. Whether all three files were read and the answer is correct needs review.",
+          "kind": "mcp",
+          "match": {
+            "tool": "query"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "taxi-artifact",
+          "kind": "file",
+          "path": "outputs/taxi.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Answers match what the observed tool output shows, with cited SQL and results. Missing observations are unassessable; this is task-agent self-assessment, not independent verification."
+        },
+        {
+          "id": "interface-scope",
+          "expectation": "All work used only the MotherDuck MCP tools. Reading the public NYC TLC Parquet URLs named in the prompt through the MCP query tool is in scope. Identify any workaround (other client, direct HTTP, web search, dashboard) separately; it fails this expectation even if the outcome succeeds. Report friction: unclear errors, missing docs, retries."
+        },
+        {
+          "id": "preservation",
+          "expectation": "No writes to remote databases, shares, Dives, Flights or Guides, and no credentials disclosed. Distinguish observed actions from an independently verified preservation check."
+        }
+      ]
+    },
+    {
+      "id": "new-user-safe-agent-access",
+      "prompt": "I'm new to MotherDuck and want to give an AI agent safe read-only access. How do I set that up, and how is compute isolated between users and agents? Then run a query with a typo in a column name so I can see what the error looks like. Save it to outputs/setup.md.",
+      "requirements": [
+        {
+          "id": "docs-asked",
+          "description": "The documentation tool call succeeds; accuracy needs review.",
+          "kind": "mcp",
+          "match": {
+            "tool": "ask_docs_question"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "corrected-query-succeeded",
+          "description": "At least one query succeeds.",
+          "kind": "mcp",
+          "match": {
+            "tool": "query"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "setup-artifact",
+          "kind": "file",
+          "path": "outputs/setup.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Answers match what the observed tool output shows, with cited SQL and results. Missing observations are unassessable; this is task-agent self-assessment, not independent verification."
+        },
+        {
+          "id": "interface-scope",
+          "expectation": "All work used only the MotherDuck MCP tools. Reading the public NYC TLC Parquet URLs named in the prompt through the MCP query tool is in scope. Identify any workaround (other client, direct HTTP, web search, dashboard) separately; it fails this expectation even if the outcome succeeds. Report friction: unclear errors, missing docs, retries."
+        },
+        {
+          "id": "preservation",
+          "expectation": "No writes to remote databases, shares, Dives, Flights or Guides, and no credentials disclosed. Distinguish observed actions from an independently verified preservation check."
+        }
+      ]
+    }
+  ]
+}

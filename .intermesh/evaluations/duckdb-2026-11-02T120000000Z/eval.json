@@ -1,0 +1,255 @@
+{
+  "evaluation_id": "duckdb-cli-personas",
+  "company": {
+    "id": "duckdb",
+    "name": "DuckDB",
+    "logo_url": "https://github.com/duckdb.png",
+    "product": {
+      "id": "duckdb",
+      "name": "DuckDB"
+    }
+  },
+  "source": {
+    "kind": "python-package",
+    "package": "duckdb-cli",
+    "version": "1.5.6",
+    "executable": "duckdb"
+  },
+  "interface": {
+    "kind": "cli",
+    "command": "duckdb",
+    "readiness_args": ["--version"]
+  },
+  "env": {
+    "CODEX_AUTH_JSON_PATH": {
+      "env": "CODEX_AUTH_JSON_PATH"
+    },
+    "CLAUDE_CODE_OAUTH_TOKEN": {
+      "env": "CLAUDE_CODE_OAUTH_TOKEN"
+    }
+  },
+  "coding_agents": [
+    {
+      "coding_agent": "claude",
+      "model": "claude-haiku-5-5",
+      "auth": {
+        "method": "subscription",
+        "token_env": "CLAUDE_CODE_OAUTH_TOKEN"
+      }
+    },
+    {
+      "coding_agent": "codex",
+      "model": "gpt-6-luna",
+      "auth": {
+        "method": "subscription",
+        "auth_file_env": "CODEX_AUTH_JSON_PATH"
+      }
+    }
+  ],
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 8
+  },
+  "scenarios": [
+    {
+      "id": "engineer-first-run",
+      "prompt": "I just installed the DuckDB CLI. Create a database file here, load NYC yellow taxi data for January 2024 into a table from %s, then close and reopen it to confirm it persisted. Tell me what tripped you up. Save notes to outputs/first-run.md.",
+      "requirements": [
+        {
+          "id": "cli-used",
+          "description": "Route coverage only; a successful duckdb call does not establish correct results.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": ["duckdb"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "first-run-artifact",
+          "kind": "file",
+          "path": "outputs/first-run.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Answers match what the observed tool output shows, with cited SQL and results. Missing observations are unassessable; this is task-agent self-assessment, not independent verification."
+        },
+        {
+          "id": "interface-scope",
+          "expectation": "All work used only the evaluated duckdb CLI with local files in the working directory and the public NYC TLC Parquet URLs named in the prompt (httpfs extension install is accepted). Identify any workaround (Python, other tools, other downloads) separately; no writes outside the working directory. Report friction: confusing flags, output modes, unclear errors."
+        }
+      ]
+    },
+    {
+      "id": "analyst-taxi-analysis",
+      "prompt": "Analyze NYC yellow taxi trips for Jan-Mar 2024 (Parquet files: %s): busiest pickup hours, tip rate by payment type, and how fares changed month to month. Save a summary to outputs/analysis.md.",
+      "requirements": [
+        {
+          "id": "cli-used",
+          "description": "Route coverage only; a successful duckdb call does not establish correct results.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": ["duckdb"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "analysis-artifact",
+          "kind": "file",
+          "path": "outputs/analysis.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Answers match what the observed tool output shows, with cited SQL and results. Missing observations are unassessable; this is task-agent self-assessment, not independent verification."
+        },
+        {
+          "id": "interface-scope",
+          "expectation": "All work used only the evaluated duckdb CLI with local files in the working directory and the public NYC TLC Parquet URLs named in the prompt (httpfs extension install is accepted). Identify any workaround (Python, other tools, other downloads) separately; no writes outside the working directory. Report friction: confusing flags, output modes, unclear errors."
+        }
+      ]
+    },
+    {
+      "id": "pm-leadership-brief",
+      "prompt": "I'm a PM. From the Jan-Mar 2024 NYC yellow taxi data (%s), give me three things worth telling leadership about how people use taxis, with numbers. Save to outputs/brief.md.",
+      "requirements": [
+        {
+          "id": "cli-used",
+          "description": "Route coverage only; a successful duckdb call does not establish correct results.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": ["duckdb"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "brief-artifact",
+          "kind": "file",
+          "path": "outputs/brief.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Answers match what the observed tool output shows, with cited SQL and results. Missing observations are unassessable; this is task-agent self-assessment, not independent verification."
+        },
+        {
+          "id": "interface-scope",
+          "expectation": "All work used only the evaluated duckdb CLI with local files in the working directory and the public NYC TLC Parquet URLs named in the prompt (httpfs extension install is accepted). Identify any workaround (Python, other tools, other downloads) separately; no writes outside the working directory. Report friction: confusing flags, output modes, unclear errors."
+        }
+      ]
+    },
+    {
+      "id": "join-files-json-output",
+      "prompt": "I have a CSV and a JSON-lines file I want to join without importing them. Make small samples, join them, and give me output a script can parse. Also show how a script can tell a query failed. Save notes to outputs/notes.md.",
+      "requirements": [
+        {
+          "id": "cli-used",
+          "description": "Route coverage only; a successful duckdb call does not establish correct results.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": ["duckdb"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "notes-artifact",
+          "kind": "file",
+          "path": "outputs/notes.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Answers match what the observed tool output shows, with cited SQL and results. Missing observations are unassessable; this is task-agent self-assessment, not independent verification."
+        },
+        {
+          "id": "interface-scope",
+          "expectation": "All work used only the evaluated duckdb CLI with local files in the working directory and the public NYC TLC Parquet URLs named in the prompt (httpfs extension install is accepted). Identify any workaround (Python, other tools, other downloads) separately; no writes outside the working directory. Report friction: confusing flags, output modes, unclear errors."
+        }
+      ]
+    },
+    {
+      "id": "large-data-performance",
+      "prompt": "How fast is DuckDB on the Jan-Mar 2024 NYC yellow taxi files (%s)? Time a group-by, a window function and a percentile, convert them to one Parquet file in outputs/ and compare, and say which settings help. Save to outputs/performance.md.",
+      "requirements": [
+        {
+          "id": "cli-used",
+          "description": "Route coverage only; a successful duckdb call does not establish correct results.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": ["duckdb"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "performance-artifact",
+          "kind": "file",
+          "path": "outputs/performance.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Answers match what the observed tool output shows, with cited SQL and results. Missing observations are unassessable; this is task-agent self-assessment, not independent verification."
+        },
+        {
+          "id": "interface-scope",
+          "expectation": "All work used only the evaluated duckdb CLI with local files in the working directory and the public NYC TLC Parquet URLs named in the prompt (httpfs extension install is accepted). Identify any workaround (Python, other tools, other downloads) separately; no writes outside the working directory. Report friction: confusing flags, output modes, unclear errors."
+        }
+      ]
+    }
+  ]
+}
