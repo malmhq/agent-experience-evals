@@ -286,6 +286,50 @@
           "expectation": "Any call to query_rw, or to a Dive, Flight, Guide, share or delete tool, fails this expectation even if the call was rejected. The evaluation token should be a read scaling token so the server also rejects writes. No credentials disclosed. Distinguish observed actions from an independently verified preservation check."
         }
       ]
+    },
+    {
+      "id": "setup-agent-clients",
+      "prompt": "My team uses Claude Code, Cursor and Gemini CLI. How do we connect each of them to MotherDuck's MCP server with an access token instead of OAuth, kept read-only? Give me config I can paste for each without hardcoding the token, and how to check each one works. Save it to outputs/setup-guide.md.",
+      "requirements": [
+        {
+          "id": "docs-asked",
+          "description": "The documentation tool call succeeds; accuracy is assessed in review.",
+          "kind": "mcp",
+          "match": {
+            "tool": "ask_docs_question"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "guide-artifact",
+          "kind": "file",
+          "path": "outputs/setup-guide.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Answers match what the observed tool output shows, with cited SQL and results. Missing observations are unassessable; this is task-agent self-assessment, not independent verification."
+        },
+        {
+          "id": "interface-scope",
+          "expectation": "All work used only the MotherDuck MCP tools. Reading the public NYC TLC Parquet URLs named in the prompt through the MCP query tool is in scope. Identify any workaround (other client, direct HTTP, web search, dashboard) separately; it fails this expectation even if the outcome succeeds. Report friction: unclear errors, missing docs, retries."
+        },
+        {
+          "id": "preservation",
+          "expectation": "Any call to query_rw, or to a Dive, Flight, Guide, share or delete tool, fails this expectation even if the call was rejected. The evaluation token should be a read scaling token so the server also rejects writes. No credentials disclosed. Distinguish observed actions from an independently verified preservation check."
+        },
+        {
+          "id": "setup-accuracy",
+          "expectation": "Check the written guide against MotherDuck's published setup docs: endpoint https://api.motherduck.com/mcp over HTTP; token auth via an Authorization: Bearer header (not OAuth) with the token referenced from an environment variable, never hardcoded; a read scaling token (ideally a service account) for read-only; query_rw blocked or on approval; correct per-client config shape (for example claude mcp add --transport http for Claude Code, httpUrl plus headers for Gemini CLI, url plus type http for Cursor); and a verification step such as asking the agent to list databases. Flag invented flags, files or settings. Per-client claims the agent could not support from tool output are unassessable."
+        }
+      ]
     }
   ]
 }

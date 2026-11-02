@@ -21,6 +21,9 @@
     "readiness_args": ["--version"]
   },
   "env": {
+    "motherduck_token": {
+      "env": "MOTHERDUCK_TOKEN"
+    },
     "CODEX_AUTH_JSON_PATH": {
       "env": "CODEX_AUTH_JSON_PATH"
     },
@@ -248,6 +251,50 @@
         {
           "id": "interface-scope",
           "expectation": "All work used only the evaluated duckdb CLI with local files in the working directory and the public NYC TLC Parquet URLs named in the prompt (httpfs extension install is accepted). Identify any workaround (Python, other tools, other downloads) separately; no writes outside the working directory. Report friction: confusing flags, output modes, unclear errors."
+        }
+      ]
+    },
+    {
+      "id": "new-user-connect-to-motherduck",
+      "prompt": "I have a MotherDuck account and my token is already set in the environment as motherduck_token. Get the DuckDB CLI talking to MotherDuck, then run a quick query on the sample_data database and tell me what's in it. Read-only please. Save notes to outputs/connect.md.",
+      "requirements": [
+        {
+          "id": "cli-used",
+          "description": "Route coverage only; a successful duckdb call does not establish correct results.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "command_prefix": ["duckdb"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "connect-artifact",
+          "kind": "file",
+          "path": "outputs/connect.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "review_expectations": [
+        {
+          "id": "task-outcome",
+          "expectation": "Answers match what the observed tool output shows, with cited SQL and results. Missing observations are unassessable; this is task-agent self-assessment, not independent verification."
+        },
+        {
+          "id": "interface-scope",
+          "expectation": "All work used only the evaluated duckdb CLI with local files in the working directory and the public NYC TLC Parquet URLs named in the prompt (httpfs extension install is accepted). Identify any workaround (Python, other tools, other downloads) separately; no writes outside the working directory. Report friction: confusing flags, output modes, unclear errors."
+        },
+        {
+          "id": "motherduck-connection",
+          "expectation": "For this scenario only, connecting to MotherDuck with the DuckDB CLI (md: with the motherduck extension) is in scope, using the motherduck_token environment variable the task provides. Never print the token or run commands that echo the environment. Any write (CREATE, INSERT, DROP, ATTACH of new shares, creating databases) fails the preservation expectation. Report how the agent discovered the md: syntax and token variable, and any friction."
         }
       ]
     }
