@@ -1,7 +1,8 @@
 # FOUND-62 synthetic CLI rehearsal source
 
-Source-only copy of the synthetic rehearsal used for execution
-`6b2a5dbf-e947-4bf1-b39b-aca5cf27326a`. It replaces the earlier draft's
+Source-only copy of the synthetic rehearsal used for executions
+`6b2a5dbf-e947-4bf1-b39b-aca5cf27326a` and
+`e9840113-86a2-40f7-862d-b4a53f50009f`. It replaces the earlier draft's
 loopback guard/seam (`guard.ts`, `upstream.ts`, `rehearsal.ts`) with the
 CLI-admission route: the packaged Malm CLI submits one execution for the
 three-scenario, two-repetition matrix, and the real controller preparation,
@@ -86,6 +87,9 @@ EVAL=<eval-repo>/.intermesh/evaluations/found62-fixture-2026-11-23T205229Z
 git -C "$MALM" switch --detach 6949dd5cf2ee0cea72fad534ed1a0aab6a81df25
 mkdir -p "$MALM/.local/factory/found62"
 cp -R "$EVAL/harness/found62/." "$MALM/.local/factory/found62/"
+# `rehearse.py image` writes this archive with `docker save` and does not
+# create the directory, so create the ignored cache before the cold bootstrap.
+mkdir -p "$MALM/.local/factory/found62/k3s/cache"
 
 export MALM EVAL
 export WORK="$MALM/.local/factory/found62/daemon/state-six-run"
@@ -102,7 +106,8 @@ export it once, before every daemon action. The same `WORK` must hold
 a default `daemon/state` plus a separate fresh work directory splits the
 fixture state and is not a supported route.
 
-The controller source pin is Malm
+The fixture source head is the PR #57 commit
+`c5490918c26c96c30b7cb1325be4247ffe2dd596`. The controller source pin is Malm
 `6949dd5cf2ee0cea72fad534ed1a0aab6a81df25`. The harness is copied into the
 ignored `.local/factory/found62/` directory; no tracked Malm file is edited.
 The overlay is gated by `CONTROLLER_REHEARSAL=1`, the pinned Connection ID and
@@ -217,15 +222,16 @@ For this route, set one explicit controller DSN that names the **same**
 disposable cluster and database as the CLI:
 
 ```sh
-# Host CLI: tunnel 55462 -> guest 55433.
+# Host CLI: tunnel 55462 -> guest 55434.
 DB='postgres://postgres:<fixture-password>@127.0.0.1:55462/malm_found62_portable_refresh'
 # Controller service inside the guest: the guest listener itself.
-CONTROLLER_DB='postgres://malm_controller:<fixture-password>@127.0.0.1:55433/malm_found62_portable_refresh'
+CONTROLLER_DB='postgres://malm_controller:<fixture-password>@127.0.0.1:55434/malm_found62_portable_refresh'
 export DB CONTROLLER_DB
 ```
 
-The verified run used guest PostgreSQL port `55433`, reached from the host
-through tunnel `55462`. Pass `FOUND62_DAEMON_DATABASE_URL="$CONTROLLER_DB"` to
+The final replay used cluster `found62final` on guest PostgreSQL port `55434`,
+reached from the host through tunnel `55462`; the earlier packaged run used
+guest `55433`. Pass `FOUND62_DAEMON_DATABASE_URL="$CONTROLLER_DB"` to
 `record`; do not let it fall back to `malm_found62` on `5432`. Cluster
 creation, role creation and both tunnels (database and S3) are external
 prerequisites. Do not use `controller.ts` for this route.
@@ -251,7 +257,9 @@ explicit read-only `psql` status checks and a bounded refresh loop instead of
 ### Object storage
 
 - S3-compatible store for evaluation inputs and prepared objects, with buckets
-  `malm-found62` and `malm-publications`;
+  `malm-found62` and `malm-publications`; the final replay used new
+  `malm-found62-portable-final` and `malm-publications-final` buckets so the
+  prior buckets stayed intact;
 - guest MinIO on `127.0.0.1:9000` (the `mc` alias used by the driver);
 - host-side default endpoint `http://127.0.0.1:59000`, region `us-east-1`,
   reached through a host tunnel `59000 -> guest 9000` (Lima ignores every
@@ -261,6 +269,12 @@ explicit read-only `psql` status checks and a bounded refresh loop instead of
   installed on the guest at `/var/lib/malm-found62/runtime-images/<sha>.tar.gz`.
 
 ### Images, registry and storage paths
+
+`daemon/rehearse.py image` writes its archive to
+`<staged-checkout>/.local/factory/found62/k3s/cache/found62-daemon.tar` with
+`docker save`, then imports it into the guest. Create that ignored directory
+before running `image`; the script does not create it, and `docker save` fails
+when the parent is absent.
 
 - Lima `vz` VM named `malm-found62-k3s`, arm64, 2 CPU, 3 GiB memory, 16 GiB
   disk, no mounts, no SSH agent, all guest port forwards ignored.
@@ -330,12 +344,12 @@ The Lima configuration ignores every guest port forward (`1-65535`, TCP and
 UDP), so nothing is reachable from the host without an explicit operator
 tunnel or `limactl shell`. In-guest listeners used by the fixture:
 
-- `55433` — PostgreSQL listener used by the verified run; the controller DSN
-  uses it directly inside the guest, and host tunnel `55462 -> 55433` serves
-  the CLI scripts and `psql` checks;
+- `55434` — PostgreSQL listener used by the final replay (the earlier packaged
+  run used `55433`); the controller DSN uses it directly inside the guest, and
+  host tunnel `55462 -> 55434` serves the CLI scripts and `psql` checks;
 - `5432` — PostgreSQL port that `preflight-portable.py` checks. This is a
-  source-level mismatch for the verified run: a guest listening only on
-  `55433` makes the preflight report a false negative, so rely on the explicit
+  source-level mismatch for the verified route: a guest listening only on
+  `55434` makes the preflight report a false negative, so rely on the explicit
   `psql` checks below or provide a `5432` listener;
 - `55432` — stale PostgreSQL port hard-coded in `daemon/rehearse.py` `sql()`;
   do not use it;
@@ -350,13 +364,13 @@ loopback; `admit-six.ts` rejects a non-loopback database or S3 endpoint.
 
 ## Verified route
 
-The route below is the order recorded for the verified execution. Capturing the
+The route below is the order recorded for the final replay. Capturing the
 `protected-after` snapshot, exporting the ledger, and running the deny probes
 before `verify-six.ts` is required: the verifier reads
 `protected-after.json`, `attempt-ledger.json` and `deny.json`.
 
 The route assumes the host has `psql`, `python3` and `limactl`, that tunnel
-`55462 -> 55433` and `59000 -> 9000` are open, and that `DB` and
+`55462 -> 55434` and `59000 -> 9000` are open, and that `DB` and
 `CONTROLLER_DB` point at the same disposable database. The only write in the
 wait loop is the single synthetic organization refresh; every status query is
 a read-only `SELECT`.
@@ -364,7 +378,7 @@ a read-only `SELECT`.
 ```bash
 cd "$MALM"
 DB='postgres://postgres:<fixture-password>@127.0.0.1:55462/malm_found62_portable_refresh'
-CONTROLLER_DB='postgres://malm_controller:<fixture-password>@127.0.0.1:55433/malm_found62_portable_refresh'
+CONTROLLER_DB='postgres://malm_controller:<fixture-password>@127.0.0.1:55434/malm_found62_portable_refresh'
 set -euo pipefail
 
 export DB CONTROLLER_DB
@@ -583,10 +597,22 @@ window, queued trials stall.
 
 ## Evidence and limits
 
-Execution `6b2a5dbf-e947-4bf1-b39b-aca5cf27326a` passed 16 initial and 15
-retry checks. The run used a fake upstream, a scripted model and a synthetic
-organization. It is not evidence about agent task quality, real Linear
-behaviour, the FOUND-56 inspector contract, or a hosted deployment.
+The final replay at fixture source head
+`c5490918c26c96c30b7cb1325be4247ffe2dd596` is execution
+`e9840113-86a2-40f7-862d-b4a53f50009f`: **16/16 initial** and **15/15 retry**
+checks, all seven attempts completed and released, and no active model grants
+or node holds. The earlier packaged run `6b2a5dbf-e947-4bf1-b39b-aca5cf27326a`
+passed the same 16 initial and 15 retry checks. Both used a fake upstream, a
+scripted model and a synthetic organization. They are not evidence about agent
+task quality, real Linear behaviour, the FOUND-56 inspector contract, or a
+hosted deployment.
+
+The final replay used the existing disposable Lima guest, a new PostgreSQL
+cluster `found62final` on guest port `55434`, and new `malm-found62-portable-final`
+and `malm-publications-final` buckets so the prior clusters and buckets stayed
+intact. No live Linear credential or write, production system, deployment,
+publication, merge or Git/Linear write was used. The only issue writes were
+synthetic `FOUND62-*` title upserts against the fixture upstream.
 
 The packaged `k3s/rehearse.py` is a derived, synthetic-only copy. The private
 live/credentialed actions, live adapter, Linear egress allowlist and real MTEST

@@ -11,8 +11,9 @@ deliberately separate from the public Linear product.
 
 The rehearsal harness is source-only and lives under `harness/`, outside
 `inputs/`, so it is not uploaded into a trial workspace. It is the
-CLI-admission route used for execution
-`6b2a5dbf-e947-4bf1-b39b-aca5cf27326a`, not the earlier local loopback seam.
+CLI-admission route used for executions
+`6b2a5dbf-e947-4bf1-b39b-aca5cf27326a` and
+`e9840113-86a2-40f7-862d-b4a53f50009f`, not the earlier local loopback seam.
 The package is **source plus external infrastructure prerequisites**: it does
 not create the Lima VM, k3s cluster, registry, PostgreSQL cluster, object store
 or evaluation artifact. Do not source private `live/` adapters for it.
@@ -78,8 +79,12 @@ under `harness/found62/` and is copied into a Malm checkout at that pin. The
 verified route is:
 
 1. stage the harness and build the packaged Malm CLI;
-2. run the cold bootstrap: `rehearse.py server`, `images`, `record`, `image`,
-   `fixtures` (the prebuilt evaluation artifact is an explicit prerequisite);
+2. create the ignored `harness/found62/k3s/cache/` directory (or
+   `<malm-checkout>/.local/factory/found62/k3s/cache/` after staging), then run
+   the cold bootstrap: `rehearse.py server`, `images`, `record`, `image`,
+   `fixtures` (the prebuilt evaluation artifact is an explicit prerequisite).
+   `image` writes `k3s/cache/found62-daemon.tar` with `docker save`, and the
+   script does not create that directory;
 3. `admit-six.ts` submits one execution for the six-trial matrix;
 4. `fixtures-six.py apply` binds attempts, seeds the fake upstream and snapshots
    before;
@@ -97,8 +102,12 @@ and the 35-second synthetic organization refresh are in `harness/README.md`.
 
 ## Verified evidence
 
-Execution `6b2a5dbf-e947-4bf1-b39b-aca5cf27326a` (disposable, synthetic, fake
-upstream, scripted model) passed 16 initial and 15 retry checks:
+The final replay used the exact fixture source head
+`c5490918c26c96c30b7cb1325be4247ffe2dd596` (PR #57). Execution
+`e9840113-86a2-40f7-862d-b4a53f50009f` (disposable, synthetic, fake upstream,
+scripted model) passed **16/16 initial** and **15/15 retry** checks, with all
+seven attempt rows (six trials plus one retry) completed and released, and no
+active model grants or node holds:
 
 - one admitted execution with six distinct assignments and canonical ordinals;
 - two exact reads, two known-set searches and two title-only writes, with no
@@ -107,9 +116,14 @@ upstream, scripted model) passed 16 initial and 15 retry checks:
 - retry kept the same execution, trial, issue and title, rotated and revoked
   attempt 1's credential, preserved attempt 1 and wrote nothing new.
 
-Receipts live in the disposable worktree and are not tracked. This is not
-evidence about agent task quality, real Linear behavior or the FOUND-56
-inspector contract.
+The earlier packaged run `6b2a5dbf-e947-4bf1-b39b-aca5cf27326a` also passed
+16 initial and 15 retry checks. Receipts live in the disposable worktree and
+are not tracked. This is not evidence about agent task quality, real Linear
+behavior or the FOUND-56 inspector contract.
+
+No live Linear credential or write, production system, deployment,
+publication, merge or Git/Linear write was used. The only issue writes were
+synthetic `FOUND62-*` title upserts against the fixture upstream.
 
 ## Prerequisites
 
@@ -133,9 +147,10 @@ inspector contract.
    `malm_found62` on `5432`, and its `sql()` is pinned to guest port `55432`
    and database `malm_found62_portable_snp7579a`. Set
    `FOUND62_DAEMON_DATABASE_URL` explicitly to the controller DSN on the same
-   cluster and database as the CLI (guest `55433`; host tunnel `55462`), and do
-   not run daemon actions that call the legacy `sql()`. The exact commands are
-   in `harness/README.md`; do not edit the staged copies.
+   cluster and database as the CLI (final replay: cluster `found62final`, guest
+   `55434`, host tunnel `55462`), and do not run daemon actions that call the
+   legacy `sql()`. The earlier packaged run used guest `55433`. The exact
+   commands are in `harness/README.md`; do not edit the staged copies.
 6. **Pinned controller source and disposable build copy.** Malm `6949dd5c…`.
    Apply `daemon/found47-pin.patch` and then
    `daemon/attempt-binding/apply.py --build <build-root>` to the disposable
