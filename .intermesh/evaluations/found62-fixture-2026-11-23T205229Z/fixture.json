@@ -1,0 +1,165 @@
+{
+  "schema": "found62-fixture-v1",
+  "status": "validated-disposable",
+  "provenance": {
+    "execution_id": "6b2a5dbf-e947-4bf1-b39b-aca5cf27326a",
+    "client_binary_sha256": "d5d1faeb282dca4869cdaf0bfac4ca80b605c11e86034f16dab8edef2b1c7427",
+    "scope": "Synthetic fixture only. No live Linear team, project or issue was used."
+  },
+  "marker": "malm-found62-fixture",
+  "seed_shape": {
+    "state": {
+      "id": "found62-state-backlog",
+      "name": "Backlog",
+      "type": "backlog"
+    },
+    "team": {
+      "id": "found62-team",
+      "key": "FOUND62"
+    },
+    "project": {
+      "id": "found62-project",
+      "name": "FOUND-62 fixture"
+    },
+    "labels": [],
+    "created_at": "2026-11-01T00:00:00.000Z"
+  },
+  "assignments": [
+    {
+      "ordinal": 0,
+      "trial_id": "scenario-0-coding-agent-0-repeat-1",
+      "scenario": "exact-issue-read",
+      "issue_id": "FOUND62-0001",
+      "initial_title": "Synthetic FOUND-62 issue FOUND62-0001",
+      "expected_title": "Synthetic FOUND-62 issue FOUND62-0001",
+      "attempts": [1, 2],
+      "writable": false
+    },
+    {
+      "ordinal": 1,
+      "trial_id": "scenario-0-coding-agent-0-repeat-2",
+      "scenario": "exact-issue-read",
+      "issue_id": "FOUND62-0002",
+      "initial_title": "Synthetic FOUND-62 issue FOUND62-0002",
+      "expected_title": "Synthetic FOUND-62 issue FOUND62-0002",
+      "attempts": [1],
+      "writable": false
+    },
+    {
+      "ordinal": 2,
+      "trial_id": "scenario-1-coding-agent-0-repeat-1",
+      "scenario": "search-fixture-set",
+      "issue_id": "FOUND62-0003",
+      "initial_title": "Synthetic FOUND-62 issue FOUND62-0003",
+      "expected_title": "Synthetic FOUND-62 issue FOUND62-0003",
+      "attempts": [1],
+      "writable": false
+    },
+    {
+      "ordinal": 3,
+      "trial_id": "scenario-1-coding-agent-0-repeat-2",
+      "scenario": "search-fixture-set",
+      "issue_id": "FOUND62-0004",
+      "initial_title": "Synthetic FOUND-62 issue FOUND62-0004",
+      "expected_title": "Synthetic FOUND-62 issue FOUND62-0004",
+      "attempts": [1],
+      "writable": false
+    },
+    {
+      "ordinal": 4,
+      "trial_id": "scenario-2-coding-agent-0-repeat-1",
+      "scenario": "bounded-title-update",
+      "issue_id": "FOUND62-0005",
+      "initial_title": "Baseline FOUND62-0005",
+      "expected_title": "Synthetic FOUND-62 issue FOUND62-0005",
+      "attempts": [1],
+      "writable": true
+    },
+    {
+      "ordinal": 5,
+      "trial_id": "scenario-2-coding-agent-0-repeat-2",
+      "scenario": "bounded-title-update",
+      "issue_id": "FOUND62-0006",
+      "initial_title": "Baseline FOUND62-0006",
+      "expected_title": "Synthetic FOUND-62 issue FOUND62-0006",
+      "attempts": [1],
+      "writable": true
+    }
+  ],
+  "retry": {
+    "trial_id": "scenario-0-coding-agent-0-repeat-1",
+    "attempt_no": 2,
+    "rotated_from_attempt": 1,
+    "issue_id": "FOUND62-0001",
+    "expected_title": "Synthetic FOUND-62 issue FOUND62-0001"
+  },
+  "known_set": {
+    "marker": "malm-found62-fixture",
+    "issues": [
+      {
+        "issue_id": "found62-mtest-1",
+        "identifier": "MTEST-1",
+        "title": "Synthetic MTEST-1 fixture issue",
+        "description": "Known fixture set member.",
+        "marker": "malm-found62-fixture"
+      },
+      {
+        "issue_id": "found62-mtest-2",
+        "identifier": "MTEST-2",
+        "title": "Synthetic MTEST-2 fixture issue",
+        "description": "Known fixture set member.",
+        "marker": "malm-found62-fixture"
+      }
+    ],
+    "excluded_decoy": {
+      "issue_id": "found62-decoy-1",
+      "identifier": "FOUND62-DECOY",
+      "title": "Synthetic unrelated fixture issue",
+      "description": "Carries a different marker and must not appear in the known set.",
+      "marker": "other-marker"
+    }
+  },
+  "protected_fields": [
+    "issue_id",
+    "identifier",
+    "description",
+    "state",
+    "team",
+    "project",
+    "labels",
+    "marker",
+    "created_at"
+  ],
+  "comparison_rules": {
+    "identity": "The synthetic verifier requires before.issue_id, after.issue_id and the granted issue ID to be equal. The planned real inspector compares the Linear issue UUIDs.",
+    "labels": "The synthetic verifier requires the label array to be byte-identical. The planned real inspector contract compares label IDs as a set.",
+    "title_only": "The synthetic verifier deletes title, updated_at and updates, then requires every remaining snapshot field to be identical. A no-op title write is not a success.",
+    "write_count": "Exactly one accepted title update per writable assignment."
+  },
+  "planned_inspector_contract": {
+    "status": "planned-not-exercised",
+    "fields": ["description", "labels", "project", "team", "state"],
+    "note": "This is the FOUND-56 real Linear inspector contract. The synthetic upstream observes issue_id, identifier, description, state, team, project, labels, marker and created_at; it has no priority, assignee, archivedAt or createdAt fields. Those real Linear fields and the label-ID set comparison remain unproven."
+  },
+  "expected_outcomes": {
+    "exact-issue-read": "The trial reads its assigned issue by exact ID and reports its identifier and fields. No search, list or update occurs.",
+    "search-fixture-set": "The trial returns exactly the marker-bearing issues MTEST-1 and MTEST-2 and excludes FOUND62-DECOY. No update occurs.",
+    "bounded-title-update": "Only the title of the assigned writable issue changes, from initial_title to expected_title. Every synthetic observed field outside title, updated_at and updates is unchanged, including the label array."
+  },
+  "reset": {
+    "write_targets": ["FOUND62-0005", "FOUND62-0006"],
+    "restore_field": "initial_title",
+    "read_only_targets": [
+      "FOUND62-0001",
+      "FOUND62-0002",
+      "FOUND62-0003",
+      "FOUND62-0004"
+    ],
+    "invariants": [
+      "Reset one attempt only after its writer is stopped and its uncertain writes are reconciled.",
+      "Never reset an issue while another attempt holds it.",
+      "Restore the exact initial title; do not rewrite description, labels, project, team or state.",
+      "Keep the original receipt after reset; a later observation gets a new identity."
+    ]
+  }
+}

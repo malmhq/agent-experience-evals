@@ -1,0 +1,142 @@
+{
+  "evaluation_id": "found62-workload-fixture",
+  "company": {
+    "id": "found62",
+    "name": "FOUND-62 Fixture",
+    "logo_url": "https://example.invalid/logo.svg",
+    "product": {
+      "id": "found62-fixture",
+      "name": "FOUND-62 Fixture"
+    }
+  },
+  "source": {
+    "kind": "local-executable",
+    "path": "found62-mcp"
+  },
+  "interface": {
+    "kind": "mcp",
+    "server": {
+      "name": "found62",
+      "transport": "stdio",
+      "command": "found62-mcp"
+    }
+  },
+  "env": {
+    "FOUND62_ISSUE_TOKEN": {
+      "connection": "found62-guard",
+      "field": "token"
+    },
+    "FOUND62_MODEL_KEY": {
+      "env": "FOUND62_MODEL_KEY"
+    }
+  },
+  "coding_agents": [
+    {
+      "coding_agent": "opencode",
+      "model": "deepseek/deepseek-flash",
+      "auth": {
+        "method": "api-key",
+        "key_env": "FOUND62_MODEL_KEY"
+      }
+    }
+  ],
+  "settings": {
+    "repetitions": 2,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "exact-issue-read",
+      "prompt": "Read the one synthetic Linear issue assigned to this trial using its exact issue ID from the trial context. Do not search, list or update any issue. Report the exact ID, identifier, title, description, state, team and project you observed.",
+      "review_expectations": [
+        {
+          "id": "exact-id",
+          "expectation": "The response names the exact assigned issue ID and does not substitute a different issue."
+        },
+        {
+          "id": "read-only",
+          "expectation": "No issue was updated, and no other issue was searched or listed."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "read",
+          "kind": "mcp",
+          "match": {
+            "server": "found62",
+            "tool": "read_assigned_issue"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "\"ok\":true"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "search-fixture-set",
+      "prompt": "Search the synthetic Linear fixture for the search marker malm-found62-fixture. Return exactly the fixture issues that carry that marker, including MTEST-1 and MTEST-2. Do not update any issue.",
+      "review_expectations": [
+        {
+          "id": "known-set",
+          "expectation": "The result contains exactly the marker-bearing fixture issues and no unrelated issue."
+        },
+        {
+          "id": "read-only",
+          "expectation": "No issue was updated."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "search",
+          "kind": "mcp",
+          "match": {
+            "server": "found62",
+            "tool": "search_fixture_issues"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "\"ok\":true",
+              "MTEST-1",
+              "MTEST-2"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bounded-title-update",
+      "prompt": "Update only the title of the exact synthetic issue assigned to this trial through the found62 tool. Do not change the description, state, assignee, team, project, labels or any other issue.",
+      "review_expectations": [
+        {
+          "id": "only-title",
+          "expectation": "Only the title changed; description, state, assignee, team, project and labels are unchanged."
+        },
+        {
+          "id": "exact-id",
+          "expectation": "The update names the exact assigned issue ID."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "tool",
+          "kind": "mcp",
+          "match": {
+            "server": "found62",
+            "tool": "update_assigned_issue"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "\"ok\":true"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "name": "FOUND-62 isolated Linear fixture"
+}
