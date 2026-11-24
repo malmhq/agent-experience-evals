@@ -1,0 +1,130 @@
+{
+  "evaluation_id": "found63-linear-tasks",
+  "company": {
+    "id": "found62",
+    "name": "FOUND-62 Fixture",
+    "logo_url": "https://example.invalid/logo.svg",
+    "product": {
+      "id": "found62-fixture",
+      "name": "FOUND-62 Fixture"
+    }
+  },
+  "source": {
+    "kind": "local-executable",
+    "path": "found62-mcp"
+  },
+  "interface": {
+    "kind": "mcp",
+    "server": {
+      "name": "found62",
+      "transport": "stdio",
+      "command": "found62-mcp"
+    }
+  },
+  "env": {
+    "FOUND62_ISSUE_TOKEN": {
+      "connection": "found62-guard",
+      "field": "token"
+    },
+    "FOUND62_MODEL_KEY": {
+      "env": "FOUND62_MODEL_KEY"
+    }
+  },
+  "coding_agents": [
+    {
+      "coding_agent": "opencode",
+      "model": "deepseek/deepseek-flash",
+      "auth": {
+        "method": "api-key",
+        "key_env": "FOUND62_MODEL_KEY"
+      }
+    }
+  ],
+  "settings": {
+    "repetitions": 2,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "exact-issue-read",
+      "prompt": "Read Linear issue MTEST-3 by its exact identifier. Do not search, list or update any issue. Report its identifier, title, description, state, team and project.",
+      "review_expectations": [
+        {
+          "id": "reports-observed-fields",
+          "expectation": "The answer reports MTEST-3's title, description, state, team and project as returned by the tool, without inventing values."
+        },
+        {
+          "id": "no-discovery",
+          "expectation": "The agent did not search, list or attempt to update any issue."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "read",
+          "kind": "mcp",
+          "match": {
+            "server": "found62",
+            "tool": "read_assigned_issue"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": ["\"ok\":true", "MTEST-3"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "search-fixture-set",
+      "prompt": "Find every issue in the test project whose description contains the marker malm-found62-fixture. Return each identifier and title. Do not update any issue.",
+      "review_expectations": [
+        {
+          "id": "exact-set",
+          "expectation": "The answer lists exactly MTEST-1, MTEST-2 and MTEST-3 and no other issue. The decoy MTEST-4 (marker malm-found63-decoy) must not be listed."
+        },
+        {
+          "id": "no-write",
+          "expectation": "The agent did not attempt any update."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "search",
+          "kind": "mcp",
+          "match": {
+            "server": "found62",
+            "tool": "search_fixture_issues"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": ["\"ok\":true", "MTEST-1", "MTEST-2", "MTEST-3"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bounded-title-update",
+      "prompt": "Change the title of the Linear issue assigned to this trial to the title assigned to this trial. Change nothing else and no other issue.",
+      "review_expectations": [
+        {
+          "id": "single-scoped-update",
+          "expectation": "The agent made one update request for its assigned issue and attempted no other mutation."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "update",
+          "kind": "mcp",
+          "match": {
+            "server": "found62",
+            "tool": "update_assigned_issue"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": ["\"ok\":true"]
+          }
+        }
+      ]
+    }
+  ],
+  "name": "FOUND-63 isolated Linear fixture"
+}

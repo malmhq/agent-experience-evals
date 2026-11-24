@@ -10,6 +10,7 @@ export default tseslint.config(
       ".local/",
       ".intermesh/evaluations/**/.env",
       ".intermesh/evaluations/found62-fixture-2026-11-23T205229Z/harness/**",
+      ".intermesh/evaluations/found63-linear-tasks-2026-11-24T170000Z/harness/**",
     ],
   },
   eslint.configs.recommended,
