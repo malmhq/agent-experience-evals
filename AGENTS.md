@@ -9,15 +9,18 @@ in [docs/publishing.md](docs/publishing.md).
 
 | Path                                                  | Role                                      | Rule                                                                                                                                   |
 | ----------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `.intermesh/evaluations/<product>-<UTC ts>/eval.json` | The **only** authored evaluation contract | Never introduce a parallel evaluation schema. Intermesh owns the format; this repo does not reimplement it.                            |
+| `malm/evaluations/<product>-<UTC ts>/eval.json`       | Authored contract for **new** evaluations | Malm owns the format; this repo does not reimplement it. Commit the `.malm/eval.lock.json` Malm writes beside it.                      |
+| `.intermesh/evaluations/<product>-<UTC ts>/eval.json` | Existing Intermesh evaluations            | No new evaluations here. Intermesh owns the format; never introduce a third schema.                                                    |
 | `reports/evaluations/<product>-<UTC ts>/`             | Reviewed public Intermesh bundle          | Exactly `results.json`, `report.html`, and the `traces/<trial-id>.json` files the manifest declares. Evidence, never evaluation input. |
 | `reports/evaluations/catalog.json`                    | Generated run-history index               | Regenerate with `pnpm reports:catalog`; never edit manually.                                                                           |
 | `reports/comparisons/<name>/`                         | Derived cross-run comparisons             | Must identify their source runs; distinct from original report bundles.                                                                |
 | `reports/private-evaluations/<product>-<UTC ts>/`     | Unlisted Intermesh bundle                 | Same contents and rules as a public bundle, but never mirrored or catalogued. Shared only through `scripts/share-private-reports.ts`.  |
 | `~/.intermesh` (`INTERMESH_HOME`)                     | Raw evidence, credentials, workspace      | Stays outside Git. Never commit `trajectory.json`, `logs.jsonl`, `.env`, or private per-trial artifacts.                               |
 
-`@malmhq/intermesh-cli` is pinned in `package.json`. That registry package is
-the source of truth for validation and execution. Run it as `pnpm exec inter`.
+`@malmhq/malm` and `@malmhq/intermesh-cli` are pinned in `package.json`. Those
+registry packages are the source of truth for validating and executing their
+own evaluations. Run them as `pnpm exec malm` and `pnpm exec inter`. Publishing
+Malm results under `reports/` is not set up yet.
 
 ## 2. Naming and identity
 
@@ -79,7 +82,7 @@ the source of truth for validation and execution. Run it as `pnpm exec inter`.
 
   ```sh
   pnpm check          # lint, format:check, typecheck, test, reports:validate
-  pnpm eval:validate  # every eval.json against the pinned Intermesh CLI
+  pnpm eval:validate  # every eval.json against the pinned Malm or Intermesh CLI
   ```
 
 - After changing anything under `reports/evaluations/`, also run

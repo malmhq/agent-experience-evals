@@ -178,7 +178,7 @@ pnpm exec inter --project-dir . eval results <evaluation-name> --run <run-id> --
 CI validates every `eval.json` without credentials but never prepares or runs
 an evaluation; execution is always manual. The full authoring, review, and
 export workflow is in
-[CONTRIBUTING.md](CONTRIBUTING.md#contribute-an-executable-case).
+[CONTRIBUTING.md](CONTRIBUTING.md#contribute-a-new-evaluation-malm).
 
 ## Repository layout
 

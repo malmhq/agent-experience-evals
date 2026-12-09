@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import {
@@ -46,4 +46,48 @@ for (const name of names) {
 
 console.log(
   `Validated ${String(names.length)} Intermesh evaluation configuration(s).`,
+);
+
+// New evaluations are Malm configurations under malm/evaluations/<name>/.
+const malmRoot = join(repositoryRoot, "malm", "evaluations");
+const malmNames = existsSync(malmRoot)
+  ? readdirSync(malmRoot, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .toSorted((left, right) => left.localeCompare(right))
+  : [];
+
+for (const name of malmNames) {
+  const config = join(malmRoot, name, "eval.json");
+  if (!existsSync(config))
+    throw new Error(`Malm evaluation "${name}" has no eval.json.`);
+  // shortcut: Malm 0.2.2 has no offline check, but it validates the local
+  // schema before signing in. An origin with no saved sign-in stops it right
+  // after that check, so NOT_SIGNED_IN means the schema passed and nothing was
+  // uploaded. Switch to a real check command when Malm ships one.
+  const result = spawnSync(
+    "pnpm",
+    [
+      "exec",
+      "malm",
+      "--json",
+      "--api-origin",
+      "https://schema-check.invalid",
+      "eval",
+      "setup",
+      "--config",
+      config,
+    ],
+    { encoding: "utf8", stdio: "pipe" },
+  );
+  if (result.stdout.includes('"code":"NOT_SIGNED_IN"')) continue;
+  const output = [result.stdout, result.stderr]
+    .filter(Boolean)
+    .join("\n")
+    .trim();
+  throw new Error(`Malm rejected evaluation "${name}".\n${output}`);
+}
+
+console.log(
+  `Validated ${String(malmNames.length)} Malm evaluation configuration(s).`,
 );
