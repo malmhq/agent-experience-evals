@@ -44,6 +44,21 @@ expectations, not enforced by the key. The worst a trial can do is change or
 delete VMs in `malm-eval`, which the next preparation replaces; do not put
 anything else in that project.
 
+## Teardown (when the evaluation is retired)
+
+The `--ttl` only removes a leftover `eval-fixture`. Remove the rest so no
+write-capable key or disk outlives the evaluation:
+
+```sh
+si rm eval-fixture --project malm-eval          # if it still exists
+si snapshot rm eval-fixture-golden --project malm-eval
+pnpm exec malm connections delete slashinfra-eval
+```
+
+`malm connections delete` only stops Malm from delivering the key. Revoke the
+key itself on the SlashInfra [API keys](https://app.slashinfra.com/keys) page,
+then delete the `malm-eval` project in the dashboard.
+
 ## Synchronize and run (authorized machine only)
 
 ```sh
