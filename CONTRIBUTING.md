@@ -83,10 +83,15 @@ New evaluations use the [Malm CLI](https://docs.malmhq.com) pinned in
    [Malm quickstart](https://docs.malmhq.com/getting-started):
 
    ```sh
-   pnpm exec malm eval setup --config malm/evaluations/<name>/eval.json
+   pnpm exec malm eval setup --config malm/evaluations/<name>/eval.json --input <file>
    pnpm exec malm eval execute --evaluation <evaluation-id> --dry-run
    pnpm exec malm eval execute --evaluation <evaluation-id>
    ```
+
+   Setup uploads only the files you name. Repeat `--input` for every file the
+   evaluation uses, such as a `preparation.script` and anything it reads, with
+   paths relative to `eval.json`; leave it out when there are none. For many
+   files, pass `--input-manifest <file>` instead.
 
 Publishing Malm results under `reports/` is not set up yet; do not hand-build
 a bundle.

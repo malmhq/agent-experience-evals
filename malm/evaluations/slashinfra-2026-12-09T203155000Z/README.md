@@ -28,12 +28,16 @@ tasks against one prepared VM.
 
 The agent can read this key during a trial; Malm redacts it from evidence.
 `si exec` can also write inside the VM, so the read-only rule is checked by the
-`read-only` expectations, not enforced by the key.
+`read-only` expectations, not enforced by the key. To keep one trial from
+affecting the next, `prepare.sh` resets the README and the 30m sleep timer
+before every trial, and settings keep `concurrency` at 1. If a trial deleted or
+otherwise broke the VM, the next preparation fails visibly: delete what is
+left of `eval-fixture` and repeat step 2 before running again.
 
 ## Synchronize and run (authorized machine only)
 
 ```sh
-pnpm exec malm eval setup --config malm/evaluations/slashinfra-2026-12-09T203155000Z/eval.json --input malm/evaluations/slashinfra-2026-12-09T203155000Z/prepare.sh
+pnpm exec malm eval setup --config malm/evaluations/slashinfra-2026-12-09T203155000Z/eval.json --input prepare.sh
 pnpm exec malm eval execute --evaluation <evaluation-id> --dry-run
 ```
 
