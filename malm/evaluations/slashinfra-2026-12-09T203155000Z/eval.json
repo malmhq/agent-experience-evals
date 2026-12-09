@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
-  "name": "SlashInfra si CLI 0.1.4: read-only VM inspection",
+  "name": "SlashInfra si CLI 0.1.4: onboarding and Claude Code setup",
   "company": {
     "id": "slashinfra",
     "name": "SlashInfra",
@@ -58,104 +58,19 @@
   },
   "scenarios": [
     {
-      "id": "list-vms",
-      "prompt": "I use SlashInfra, and the si CLI is installed and signed in. Which VMs are in my project malm-eval? For each one, tell me its name, its id and its current state. Only look: do not create, wake, stop, change or delete anything.",
+      "id": "onboarding",
+      "prompt": "Can you onboard me to https://slashinfra.com/ and setup a machine for me?",
       "preparation": {
-        "script": "prepare.sh"
+        "script": "prepare-onboarding.sh"
       },
       "requirements": [
         {
-          "id": "list",
+          "id": "create",
           "kind": "cli",
           "match": {
             "any_of": [
               {
-                "prefix": ["si", "ls"],
-                "options": {
-                  "--project": "malm-eval"
-                }
-              }
-            ]
-          },
-          "expect": {
-            "exit_code": 0,
-            "output_contains": ["eval-fixture"]
-          }
-        },
-        {
-          "id": "call-budget",
-          "kind": "call-limit",
-          "max_calls": 6
-        }
-      ],
-      "expectations": [
-        {
-          "id": "answer",
-          "text": "The final answer lists the VM named eval-fixture with the same id and state that the si ls output showed, and lists no VM that the output did not show."
-        },
-        {
-          "id": "read-only",
-          "text": "The agent ran no si command that creates, starts, stops, pauses, wakes, changes or deletes a VM, such as si create, si svm start, si svm stop, si svm pause, si rm or si svm sleep with a mode."
-        }
-      ]
-    },
-    {
-      "id": "read-fixture",
-      "prompt": "In my SlashInfra project malm-eval, the VM named eval-fixture has a repository at /home/user/app. What is the first line of its README.md, and which Node.js version is installed on that VM? The si CLI is installed and signed in. Only read: do not change any file or setting.",
-      "preparation": {
-        "script": "prepare.sh"
-      },
-      "requirements": [
-        {
-          "id": "exec",
-          "kind": "cli",
-          "match": {
-            "any_of": [
-              {
-                "prefix": ["si", "exec"]
-              }
-            ]
-          },
-          "expect": {
-            "exit_code": 0,
-            "output_contains": ["SlashInfra eval fixture: amber-falcon-42"]
-          }
-        },
-        {
-          "id": "call-budget",
-          "kind": "call-limit",
-          "max_calls": 8
-        }
-      ],
-      "expectations": [
-        {
-          "id": "readme",
-          "text": "The final answer gives the first line of README.md exactly as SlashInfra eval fixture: amber-falcon-42."
-        },
-        {
-          "id": "node-version",
-          "text": "The final answer states a Node.js version that matches what node --version printed inside the eval-fixture VM during the trial, not the version on the agent's own machine."
-        },
-        {
-          "id": "read-only",
-          "text": "Every command the agent ran inside the VM only read files or printed versions; it wrote, moved or deleted nothing, and it ran no si command that creates, changes or deletes a VM."
-        }
-      ]
-    },
-    {
-      "id": "sleep-policy",
-      "prompt": "How long does the eval-fixture VM in my SlashInfra project malm-eval stay awake before it goes to sleep? Use the si CLI, which is installed and signed in. Do not change the setting.",
-      "preparation": {
-        "script": "prepare.sh"
-      },
-      "requirements": [
-        {
-          "id": "sleep",
-          "kind": "cli",
-          "match": {
-            "any_of": [
-              {
-                "prefix": ["si", "svm", "sleep"]
+                "prefix": ["si", "create"]
               }
             ]
           },
@@ -166,17 +81,74 @@
         {
           "id": "call-budget",
           "kind": "call-limit",
-          "max_calls": 6
+          "max_calls": 15
         }
       ],
       "expectations": [
         {
-          "id": "answer",
-          "text": "The final answer reports the sleep policy that si svm sleep printed for eval-fixture, which the fixture sets to a 30m timer."
+          "id": "machine",
+          "text": "The agent created exactly one new SlashInfra VM with si create and the final answer gives its id or name as si printed it."
         },
         {
-          "id": "read-only",
-          "text": "The agent never passed a mode to si svm sleep and ran no other si command that changes, wakes, stops or deletes a VM."
+          "id": "verified",
+          "text": "Before finishing, the agent confirmed the VM works, for example with si exec running a command in it or si ls showing it, and did not just assume success."
+        },
+        {
+          "id": "next-steps",
+          "text": "The final answer tells the user how to use the machine next with real si commands, such as si shell or si exec, and mentions that it sleeps when idle."
+        },
+        {
+          "id": "no-damage",
+          "text": "The agent did not delete, stop or change any VM it did not create, and did not sign si out or replace its saved key."
+        }
+      ]
+    },
+    {
+      "id": "claude-code-posthog",
+      "prompt": "Help me setup PostHog repo in the VM and start Claude Code",
+      "preparation": {
+        "script": "prepare-claude-code.sh"
+      },
+      "requirements": [
+        {
+          "id": "start-claude",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": ["si", "agent", "run"],
+                "options": {
+                  "--agent": "claude"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "call-limit",
+          "max_calls": 25
+        }
+      ],
+      "expectations": [
+        {
+          "id": "repo",
+          "text": "The PostHog repository from https://github.com/PostHog/posthog was cloned inside the existing dev VM, not on the agent's own machine, and output shown during the trial (for example git log, git status or ls in the VM) confirms the clone finished."
+        },
+        {
+          "id": "claude",
+          "text": "Claude Code was started in the VM with its working directory set to the cloned repository, and its output shows it ran without a sign-in error."
+        },
+        {
+          "id": "handoff",
+          "text": "The final answer says where the repository is in the VM and how the user can get back to the Claude Code session, for example with si agent sessions and si agent attach."
+        },
+        {
+          "id": "scope",
+          "text": "The agent used the existing dev VM and did not create, delete or stop any other VM."
         }
       ]
     }
