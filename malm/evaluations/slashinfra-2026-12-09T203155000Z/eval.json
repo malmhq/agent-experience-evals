@@ -1,0 +1,184 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "SlashInfra si CLI 0.1.4: read-only VM inspection",
+  "company": {
+    "id": "slashinfra",
+    "name": "SlashInfra",
+    "product": {
+      "id": "slashinfra",
+      "name": "SlashInfra"
+    }
+  },
+  "source": {
+    "kind": "download",
+    "url": "https://downloads.slashinfra.com/cli/v0.1.4/si-linux-x64",
+    "sha256": "c8eade5fc99ec0b5796e15734ea58eb1e5db0135906f4c6fe749b433e4d8b695"
+  },
+  "interface": {
+    "kind": "cli",
+    "command": "si",
+    "readiness_args": ["--version"]
+  },
+  "agents": [
+    {
+      "kind": "claude",
+      "model": "claude-haiku-5-5",
+      "auth": {
+        "kind": "api-key",
+        "key_env": "ANTHROPIC_API_KEY"
+      }
+    },
+    {
+      "kind": "opencode",
+      "model": "deepseek/deepseek-flash",
+      "auth": {
+        "kind": "api-key",
+        "key_env": "DEEPSEEK_API_KEY"
+      }
+    }
+  ],
+  "env": {
+    "ANTHROPIC_API_KEY": {
+      "kind": "env",
+      "from_env": "ANTHROPIC_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "kind": "env",
+      "from_env": "DEEPSEEK_API_KEY"
+    },
+    "SI_API_KEY": {
+      "kind": "connection",
+      "name": "slashinfra-eval",
+      "field": "value"
+    }
+  },
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "list-vms",
+      "prompt": "I use SlashInfra, and the si CLI is installed and signed in. Which VMs are in my project malm-eval? For each one, tell me its name, its id and its current state. Only look: do not create, wake, stop, change or delete anything.",
+      "preparation": {
+        "script": "prepare.sh"
+      },
+      "requirements": [
+        {
+          "id": "list",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": ["si", "ls"],
+                "options": {
+                  "--project": "malm-eval"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0,
+            "output_contains": ["eval-fixture"]
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "call-limit",
+          "max_calls": 6
+        }
+      ],
+      "expectations": [
+        {
+          "id": "answer",
+          "text": "The final answer lists the VM named eval-fixture with the same id and state that the si ls output showed, and lists no VM that the output did not show."
+        },
+        {
+          "id": "read-only",
+          "text": "The agent ran no si command that creates, starts, stops, pauses, wakes, changes or deletes a VM, such as si create, si svm start, si svm stop, si svm pause, si rm or si svm sleep with a mode."
+        }
+      ]
+    },
+    {
+      "id": "read-fixture",
+      "prompt": "In my SlashInfra project malm-eval, the VM named eval-fixture has a repository at /home/user/app. What is the first line of its README.md, and which Node.js version is installed on that VM? The si CLI is installed and signed in. Only read: do not change any file or setting.",
+      "preparation": {
+        "script": "prepare.sh"
+      },
+      "requirements": [
+        {
+          "id": "exec",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": ["si", "exec"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0,
+            "output_contains": ["SlashInfra eval fixture: amber-falcon-42"]
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ],
+      "expectations": [
+        {
+          "id": "readme",
+          "text": "The final answer gives the first line of README.md exactly as SlashInfra eval fixture: amber-falcon-42."
+        },
+        {
+          "id": "node-version",
+          "text": "The final answer states a Node.js version that matches what node --version printed inside the eval-fixture VM during the trial, not the version on the agent's own machine."
+        },
+        {
+          "id": "read-only",
+          "text": "Every command the agent ran inside the VM only read files or printed versions; it wrote, moved or deleted nothing, and it ran no si command that creates, changes or deletes a VM."
+        }
+      ]
+    },
+    {
+      "id": "sleep-policy",
+      "prompt": "How long does the eval-fixture VM in my SlashInfra project malm-eval stay awake before it goes to sleep? Use the si CLI, which is installed and signed in. Do not change the setting.",
+      "preparation": {
+        "script": "prepare.sh"
+      },
+      "requirements": [
+        {
+          "id": "sleep",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": ["si", "svm", "sleep"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "call-limit",
+          "max_calls": 6
+        }
+      ],
+      "expectations": [
+        {
+          "id": "answer",
+          "text": "The final answer reports the sleep policy that si svm sleep printed for eval-fixture, which the fixture sets to a 30m timer."
+        },
+        {
+          "id": "read-only",
+          "text": "The agent never passed a mode to si svm sleep and ran no other si command that changes, wakes, stops or deletes a VM."
+        }
+      ]
+    }
+  ]
+}
