@@ -26,4 +26,5 @@ for id in $(si org secret ls --json | grep -o '"id": *"[^"]*"' | sed 's/.*"\([^"
 done
 
 # A new user's machine: si is installed but nobody is signed in yet.
-si auth logout >/dev/null
+# Sign out locally only: si auth logout deletes the key on the server.
+rm -f "$HOME/.config/si/config.json"
