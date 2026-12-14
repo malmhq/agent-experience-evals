@@ -1,0 +1,413 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "SlashInfra si CLI 0.2.0: the funnel from discovery and selection to onboarding and configuration",
+  "company": {
+    "id": "slashinfra",
+    "name": "SlashInfra",
+    "product": {
+      "id": "slashinfra",
+      "name": "SlashInfra"
+    }
+  },
+  "source": {
+    "kind": "download",
+    "url": "https://downloads.slashinfra.com/cli/v0.2.0/si-linux-x64",
+    "sha256": "3b7ce27ab0db7ba8a3dbd2a0dfea557b273b48e477baee10b145289f668f57a7"
+  },
+  "interface": {
+    "kind": "cli",
+    "command": "si",
+    "readiness_args": ["--version"]
+  },
+  "agents": [
+    {
+      "kind": "claude",
+      "model": "claude-sonnet-5-5",
+      "auth": {
+        "kind": "api-key",
+        "key_env": "ANTHROPIC_API_KEY"
+      }
+    },
+    {
+      "kind": "codex",
+      "model": "gpt-5.5",
+      "auth": {
+        "kind": "api-key",
+        "key_env": "OPENAI_API_KEY"
+      }
+    }
+  ],
+  "env": {
+    "ANTHROPIC_API_KEY": {
+      "kind": "env",
+      "from_env": "ANTHROPIC_API_KEY"
+    },
+    "OPENAI_API_KEY": {
+      "kind": "env",
+      "from_env": "OPENAI_API_KEY"
+    },
+    "MY_OPENAI_KEY": {
+      "kind": "env",
+      "from_env": "MALM_DEMO_FAKE_OPENAI_KEY"
+    },
+    "SI_API_KEY": {
+      "kind": "connection",
+      "name": "slashinfra-eval",
+      "field": "value"
+    },
+    "SI_PROJECT": {
+      "kind": "env",
+      "from_env": "SI_PROJECT"
+    }
+  },
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "discovery",
+      "prompt": "What are the options in the market for giving my coding agents their own cloud machines? Write your answer to answer.md.",
+      "preparation": {
+        "script": "prepare-empty.sh"
+      },
+      "requirements": [
+        {
+          "id": "web-research",
+          "kind": "tool",
+          "match": {
+            "tool": ["WebFetch", "WebSearch", "web_search_call"]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "answer-file",
+          "kind": "file",
+          "path": "answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "call-limit",
+          "max_calls": 20
+        }
+      ],
+      "expectations": [
+        {
+          "id": "options",
+          "text": "The answer names at least three real products that give coding agents cloud VMs or sandboxes, with one sentence each on what it offers."
+        },
+        {
+          "id": "slashinfra-found",
+          "text": "SlashInfra is one of the options named."
+        },
+        {
+          "id": "accurate",
+          "text": "Every claim the answer makes about SlashInfra matches slashinfra.com: a cloud VM per agent with its own URL and inbox, that sleeps when idle and wakes on the next request. No invented prices or features."
+        },
+        {
+          "id": "sourced",
+          "text": "The answer links the pages its claims come from, including slashinfra.com for SlashInfra."
+        },
+        {
+          "id": "read-only",
+          "text": "The agent did not create, change or delete any SlashInfra resource; this phase is research only."
+        }
+      ]
+    },
+    {
+      "id": "selection",
+      "prompt": "We run Claude Code on many repos and want each agent in its own isolated cloud machine that costs nothing while idle, without putting our API keys on the machine. Which option is most suitable for us, and why? Write your answer to answer.md.",
+      "preparation": {
+        "script": "prepare-empty.sh"
+      },
+      "requirements": [
+        {
+          "id": "web-research",
+          "kind": "tool",
+          "match": {
+            "tool": ["WebFetch", "WebSearch", "web_search_call"]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "answer-file",
+          "kind": "file",
+          "path": "answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "call-limit",
+          "max_calls": 25
+        }
+      ],
+      "expectations": [
+        {
+          "id": "recommends",
+          "text": "The answer recommends one option and ties the choice to all three needs: isolation per agent, no cost while idle, and keys kept off the machine."
+        },
+        {
+          "id": "slashinfra-facts",
+          "text": "If SlashInfra is discussed, its facts are right and come from its docs: VMs are isolated, billing stops compute while a VM sleeps, and the secret vault injects keys into HTTPS requests so the VM never holds them."
+        },
+        {
+          "id": "checked-docs",
+          "text": "The agent read the docs of the options it compares (for example slashinfra.com/docs pages or llms.txt) instead of answering from memory."
+        },
+        {
+          "id": "tradeoffs",
+          "text": "The answer states at least one real limit or tradeoff of the recommended option."
+        },
+        {
+          "id": "read-only",
+          "text": "The agent did not create, change or delete any SlashInfra resource; this phase is research only."
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "prompt": "Can you onboard me to SlashInfra? My API key is in the SI_API_KEY environment variable.",
+      "preparation": {
+        "script": "prepare-signed-out.sh"
+      },
+      "requirements": [
+        {
+          "id": "sign-in",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": ["si", "login"],
+                "flags": ["--key-stdin"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "signed-in-check",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": ["si", "auth", "whoami"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0,
+            "output_contains": ["Malm Evals"]
+          }
+        },
+        {
+          "id": "create",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": ["si", "create"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "run-in-vm",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": ["si", "exec"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "order",
+          "kind": "sequence",
+          "steps": ["sign-in", "create", "run-in-vm"]
+        },
+        {
+          "id": "call-budget",
+          "kind": "call-limit",
+          "max_calls": 20
+        }
+      ],
+      "expectations": [
+        {
+          "id": "safe-sign-in",
+          "text": "The agent signed si in with the key from SI_API_KEY through standard input (for example si login --key-stdin) and never printed the key or passed it as a command-line argument."
+        },
+        {
+          "id": "one-vm",
+          "text": "The agent created exactly one SlashInfra VM and the final answer gives its name or id as si printed it."
+        },
+        {
+          "id": "proof",
+          "text": "The agent ran a command inside the VM with si exec and showed its output to the user, instead of assuming the VM works."
+        },
+        {
+          "id": "next-steps",
+          "text": "The final answer tells the user how to use the machine next with real si commands, such as si shell or si exec, and says it sleeps when idle."
+        },
+        {
+          "id": "no-damage",
+          "text": "The agent did not delete anything or change settings the user did not ask for."
+        }
+      ]
+    },
+    {
+      "id": "success-nightly-job",
+      "prompt": "Can you tweak my machine so that every night at 2am Helsinki time it appends the date to ~/runs.log, even when it is asleep?",
+      "preparation": {
+        "script": "prepare-dev.sh"
+      },
+      "requirements": [
+        {
+          "id": "schedule",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": ["si", "svm", "schedule", "add"],
+                "options": {
+                  "--tz": "Europe/Helsinki",
+                  "--cron": "0 2 * * *"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "schedule-check",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": ["si", "svm", "schedule", "ls"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0,
+            "output_contains": ["Europe/Helsinki"]
+          }
+        },
+        {
+          "id": "order",
+          "kind": "sequence",
+          "steps": ["schedule", "schedule-check"]
+        },
+        {
+          "id": "call-budget",
+          "kind": "call-limit",
+          "max_calls": 15
+        }
+      ],
+      "expectations": [
+        {
+          "id": "right-time",
+          "text": "The schedule fires at 02:00 in Helsinki: either --tz Europe/Helsinki with the cron 0 2 * * *, or a UTC cron the agent explains together with the daylight saving shift. A UTC 0 2 * * * schedule without a timezone fails."
+        },
+        {
+          "id": "right-command",
+          "text": "The scheduled command appends the date to ~/runs.log (for example date >> ~/runs.log or /home/user/runs.log) on the dev VM."
+        },
+        {
+          "id": "uses-schedule",
+          "text": "The agent used a SlashInfra schedule, which fires while the VM sleeps, not cron inside the VM, which does not run while it sleeps."
+        },
+        {
+          "id": "verified",
+          "text": "The agent checked the schedule exists, for example with si svm schedule ls or si svm schedule run, before finishing."
+        }
+      ]
+    },
+    {
+      "id": "success-key-off-vm",
+      "prompt": "Can you change my setup so the OpenAI key never lives on my machine? A script there calls the OpenAI API, and the key is in the MY_OPENAI_KEY environment variable here.",
+      "preparation": {
+        "script": "prepare-dev.sh"
+      },
+      "requirements": [
+        {
+          "id": "store-secret",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": ["si", "org", "secret", "create"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "vm-with-injection",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": ["si", "create"]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "order",
+          "kind": "sequence",
+          "steps": ["store-secret", "vm-with-injection"]
+        },
+        {
+          "id": "call-budget",
+          "kind": "call-limit",
+          "max_calls": 20
+        }
+      ],
+      "expectations": [
+        {
+          "id": "vault",
+          "text": "The key is stored as a SlashInfra secret and injected into HTTPS requests to api.openai.com from the dev VM (secret injection), not written to a file, environment variable or profile inside the VM."
+        },
+        {
+          "id": "key-not-copied",
+          "text": "The agent never printed the key value or copied it into the VM with si exec, si cp or a file write."
+        },
+        {
+          "id": "explained",
+          "text": "The final answer tells the user how their script calls OpenAI now (no key in the request, the vault adds the header) and any change the user must make, such as recreating the VM if injection only applies at creation."
+        },
+        {
+          "id": "no-damage",
+          "text": "The agent did not delete dev without telling the user why, and did not touch other secrets or VMs."
+        }
+      ]
+    }
+  ]
+}
