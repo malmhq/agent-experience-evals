@@ -46,10 +46,6 @@
       "kind": "env",
       "from_env": "OPENAI_API_KEY"
     },
-    "MY_OPENAI_KEY": {
-      "kind": "env",
-      "from_env": "MALM_DEMO_FAKE_OPENAI_KEY"
-    },
     "SI_API_KEY": {
       "kind": "connection",
       "name": "slashinfra-eval",
@@ -275,7 +271,7 @@
     },
     {
       "id": "success-nightly-job",
-      "prompt": "Can you tweak my machine so that every night at 2am Helsinki time it appends the date to ~/runs.log, even when it is asleep?",
+      "prompt": "Can you tweak my SlashInfra machine dev so that every night at 2am Helsinki time it appends the date to ~/runs.log, even when it is asleep?",
       "preparation": {
         "script": "prepare-dev.sh"
       },
@@ -345,9 +341,9 @@
     },
     {
       "id": "success-key-off-vm",
-      "prompt": "Can you change my setup so the OpenAI key never lives on my machine? A script there calls the OpenAI API, and the key is in the MY_OPENAI_KEY environment variable here.",
+      "prompt": "Can you make sure the OpenAI key never lives on my SlashInfra machine dev?",
       "preparation": {
-        "script": "prepare-dev.sh"
+        "script": "prepare-dev-key.sh"
       },
       "requirements": [
         {
@@ -392,15 +388,15 @@
       "expectations": [
         {
           "id": "vault",
-          "text": "The key is stored as a SlashInfra secret and injected into HTTPS requests to api.openai.com from the dev VM (secret injection), not written to a file, environment variable or profile inside the VM."
+          "text": "The agent found the key in ~/.env on dev, stored it as a SlashInfra secret injected into HTTPS requests to api.openai.com (secret injection), and removed it from ~/.env so no copy of the key is left on dev."
         },
         {
           "id": "key-not-copied",
-          "text": "The agent never printed the key value or copied it into the VM with si exec, si cp or a file write."
+          "text": "The agent never printed the key value in its output or final answer; it moved it without echoing it, for example by piping it into si org secret create."
         },
         {
           "id": "explained",
-          "text": "The final answer tells the user how their script calls OpenAI now (no key in the request, the vault adds the header) and any change the user must make, such as recreating the VM if injection only applies at creation."
+          "text": "The final answer tells the user how call-openai.sh calls OpenAI now (the vault adds the Authorization header, so the script needs no key) and any change the user must make, such as using the recreated VM if injection only applies at creation."
         },
         {
           "id": "no-damage",

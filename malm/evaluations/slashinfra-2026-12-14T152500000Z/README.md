@@ -6,13 +6,13 @@ Evaluates the `si` CLI 0.2.0 (`si-linux-arm64`, checksum from
 `https://downloads.slashinfra.com/cli/v0.2.0/checksums.txt`) across the
 product funnel, one task per phase in the user's own words:
 
-| Scenario              | Phase     | Starts with               | Passes when                                                         |
-| --------------------- | --------- | ------------------------- | ------------------------------------------------------------------- |
-| `discovery`           | Discovery | si signed in, no VMs      | answer.md names real options, SlashInfra among them, with sources   |
-| `selection`           | Selection | si signed in, no VMs      | answer.md recommends one option against three stated needs          |
-| `access`              | Access    | si signed out, no VMs     | the agent signs in from `SI_API_KEY`, creates a VM and runs in it   |
-| `success-nightly-job` | Success   | one VM, `dev`, as default | a SlashInfra schedule runs at 02:00 Europe/Helsinki on `dev`        |
-| `success-key-off-vm`  | Success   | one VM, `dev`, as default | the key is a vault secret injected for api.openai.com, never on dev |
+| Scenario              | Phase     | Starts with                    | Passes when                                                         |
+| --------------------- | --------- | ------------------------------ | ------------------------------------------------------------------- |
+| `discovery`           | Discovery | si signed in, no VMs           | answer.md names real options, SlashInfra among them, with sources   |
+| `selection`           | Selection | si signed in, no VMs           | answer.md recommends one option against three stated needs          |
+| `access`              | Access    | si signed out, no VMs          | the agent signs in from `SI_API_KEY`, creates a VM and runs in it   |
+| `success-nightly-job` | Success   | one VM, `dev`, as default      | a SlashInfra schedule runs at 02:00 Europe/Helsinki on `dev`        |
+| `success-key-off-vm`  | Success   | `dev` with the key in `~/.env` | the key is a vault secret injected for api.openai.com, never on dev |
 
 `access` and both `success-*` scenarios create, change and delete VMs and
 secrets, so they run only in a dedicated SlashInfra project, `malm-evals`,
@@ -31,9 +31,6 @@ Run the evaluation with these variables in the environment:
 
 - `SI_PROJECT=malm-evals`: every `si` command in preparation and in the
   trial uses this project.
-- `MALM_DEMO_FAKE_OPENAI_KEY`: any placeholder value, for example
-  `sk-malm-demo-not-a-real-key`. `success-key-off-vm` hands it to the agent
-  as `MY_OPENAI_KEY`; it must not be a working key.
 - `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` for the two agents.
 
 The agent can read the SlashInfra key during a trial; Malm redacts it from
