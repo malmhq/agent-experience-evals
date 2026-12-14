@@ -2,7 +2,7 @@
 
 Draft. Not yet synchronized with a Malm server or run.
 
-Evaluates the `si` CLI 0.2.0 (`si-linux-x64`, checksum from
+Evaluates the `si` CLI 0.2.0 (`si-linux-arm64`, checksum from
 `https://downloads.slashinfra.com/cli/v0.2.0/checksums.txt`) across the
 product funnel, one task per phase in the user's own words:
 
