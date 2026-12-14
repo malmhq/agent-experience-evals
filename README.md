@@ -163,10 +163,21 @@ Requires Node.js 22+ and pnpm 11.21.0.
 ```sh
 pnpm install --frozen-lockfile
 pnpm check          # lint, format, typecheck, tests, report validation
-pnpm eval:validate  # validate every eval.json with the pinned Intermesh CLI
+pnpm eval:validate  # validate every eval.json with the pinned Malm or Intermesh CLI
 ```
 
-Run an evaluation (on an authorized machine, with credentials outside Git):
+Run a new Malm evaluation (on an authorized machine, with credentials outside
+Git). Pass every file the evaluation uses with `--input`, relative to
+`eval.json`:
+
+```sh
+pnpm exec malm eval setup --config malm/evaluations/<evaluation-name>/eval.json --input <file>
+pnpm exec malm eval execute --evaluation <evaluation-id> --dry-run
+pnpm exec malm eval execute --evaluation <evaluation-id>
+```
+
+Existing Intermesh evaluations under `.intermesh/evaluations/` keep their own
+workflow:
 
 ```sh
 pnpm exec inter --project-dir . eval setup <evaluation-name> --check-only
@@ -178,12 +189,13 @@ pnpm exec inter --project-dir . eval results <evaluation-name> --run <run-id> --
 CI validates every `eval.json` without credentials but never prepares or runs
 an evaluation; execution is always manual. The full authoring, review, and
 export workflow is in
-[CONTRIBUTING.md](CONTRIBUTING.md#contribute-an-executable-case).
+[CONTRIBUTING.md](CONTRIBUTING.md#contribute-a-new-evaluation-malm).
 
 ## Repository layout
 
 ```text
-.intermesh/evaluations/   Authored evaluations (eval.json, inputs, setup notes)
+malm/evaluations/         New Malm evaluations (eval.json, inputs, setup notes)
+.intermesh/evaluations/   Existing Intermesh evaluations
 reports/evaluations/      Published Intermesh bundles and catalog.json
 reports/comparisons/      Derived cross-run comparisons
 src/                      Report bundle and catalog schemas/validation

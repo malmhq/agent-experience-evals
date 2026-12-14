@@ -16,7 +16,7 @@ rules are in [AGENTS.md](AGENTS.md); this guide walks through them.
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
 | Suggest a product to evaluate             | Open the [evaluation request form](https://github.com/themalmicompany/agent-experience-evals/issues/new?template=evaluation.yml) |
 | Flag a wrong or outdated published result | Open a [result problem report](https://github.com/themalmicompany/agent-experience-evals/issues/new?template=result-problem.yml) |
-| Contribute a runnable evaluation          | Follow [Contribute an executable case](#contribute-an-executable-case)                                                           |
+| Contribute a runnable evaluation          | Follow [Contribute a new evaluation](#contribute-a-new-evaluation-malm)                                                          |
 | Improve tooling, validation, or docs      | Open a pull request; discuss significant methodology changes in an issue first                                                   |
 
 ### Requesting an evaluation
@@ -33,12 +33,13 @@ Install Node.js 22 or newer and pnpm 11.21.0.
 ```sh
 pnpm install --frozen-lockfile
 pnpm check          # lint, format:check, typecheck, test, reports:validate
-pnpm eval:validate  # every eval.json against the pinned Intermesh CLI
+pnpm eval:validate  # every eval.json against the pinned Intermesh and Malm CLIs
 ```
 
 `pnpm format` fixes formatting. `eval:validate` invokes the exact
-registry-published Intermesh CLI pinned in `package.json`; Intermesh owns the
-`eval.json` contract.
+registry-published CLIs pinned in `package.json`: Intermesh for the existing
+evaluations under `.intermesh/evaluations/`, and Malm for new evaluations under
+`malm/evaluations/`. Each CLI owns its own `eval.json` contract.
 
 ## Product identities
 
@@ -63,7 +64,42 @@ CLI package name.
 | `twenty`     | Twenty       | `twenty`     | Twenty       |
 | `unleash`    | Unleash      | `unleash`    | Unleash      |
 
-## Contribute an executable case
+## Contribute a new evaluation (Malm)
+
+New evaluations use the [Malm CLI](https://docs.malmhq.com) pinned in
+`package.json`. Run it as `pnpm exec malm`.
+
+1. **Author.** Create `malm/evaluations/<product>-<UTC timestamp>/eval.json`
+   using the [Malm eval.json reference](https://docs.malmhq.com/reference/eval-json).
+   Its JSON Schema ships in the package at
+   `node_modules/@malmhq/malm/skills/malm-eval-setup/references/eval-config.schema.json`.
+   Give it a human-readable `name` and no `evaluation_id`: Malm records the
+   server ID in `.malm/eval.lock.json` beside the configuration, which you
+   commit with it. The authoring rules in the Intermesh steps below (product
+   identity, exact pins, read-only by default, fast/small model) still apply.
+2. **Validate** with `pnpm eval:validate`. It runs Malm's local schema check
+   only; it never signs in or uploads.
+3. **Synchronize and run** (authorized machine only), following the
+   [Malm quickstart](https://docs.malmhq.com/getting-started):
+
+   ```sh
+   pnpm exec malm eval setup --config malm/evaluations/<name>/eval.json --input <file>
+   pnpm exec malm eval execute --evaluation <evaluation-id> --dry-run
+   pnpm exec malm eval execute --evaluation <evaluation-id>
+   ```
+
+   Setup uploads only the files you name. Repeat `--input` for every file the
+   evaluation uses, such as a `preparation.script` and anything it reads, with
+   paths relative to `eval.json`; leave it out when there are none. For many
+   files, pass `--input-manifest <file>` instead.
+
+Publishing Malm results under `reports/` is not set up yet; do not hand-build
+a bundle.
+
+## Existing Intermesh evaluations
+
+Do not author new evaluations in this format. These steps remain for the
+existing evaluations under `.intermesh/evaluations/` and their reports.
 
 1. **Author.** Create `.intermesh/evaluations/<product>-<UTC timestamp>/eval.json`
    using the
