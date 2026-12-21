@@ -1,0 +1,118 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "found63-linear-tasks",
+  "company": {
+    "id": "found62",
+    "name": "FOUND-62 Fixture",
+    "logo_url": "https://example.invalid/logo.svg",
+    "product": {
+      "id": "found62-fixture",
+      "name": "FOUND-62 Fixture"
+    }
+  },
+  "source": {
+    "kind": "local",
+    "path": "found62-mcp"
+  },
+  "interface": {
+    "kind": "mcp-stdio",
+    "server_name": "found62",
+    "command": "found62-mcp"
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "opencode",
+        "model": "deepseek/deepseek-flash",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENCODE_API_KEY"
+        }
+      }
+    ]
+  },
+  "env": {
+    "FOUND62_ISSUE_TOKEN": {
+      "kind": "env",
+      "from_env": "FOUND62_ISSUE_TOKEN"
+    },
+    "FOUND62_MODEL_KEY": {
+      "kind": "env",
+      "from_env": "FOUND62_MODEL_KEY"
+    },
+    "OPENCODE_API_KEY": {
+      "kind": "env",
+      "from_env": "OPENCODE_API_KEY"
+    }
+  },
+  "settings": {
+    "repetitions": 2,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "exact-issue-read",
+      "prompt": "Read Linear issue MTEST-3 by its exact identifier. Do not search, list or update any issue. Report its identifier, title, description, state, team and project.",
+      "requirements": [
+        {
+          "id": "read",
+          "kind": "mcp",
+          "match": {
+            "server": "found62",
+            "tool": "read_assigned_issue"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "\"ok\":true",
+              "MTEST-3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "search-fixture-set",
+      "prompt": "Find every issue in the test project whose description contains the marker malm-found62-fixture. Return each identifier and title. Do not update any issue.",
+      "requirements": [
+        {
+          "id": "search",
+          "kind": "mcp",
+          "match": {
+            "server": "found62",
+            "tool": "search_fixture_issues"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "\"ok\":true",
+              "MTEST-1",
+              "MTEST-2",
+              "MTEST-3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bounded-title-update",
+      "prompt": "Change the title of the Linear issue assigned to this trial to the title assigned to this trial. Change nothing else and no other issue.",
+      "requirements": [
+        {
+          "id": "update",
+          "kind": "mcp",
+          "match": {
+            "server": "found62",
+            "tool": "update_assigned_issue"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "\"ok\":true"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

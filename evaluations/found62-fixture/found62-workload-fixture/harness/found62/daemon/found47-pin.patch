@@ -1,0 +1,125 @@
+diff --git a/apps/api/src/evals/executions/controller/config.schema.ts b/apps/api/src/evals/executions/controller/config.schema.ts
+index 1b1f55fe..743c251e 100644
+--- a/apps/api/src/evals/executions/controller/config.schema.ts
++++ b/apps/api/src/evals/executions/controller/config.schema.ts
+@@ -53,6 +53,7 @@ export const executionControllerConfigSchema = z
+     CONTROLLER_CHILD_HOME: absolute,
+     CONTROLLER_REHEARSAL: z.enum(['0', '1']).default('0'),
+     CONTROLLER_REHEARSAL_INPUTS: absolute.optional(),
++    CONTROLLER_REHEARSAL_CONNECTION_ID: z.uuid().optional(),
+     CONTROLLER_NAMESPACE: z
+       .string()
+       .regex(/^malm-[a-z0-9-]{1,40}$/u)
+@@ -186,6 +187,13 @@ export const executionControllerConfigSchema = z
+           'Private model access requires its complete HTTPS origin and public trust certificate.',
+       });
+     }
++    if (config.CONTROLLER_REHEARSAL_CONNECTION_ID && config.CONTROLLER_REHEARSAL !== '1') {
++      context.addIssue({
++        code: 'custom',
++        path: ['CONTROLLER_REHEARSAL_CONNECTION_ID'],
++        message: 'The fixture Connection pin is only valid for the isolated rehearsal.',
++      });
++    }
+     const vaultAuth =
+       Boolean(config.INFISICAL_MACHINE_TOKEN) ||
+       Boolean(config.INFISICAL_CLIENT_ID && config.INFISICAL_CLIENT_SECRET);
+diff --git a/apps/api/src/evals/executions/controller/credentials.ts b/apps/api/src/evals/executions/controller/credentials.ts
+index e54b69a1..abfda32c 100644
+--- a/apps/api/src/evals/executions/controller/credentials.ts
++++ b/apps/api/src/evals/executions/controller/credentials.ts
+@@ -2,7 +2,13 @@ import { lookup } from 'node:dns/promises';
+ import { join } from 'node:path';
+ import { sql } from 'drizzle-orm';
+ import type { Database } from '@malm/database';
+-import { ApiError, canonicalJson, connectionRedactionValues, toJsonValue } from '@malm/contracts';
++import {
++  ApiError,
++  canonicalJson,
++  connectionRedactionValues,
++  connectionReferenceSchema,
++  toJsonValue,
++} from '@malm/contracts';
+ import { evalAgentCredentialEnv } from '@malm/evals';
+ import type { EvalConfig, ControllerScope, controllerActionClaimSchema } from '@malm/evals';
+ import type { z } from 'zod';
+@@ -20,12 +26,55 @@ import {
+   controllerTargetCredentialsSchema,
+ } from './credentials.schema.ts';
+ 
++/** The only fixture Connection destination permitted without the production vault. */
++export const rehearsalConnectionDestination = 'https://mcp.linear.app';
++
++type RehearsalConnectionRow = {
++  id: string;
++  version: number;
++  status: string;
++  auth: { type: string };
++  destinations: string[];
++};
++
++/**
++ * The isolated rehearsal has no production secret-binding vault. Permit exactly
++ * one pinned static fixture Connection at Linear's official origin and nothing
++ * else; every other rehearsal target credential keeps the original refusal.
++ */
++export const rehearsalConnectionPermitted = (
++  pinnedId: string | undefined,
++  configured: readonly (readonly [string, unknown])[],
++  rows: readonly RehearsalConnectionRow[],
++) => {
++  const entry = configured[0];
++  const row = rows[0];
++  if (!pinnedId || configured.length !== 1 || rows.length !== 1 || !entry || !row) {
++    return false;
++  }
++  const parsed = connectionReferenceSchema.safeParse(entry[1]);
++  if (!parsed.success || parsed.data.file !== undefined) {
++    return false;
++  }
++  const reference = parsed.data;
++  return (
++    reference.id === pinnedId &&
++    row.id === reference.id &&
++    row.version === reference.version &&
++    row.status === 'active' &&
++    row.auth.type === 'static' &&
++    row.destinations.length === 1 &&
++    row.destinations[0] === rehearsalConnectionDestination
++  );
++};
++
+ /** Resolve only approved target references; credentials and original redaction values stay private. */
+ export const controllerTargetCredentials = async (
+   config: Pick<
+     ExecutionControllerConfig,
+     | 'CONNECTION_KEYS_FILE'
+     | 'CONTROLLER_REHEARSAL'
++    | 'CONTROLLER_REHEARSAL_CONNECTION_ID'
+     | 'INFISICAL_ORIGIN'
+     | 'INFISICAL_CLIENT_ID'
+     | 'INFISICAL_CLIENT_SECRET'
+@@ -61,6 +110,13 @@ export const controllerTargetCredentials = async (
+           return readExecutionConnections(client, scope.org_id, evaluation);
+         })
+       : [];
++  if (
++    config.CONTROLLER_REHEARSAL === '1' &&
++    configured.length &&
++    !rehearsalConnectionPermitted(config.CONTROLLER_REHEARSAL_CONNECTION_ID, configured, rows)
++  ) {
++    throw new Error('Rehearsal target credentials require their separately approved fixture path.');
++  }
+   const existing = await optionalControllerFact(path, controllerTargetCredentialsSchema);
+   if (existing) {
+     if (
+@@ -80,9 +136,6 @@ export const controllerTargetCredentials = async (
+       return value && typeof value === 'object' && 'env' in value ? [value.env] : [];
+     }),
+   );
+-  if (config.CONTROLLER_REHEARSAL === '1' && configured.length) {
+-    throw new Error('Rehearsal target credentials require their separately approved fixture path.');
+-  }
+   const result = await pool.execute(
+     sql`SELECT secret_bindings FROM malm.organizations WHERE id=${scope.org_id}`,
+   );

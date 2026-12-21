@@ -1,0 +1,128 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "penpot-mcp-design-flows",
+  "company": {
+    "id": "penpot",
+    "name": "Penpot",
+    "logo_url": "https://github.com/penpot.png",
+    "product": {
+      "id": "penpot",
+      "name": "Penpot"
+    }
+  },
+  "interface": {
+    "kind": "mcp-http",
+    "server_name": "penpot",
+    "url": "http://host.docker.internal:4511/mcp"
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "claude",
+        "model": "claude-sonnet-5-5",
+        "auth": {
+          "kind": "claude-plan"
+        }
+      }
+    ]
+  },
+  "env": {
+    "ANTHROPIC_API_KEY": {
+      "kind": "env",
+      "from_env": "ANTHROPIC_API_KEY"
+    }
+  },
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "design-system",
+      "prompt": "I'm starting a habit-tracker product called Lumen. In my open Penpot file, add a new page called \"Design System\" and build a small design system on it: a colour palette (primary, neutral, success, error), a type scale, and reusable Button (primary, secondary, disabled) and Text Input (default, focus, error) components. Lay everything out clearly so I can review it. Save a short summary of what you built, and anything that was hard or confusing, to outputs/design-system.md.",
+      "requirements": [
+        {
+          "id": "canvas-code-executed",
+          "description": "At least one execute_code call returns a result (not an error such as a suspended-tab message; Penpot reports those as successful tool results). Establishes the agent could run code against the connected Penpot file; it does not establish that the design system exists or is correct.",
+          "kind": "mcp",
+          "match": {
+            "tool": "execute_code"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "\"result\""
+            ]
+          }
+        },
+        {
+          "id": "summary-artifact",
+          "kind": "file",
+          "path": "outputs/design-system.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "mobile-mockup",
+      "prompt": "In my open Penpot file, add a new page called \"Home Screen\" and mock up the Lumen habit tracker's mobile home screen at 390x844: a greeting header, a list of today's habits with checkboxes and streak counts, a weekly progress card, and a bottom tab bar. Keep colours and type consistent and use auto layout where it makes sense. Check what you made looks right. Describe the final layout, and anything that was hard or confusing, in outputs/home-screen.md.",
+      "requirements": [
+        {
+          "id": "canvas-code-executed",
+          "description": "At least one execute_code call returns a result (not an error such as a suspended-tab message; Penpot reports those as successful tool results). Establishes the agent could run code against the connected Penpot file; it does not establish that the screen exists or looks right.",
+          "kind": "mcp",
+          "match": {
+            "tool": "execute_code"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "\"result\""
+            ]
+          }
+        },
+        {
+          "id": "summary-artifact",
+          "kind": "file",
+          "path": "outputs/home-screen.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "rebrand-and-dark-variant",
+      "prompt": "In my open Penpot file, add a new page called \"Brand Refresh\". Create a simple card component with a title, body text and a primary button in blue (#2563EB). Then rebrand it: change the primary colour to purple (#7C3AED) so the card and its button update from one place, and add a dark-mode version of the card. Tell me how you did the colour change, and anything that was clumsy or confusing, in outputs/rebrand.md.",
+      "requirements": [
+        {
+          "id": "canvas-code-executed",
+          "description": "At least one execute_code call returns a result (not an error such as a suspended-tab message; Penpot reports those as successful tool results). Establishes the agent could run code against the connected Penpot file; it does not establish that the rebrand propagated.",
+          "kind": "mcp",
+          "match": {
+            "tool": "execute_code"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "\"result\""
+            ]
+          }
+        },
+        {
+          "id": "summary-artifact",
+          "kind": "file",
+          "path": "outputs/rebrand.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    }
+  ]
+}

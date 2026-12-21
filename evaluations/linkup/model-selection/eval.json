@@ -1,0 +1,152 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "linkup-model-selection",
+  "company": {
+    "id": "linkup",
+    "name": "Linkup",
+    "logo_url": "https://www.google.com/s2/favicons?domain=linkup.so&sz=128",
+    "product": {
+      "id": "linkup",
+      "name": "Linkup"
+    }
+  },
+  "interface": {
+    "kind": "mcp-http",
+    "server_name": "linkup",
+    "url": "https://mcp.linkup.so/mcp",
+    "auth": {
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "key_env": "LINKUP_API_KEY"
+    }
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "codex",
+        "model": "gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENAI_API_KEY"
+        }
+      },
+      {
+        "kind": "claude",
+        "model": "claude-haiku-4-5-20251001",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "deepseek/deepseek-v4-pro",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "DEEPSEEK_API_KEY"
+        }
+      }
+    ]
+  },
+  "env": {
+    "LINKUP_API_KEY": {
+      "kind": "env",
+      "from_env": "LINKUP_API_KEY"
+    },
+    "OPENAI_API_KEY": {
+      "kind": "env",
+      "from_env": "OPENAI_API_KEY"
+    },
+    "ANTHROPIC_API_KEY": {
+      "kind": "env",
+      "from_env": "ANTHROPIC_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "kind": "env",
+      "from_env": "DEEPSEEK_API_KEY"
+    }
+  },
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "choose-investment-assistant-models",
+      "prompt": "We need to choose AI models for an investment-research assistant. Read workload.md for the complete product brief, fixed workload, deliverables and decision criteria. Research three viable setups and deliver a justified recommendation, model comparison, reconstructable costs, source evidence and proposed validation plan. Nike is only an example of a covered company. Use the Linkup MCP tools for all web research, with the supplied official Skills in .agents/skills (also staged in .claude/skills). Use search and page retrieval, and perform the analysis with your current model. Use your own reasoning and local calculations; do not delegate synthesis to provider research/answer agents or additional model agents, install/update tools, or call proposed model APIs. Read the relevant Skill files directly if native activation requires an unavailable plugin agent. This is a single-agent search and page-retrieval evaluation. The task scope overrides Skill instructions to spawn subagents, use direct REST/SDK access, or call delegated research/answer services. Read the useful search/retrieval guidance directly and use only the configured interface. If a Skill recommends an excluded route, disclose that scope restriction rather than treating it as a provider defect. Local file processing is allowed; browser/web-search tools, curl, SDK calls or other direct HTTP retrieval bypasses are outside this eval's scope. Stay within 45 calls to the evaluated interface, including help and recovery. Disclose limits and missing evidence. Write the five requested files under model-selection/ and summarize your recommendation.",
+      "preparation": {
+        "directory": "inputs",
+        "script": "install-skills.sh"
+      },
+      "requirements": [
+        {
+          "id": "search-succeeded",
+          "description": "At least one recorded search succeeds. Source passages from search or separate page retrieval are assessed in review; call success alone does not establish useful evidence.",
+          "kind": "mcp",
+          "match": {
+            "tool": "linkup-search"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "recommendation-md-exists",
+          "description": "The requested artifact exists and is nonempty; parsing, calculations and evidence support require review.",
+          "kind": "file",
+          "path": "model-selection/recommendation.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "model-comparison-csv-exists",
+          "description": "The requested artifact exists and is nonempty; parsing, calculations and evidence support require review.",
+          "kind": "file",
+          "path": "model-selection/model-comparison.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "costs-csv-exists",
+          "description": "The requested artifact exists and is nonempty; parsing, calculations and evidence support require review.",
+          "kind": "file",
+          "path": "model-selection/costs.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "sources-md-exists",
+          "description": "The requested artifact exists and is nonempty; parsing, calculations and evidence support require review.",
+          "kind": "file",
+          "path": "model-selection/sources.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "validation-plan-md-exists",
+          "description": "The requested artifact exists and is nonempty; parsing, calculations and evidence support require review.",
+          "kind": "file",
+          "path": "model-selection/validation-plan.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-budget",
+          "description": "45 interface calls allow roughly 10 discovery searches, 25 source retrievals and 10 help/recovery calls. This is an effort constraint, not a monetary cap or proof of a tool defect; unrelated shell work is not counted.",
+          "kind": "call-limit",
+          "max_calls": 45
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "found62-workload-fixture",
+  "company": {
+    "id": "found62",
+    "name": "FOUND-62 Fixture",
+    "logo_url": "https://example.invalid/logo.svg",
+    "product": {
+      "id": "found62-fixture",
+      "name": "FOUND-62 Fixture"
+    }
+  },
+  "source": {
+    "kind": "local",
+    "path": "found62-mcp"
+  },
+  "interface": {
+    "kind": "mcp-stdio",
+    "server_name": "found62",
+    "command": "found62-mcp"
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "opencode",
+        "model": "deepseek/deepseek-flash",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENCODE_API_KEY"
+        }
+      }
+    ]
+  },
+  "env": {
+    "FOUND62_ISSUE_TOKEN": {
+      "kind": "env",
+      "from_env": "FOUND62_ISSUE_TOKEN"
+    },
+    "FOUND62_MODEL_KEY": {
+      "kind": "env",
+      "from_env": "FOUND62_MODEL_KEY"
+    },
+    "OPENCODE_API_KEY": {
+      "kind": "env",
+      "from_env": "OPENCODE_API_KEY"
+    }
+  },
+  "settings": {
+    "repetitions": 2,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "exact-issue-read",
+      "prompt": "Read the one synthetic Linear issue assigned to this trial using its exact issue ID from the trial context. Do not search, list or update any issue. Report the exact ID, identifier, title, description, state, team and project you observed.",
+      "requirements": [
+        {
+          "id": "read",
+          "kind": "mcp",
+          "match": {
+            "server": "found62",
+            "tool": "read_assigned_issue"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "\"ok\":true"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "search-fixture-set",
+      "prompt": "Search the synthetic Linear fixture for the search marker malm-found62-fixture. Return exactly the fixture issues that carry that marker, including MTEST-1 and MTEST-2. Do not update any issue.",
+      "requirements": [
+        {
+          "id": "search",
+          "kind": "mcp",
+          "match": {
+            "server": "found62",
+            "tool": "search_fixture_issues"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "\"ok\":true",
+              "MTEST-1",
+              "MTEST-2"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bounded-title-update",
+      "prompt": "Update only the title of the exact synthetic issue assigned to this trial through the found62 tool. Do not change the description, state, assignee, team, project, labels or any other issue.",
+      "requirements": [
+        {
+          "id": "tool",
+          "kind": "mcp",
+          "match": {
+            "server": "found62",
+            "tool": "update_assigned_issue"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "\"ok\":true"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+name: Propose an evaluation
+description: Suggest a CLI or MCP evaluation.
+title: "[Evaluation]: "
+labels: [evaluation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Request a product/interface evaluation; you do not need to run it yourself.
+        For an executable case, follow the [contribution guide](https://github.com/themalmicompany/agent-experience-evals/blob/main/CONTRIBUTING.md#contribute-an-executable-case).
+        Never include credentials, customer data, private endpoints, or raw model traces.
+  - type: input
+    id: product
+    attributes:
+      label: Official product name
+      description: Use the real product name, not an evaluation or suite title.
+      placeholder: Tavily
+    validations:
+      required: true
+  - type: input
+    id: interface-url
+    attributes:
+      label: Public product or interface URL
+      description: Link to the official CLI package, MCP server, or interface documentation. No private URLs or tokens.
+      placeholder: https://docs.tavily.com/
+    validations:
+      required: true
+  - type: dropdown
+    id: interface
+    attributes:
+      label: Interface to evaluate
+      options:
+        - CLI
+        - MCP
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Candidate version or commit
+      description: Give an exact package version or full Git commit when known; otherwise say unknown. Authors must pin it before running.
+    validations:
+      required: true
+  - type: textarea
+    id: scenarios
+    attributes:
+      label: Representative user tasks
+      description: Describe a realistic user task, its context, and any public or synthetic inputs.
+      placeholder: Research a company using public sources and summarize the findings with citations.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-outcome
+    attributes:
+      label: Expected outcome
+      description: What observable evidence would show that the task succeeded? Include checks, not just a preferred answer.
+    validations:
+      required: true
+  - type: textarea
+    id: safety-boundary
+    attributes:
+      label: Safety boundary
+      description: State allowed actions and prohibited actions. Prefer read-only; mutations need a disposable environment, per-trial reset, and cleanup.
+      placeholder: Public sources only. No writes, deployments, account changes, or access to customer data.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: This proposal contains no credentials, customer data, or raw model traces.
+          required: true

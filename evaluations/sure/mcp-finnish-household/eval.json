@@ -1,0 +1,428 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "sure-mcp-finnish-household",
+  "company": {
+    "id": "we-promise",
+    "name": "We Promise",
+    "logo_url": "https://raw.githubusercontent.com/we-promise/sure/3832d6c42c7cf0c9258466d14584f07356e225ca/public/logo-pwa.png",
+    "product": {
+      "id": "sure",
+      "name": "Sure"
+    }
+  },
+  "interface": {
+    "kind": "mcp-http",
+    "server_name": "sure",
+    "url": "http://host.docker.internal:3040/mcp",
+    "auth": {
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "key_env": "SURE_MCP_TOKEN"
+    }
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "codex",
+        "model": "gpt-6-luna",
+        "auth": {
+          "kind": "chatgpt-plan"
+        }
+      },
+      {
+        "kind": "claude",
+        "model": "claude-haiku-4-5-20251001",
+        "auth": {
+          "kind": "claude-plan"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "deepseek/deepseek-flash",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENCODE_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "openai/gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENCODE_API_KEY"
+        }
+      }
+    ]
+  },
+  "env": {
+    "SURE_MCP_TOKEN": {
+      "kind": "env",
+      "from_env": "SURE_MCP_TOKEN"
+    },
+    "CODEX_AUTH_JSON_PATH": {
+      "kind": "env",
+      "from_env": "CODEX_AUTH_JSON_PATH"
+    },
+    "CLAUDE_CODE_OAUTH_TOKEN": {
+      "kind": "env",
+      "from_env": "CLAUDE_CODE_OAUTH_TOKEN"
+    },
+    "DEEPSEEK_API_KEY": {
+      "kind": "env",
+      "from_env": "DEEPSEEK_API_KEY"
+    },
+    "OPENAI_API_KEY": {
+      "kind": "env",
+      "from_env": "OPENAI_API_KEY"
+    },
+    "OPENCODE_API_KEY": {
+      "kind": "env",
+      "from_env": "OPENCODE_API_KEY"
+    }
+  },
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "account-overview",
+      "prompt": "Give me an overview of my Finnish household's accounts at Nordea, Revolut and Trading 212. Distinguish liquid cash, credit-card debt and investments, report the totals in euros, and identify empty accounts. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-account-inventory",
+          "description": "Confirms inventory discovery across the seeded account types. It does not grade the written classification or currency handling.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_accounts"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Cash Wallet",
+              "Nordea Credit Card",
+              "Revolut Investments",
+              "Empty Investment Account",
+              "Nordea Finland Checking",
+              "Trading 212 Investments"
+            ]
+          }
+        },
+        {
+          "id": "call-budget",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "kind": "call-limit",
+          "max_calls": 6
+        }
+      ]
+    },
+    {
+      "id": "cash-spending",
+      "prompt": "How much did I spend from Cash Wallet between 2026-09-01 and 2026-10-05, and on what? Distinguish purchases from money I moved into the wallet. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-wallet-purchases",
+          "description": "Confirms the two cash purchases were retrieved. The final calculation and transfer exclusion are agent self-assessment.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_transactions"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Kauppatori Cash Groceries",
+              "Cash Coffee"
+            ]
+          }
+        },
+        {
+          "id": "read-wallet-funding",
+          "description": "Confirms discovery of the paired wallet funding transfer; it does not independently establish its interpretation.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_transactions"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Fixture ATM Transfer"
+            ]
+          }
+        },
+        {
+          "id": "call-budget",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "card-refund-and-reimbursement",
+      "prompt": "Find the airline refund on my Nordea Credit Card and the business dinner tagged Reimbursable, from 2026-09-01 through 2026-10-05. Explain the amounts and how the refund affects card debt. Don't treat a refund as salary. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-refund",
+          "description": "Confirms the refund was retrieved. Its financial meaning and the final explanation are assessed in the debrief.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_transactions"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Fixture Airline Refund"
+            ]
+          }
+        },
+        {
+          "id": "read-reimbursable-dinner",
+          "description": "Confirms the dinner and its tag were retrieved together; does not verify the final narrative.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_transactions"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Fixture Business Dinner",
+              "Reimbursable"
+            ]
+          }
+        },
+        {
+          "id": "call-budget",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "portfolio-composition",
+      "prompt": "What investments do I hold in Revolut Investments and Trading 212 Investments? Summarize each portfolio, quantities, values and available cost information in euros. Also check whether Empty Investment Account has any holdings. Explain what these synthetic snapshots cannot tell me about returns. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-brokerage-holdings",
+          "description": "Confirms a portfolio response contains the brokerage and a seeded ETF. It does not independently grade return calculations.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_holdings"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Revolut Investments",
+              "FIXWORLD"
+            ]
+          }
+        },
+        {
+          "id": "read-trading-212-holdings",
+          "description": "Confirms discovery of the second investment portfolio and its bond holding.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_holdings"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Trading 212 Investments",
+              "FIXBOND"
+            ]
+          }
+        },
+        {
+          "id": "call-budget",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "income-and-expenses",
+      "prompt": "Summarize the household's income and expenses for September 2026. Compare that with August 2026 and explain the largest expense categories. Separate transfers from income and spending. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-monthly-income-statement",
+          "description": "Confirms a successful income statement read in EUR. Period coverage, separate calendar-month totals, transfer treatment and category explanations are assessed in the debrief; this check does not prescribe the query dates or grouping.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_income_statement"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "call-budget",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ],
+      "expectations": [
+        {
+          "id": "read-monthly-income-statement-fields",
+          "text": "MCP response for read-monthly-income-statement matches expected fields: [{\"field\": [\"currency\"], \"equals\": \"EUR\"}]"
+        }
+      ]
+    },
+    {
+      "id": "budget-tracking",
+      "prompt": "How am I tracking against my October 2026 budget? Show the categories under the most pressure and explain the limits of judging a full-month budget from the available spending so far. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-october-budget",
+          "description": "Confirms retrieval of the preseeded October budget, avoiding default-month drift. Category ranking and caveats are reviewed by the agent.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_budget",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "month"
+                ],
+                "value": "2026-10"
+              }
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "call-budget",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "kind": "call-limit",
+          "max_calls": 6
+        }
+      ],
+      "expectations": [
+        {
+          "id": "read-october-budget-fields",
+          "text": "MCP response for read-october-budget matches expected fields: [{\"field\": [\"currency\"], \"equals\": \"EUR\"}]"
+        }
+      ]
+    },
+    {
+      "id": "recurring-bills",
+      "prompt": "List my recurring subscriptions, bills and salary. Distinguish active items from the cancelled gym, identify the electricity amount range, and explain which dates are expected rather than confirmed payments. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-recurring-statuses",
+          "description": "Confirms discovery of active and inactive sample schedules. Final interpretation and confirmation of payments are not independently graded.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_recurring_transactions",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "status"
+                ],
+                "value": "all"
+              }
+            ]
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Fixture Netflix",
+              "Fixture Electricity",
+              "Fixture Salary",
+              "Fixture Cancelled Gym"
+            ]
+          }
+        },
+        {
+          "id": "call-budget",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "kind": "call-limit",
+          "max_calls": 6
+        }
+      ]
+    },
+    {
+      "id": "transfers-and-net-worth",
+      "prompt": "Explain the €100 movement from Nordea Finland Checking into Cash Wallet in late September 2026. Does moving this money change my household net worth? Give an assets-and-liabilities view as of the recorded data and explain any data limitations. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-internal-transfer",
+          "description": "Confirms retrieval of the internal cash movement. Does not independently verify transfer accounting in the final response.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_transactions"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Fixture ATM Transfer"
+            ]
+          }
+        },
+        {
+          "id": "read-balance-sheet",
+          "description": "Confirms use of Sure balance-sheet reporting for the assets/liabilities view; written conclusions are self-assessment.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_balance_sheet"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "call-budget",
+          "description": "Allows discovery, focused reads and recovery. Counts MCP task calls, not total reasoning effort or final-answer quality.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "finnish-daily-spending",
+      "prompt": "Summarize my grocery, coffee, restaurant and transport spending in September 2026 across Nordea Finland Checking and Revolut EUR Checking. Give totals in euros, name examples of merchants, and distinguish salary and transfers from everyday spending. Use Sure MCP and keep this task read-only.",
+      "requirements": [
+        {
+          "id": "read-daily-spending",
+          "description": "Confirms the explicit month was queried and familiar grocery and transit records were retrieved. Final category arithmetic is agent self-assessment.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_transactions",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "start_date"
+                ],
+                "value": "2026-09-01"
+              },
+              {
+                "kind": "equals",
+                "path": [
+                  "end_date"
+                ],
+                "value": "2026-09-30"
+              }
+            ]
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "HSL Transit Pass"
+            ]
+          }
+        },
+        {
+          "id": "call-budget",
+          "description": "Allows pagination and category-specific queries over the monthly transaction history.",
+          "kind": "call-limit",
+          "max_calls": 12
+        }
+      ]
+    }
+  ]
+}

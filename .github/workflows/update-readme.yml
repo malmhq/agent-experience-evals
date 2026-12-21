@@ -1,0 +1,46 @@
+name: Update README products
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "evaluations/**"
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    runs-on: craci
+    steps:
+      - uses: actions/checkout@v7
+      - name: Regenerate product table from evaluations/
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          rows = []
+          for prod in sorted(p for p in Path("evaluations").iterdir() if p.is_dir()):
+              suites = sorted(s.name for s in prod.iterdir() if s.is_dir() and (s / "eval.json").exists())
+              if not suites:
+                  continue
+              links = ", ".join(f"[`{s}`](./evaluations/{prod.name}/{s}/eval.json)" for s in suites)
+              rows.append(f"| [`{prod.name}`](./evaluations/{prod.name}) | {links} |")
+
+          table = "| Product | Suites |\n| :--- | :--- |\n" + "\n".join(rows)
+          readme = Path("README.md")
+          updated = re.sub(
+              r"<!-- PRODUCTS:START -->.*?<!-- PRODUCTS:END -->",
+              f"<!-- PRODUCTS:START -->\n{table}\n<!-- PRODUCTS:END -->",
+              readme.read_text(),
+              flags=re.S,
+          )
+          readme.write_text(updated)
+          PY
+      - name: Commit updated README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet README.md || (git add README.md && git commit -m "docs: update evaluated products in README" && git push)

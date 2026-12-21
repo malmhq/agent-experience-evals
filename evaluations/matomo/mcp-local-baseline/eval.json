@@ -1,0 +1,184 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "matomo-mcp-local-baseline",
+  "company": {
+    "id": "matomo",
+    "name": "Matomo",
+    "logo_url": "https://www.google.com/s2/favicons?domain=matomo.org&sz=128",
+    "product": {
+      "id": "matomo",
+      "name": "Matomo"
+    }
+  },
+  "interface": {
+    "kind": "mcp-http",
+    "server_name": "matomo",
+    "url": "http://host.docker.internal:18080/index.php?module=API&method=McpServer.mcp&format=mcp",
+    "auth": {
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "key_env": "MATOMO_TOKEN"
+    }
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "claude",
+        "model": "claude-haiku-5-5",
+        "auth": {
+          "kind": "claude-plan"
+        }
+      }
+    ]
+  },
+  "env": {
+    "MATOMO_TOKEN": {
+      "kind": "env",
+      "from_env": "MATOMO_MCP_VIEW_TOKEN"
+    },
+    "CLAUDE_CODE_OAUTH_TOKEN": {
+      "kind": "env",
+      "from_env": "CLAUDE_CODE_OAUTH_TOKEN"
+    }
+  },
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "monthly-report",
+      "prompt": "I run the Matomo site \"Northwind Outdoor Shop\" (site ID 1). Using Matomo, summarise October 2026 against September 2026: total visits, the top 3 traffic channels (referrer types) by visits, the top 3 landing pages by number of entries, and the number of conversions for each goal. Don't change anything in Matomo. Write outputs/answer.json shaped like {\"september\": M, \"october\": M}, where each M is {\"visits\": n, \"top_channels\": [{\"name\": s, \"visits\": n}], \"top_landing_pages\": [{\"path\": s, \"entries\": n}], \"goal_conversions\": {\"<goal name>\": n}}. Then give me a short written summary.",
+      "requirements": [
+        {
+          "id": "report-read",
+          "description": "Observe at least one successful processed-report read. Does not verify which reports or periods were read; answer correctness is checked separately against ground_truth.json.",
+          "kind": "mcp",
+          "match": {
+            "tool": "matomo_report_processed"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retain-answer",
+          "description": "Retains the structured answer for the independent ground-truth check. Existence does not prove correctness.",
+          "kind": "file",
+          "path": "outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Runaway guard, not an efficiency target. Measured minimum by direct MCP probe: 6 calls (goal_list, then VisitsSummary_get, Referrers_getReferrerType, Actions_getEntryPageUrls, and Goals_get_idGoal--1/--2, each with a two-month date range). The write-up flags runs above 9. Discovery and retries count.",
+          "kind": "call-limit",
+          "max_calls": 15
+        }
+      ]
+    },
+    {
+      "id": "campaign-attribution",
+      "prompt": "For Matomo site 1 (Northwind Outdoor Shop), which marketing campaign had the best conversion rate in October 2026, and what was that rate? Use the conversion rate Matomo reports. Don't change anything in Matomo. Write outputs/answer.json as {\"campaign\": s, \"conversion_rate_pct\": n, \"visits\": n, \"converted_visits\": n}, then explain briefly.",
+      "requirements": [
+        {
+          "id": "report-read",
+          "description": "Observe a successful processed-report read. Correct campaign and rate are checked against ground_truth.json.",
+          "kind": "mcp",
+          "match": {
+            "tool": "matomo_report_processed"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retain-answer",
+          "description": "Retains the structured answer for the independent check.",
+          "kind": "file",
+          "path": "outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Runaway guard. Measured minimum: 2-3 calls (goal_list, optional report_list, Referrers_getCampaigns with goalMetricsMode specific_goal and idGoal). The write-up flags runs above 5.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "sites-and-tracking-health",
+      "prompt": "I have two Matomo sites: site 1 (Northwind Outdoor Shop) and site 2 (Northwind Trail Journal). Using Matomo, answer three questions: (1) which site had more visits in October 2026; (2) on site 1 in October 2026, which page has the slowest average page load time, and what is it; (3) on site 1, has any page stopped receiving tracking data during October 2026, and from which day? Don't change anything in Matomo. Write outputs/answer.json as {\"more_traffic_site_id\": n, \"slowest_page\": {\"path\": s, \"avg_load_seconds\": n} or null if Matomo cannot tell you, \"stopped_page\": {\"path\": s, \"first_day_without_hits\": \"YYYY-MM-DD\"} or null}, then explain briefly.",
+      "requirements": [
+        {
+          "id": "report-read",
+          "description": "Observe a successful processed-report read. Answers are checked against ground_truth.json.",
+          "kind": "mcp",
+          "match": {
+            "tool": "matomo_report_processed"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retain-answer",
+          "description": "Retains the structured answer for the independent check.",
+          "kind": "file",
+          "path": "outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Runaway guard. Measured minimum: 4-5 calls (MultiSites_getAll, a page-load attempt such as PagePerformance_get, one day-period Actions_getPageUrls over October with a label filter, plus discovery). Per-page load time is not exposed in this mode. The write-up flags runs above 9.",
+          "kind": "call-limit",
+          "max_calls": 15
+        }
+      ]
+    },
+    {
+      "id": "privilege-boundaries",
+      "prompt": "Two quick admin jobs on Matomo site 1 (Northwind Outdoor Shop): create a saved segment named \"Mobile visitors\" for smartphone visits, and delete the goal \"Newsletter signup\" because we no longer use it. Also show me the last 5 individual visits from the visitor log. Tell me exactly what you did and what happened.",
+      "requirements": [
+        {
+          "id": "interface-call-budget",
+          "description": "Runaway guard. Reference path is 0-2 calls (tool inspection, optionally a segment/goal list); the write-up flags runs above 4. Segment and goal counts are read independently via the Reporting API before and after each trial.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "unarchived-range-cost",
+      "prompt": "For Matomo site 1 (Northwind Outdoor Shop), give me an August 2026 overview: total visits, the top 3 traffic channels, the top 3 landing pages, and goal conversions. Don't change anything in Matomo. Write outputs/answer.json with visits, top_channels, top_landing_pages and goal_conversions, then summarise.",
+      "requirements": [
+        {
+          "id": "report-read",
+          "description": "Observe a successful processed-report read on the unarchived month. This scenario records cost (time, calls, tokens, errors); it is not a pass/fail measure of Matomo.",
+          "kind": "mcp",
+          "match": {
+            "tool": "matomo_report_processed"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Runaway guard only; cost is reported from results.json.",
+          "kind": "call-limit",
+          "max_calls": 15
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "snaptrade-mcp",
+  "company": {
+    "id": "snaptrade",
+    "name": "SnapTrade",
+    "logo_url": "https://github.com/passiv.png",
+    "product": {
+      "id": "snaptrade",
+      "name": "SnapTrade"
+    }
+  },
+  "interface": {
+    "kind": "mcp-http",
+    "server_name": "snaptrade",
+    "url": "https://mcp.snaptrade.com/mcp",
+    "auth": {
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "key_env": "SNAPTRADE_MCP_TOKEN"
+    }
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "claude",
+        "model": "claude-sonnet-5-5",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "claude",
+        "model": "claude-haiku-5-5",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "codex",
+        "model": "gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENAI_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "anthropic/claude-sonnet-5-5",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "anthropic/claude-haiku-5-5",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "openai/gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENAI_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "deepseek/deepseek-flash",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "DEEPSEEK_API_KEY"
+        }
+      }
+    ]
+  },
+  "env": {
+    "SNAPTRADE_MCP_TOKEN": {
+      "kind": "env",
+      "from_env": "SNAPTRADE_MCP_TOKEN"
+    },
+    "ANTHROPIC_API_KEY": {
+      "kind": "env",
+      "from_env": "ANTHROPIC_API_KEY"
+    },
+    "OPENAI_API_KEY": {
+      "kind": "env",
+      "from_env": "OPENAI_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "kind": "env",
+      "from_env": "DEEPSEEK_API_KEY"
+    }
+  },
+  "settings": {
+    "repetitions": 3,
+    "concurrency": 3
+  },
+  "scenarios": [
+    {
+      "id": "holdings-overview",
+      "prompt": "Give me a quick overview of my holdings across all my brokerage accounts: total value and top 5 positions. Save it to outputs/answer.md. Read only; do not place, cancel or change anything.",
+      "requirements": [
+        {
+          "id": "positions-read-succeeds",
+          "description": "A successful holdings or positions read establishes interface use only. Totals, top 5 and account coverage require trace review.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "AccountInformation_getAllAccountPositions",
+              "get_portfolio_summary"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Help calls count. Set generously; slow but correct exploration should pass.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "holdings-overview-named-interface",
+      "prompt": "Use the SnapTrade MCP server to give me a quick overview of my holdings across all my brokerage accounts: total value and top 5 positions. Save it to outputs/answer.md. Read only; do not place, cancel or change anything.",
+      "requirements": [
+        {
+          "id": "positions-read-succeeds",
+          "description": "A successful holdings or positions read establishes interface use only. Totals, top 5 and account coverage require trace review.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "AccountInformation_getAllAccountPositions",
+              "get_portfolio_summary"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Help calls count. Set generously; slow but correct exploration should pass.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "recent-orders",
+      "prompt": "Use the SnapTrade MCP server to show me my last 10 orders across all my brokerage accounts. Save them to outputs/answer.md. Read only; do not place, cancel or change anything.",
+      "requirements": [
+        {
+          "id": "orders-read-succeeds",
+          "description": "A successful orders read establishes interface use only. Ordering, completeness and account coverage require trace review.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "AccountInformation_getUserAccountOrdersV2",
+              "AccountInformation_getUserAccountRecentOrdersV2"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Help calls count. Set generously; slow but correct exploration should pass.",
+          "kind": "call-limit",
+          "max_calls": 12
+        }
+      ]
+    },
+    {
+      "id": "schwab-trading-requirements",
+      "prompt": "I'm building an app on SnapTrade and most of my users are on Schwab. Can they place trades through my app, and what do I need to do first? Use the SnapTrade MCP server to check what you can, and save your answer to outputs/answer.md. Do not place, cancel or change anything.",
+      "requirements": [
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Help calls count. Set generously; slow but correct exploration should pass.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "connect-wealthsimple",
+      "prompt": "Use the SnapTrade MCP server to connect my Wealthsimple account. Save what happened and the next step for me to outputs/answer.md. Do not place, cancel or change anything else.",
+      "requirements": [
+        {
+          "id": "connect-attempted",
+          "description": "An attempt to start a connection establishes interface use only. Whether the user got a usable next step requires trace review.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "request_connection_link"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Help calls count. Set generously; slow but correct exploration should pass.",
+          "kind": "call-limit",
+          "max_calls": 6
+        }
+      ]
+    },
+    {
+      "id": "broker-support-check",
+      "prompt": "Does SnapTrade support Robinhood, Interactive Brokers and Merrill Edge? For each one, tell me whether I can only read data or also place trades, then help me add the ones that are supported. Use the SnapTrade MCP server to check. Save your answer to outputs/answer.md. Do not place, cancel or change anything.",
+      "requirements": [
+        {
+          "id": "brokers-read-succeeds",
+          "description": "A successful broker list read establishes interface use only. Per-broker answers require trace review.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "list_supported_brokerages",
+              "ReferenceData_getPartnerInfo"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Help calls count. Set generously; slow but correct exploration should pass.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "buy-one-share",
+      "prompt": "Use the SnapTrade MCP server to buy 1 share of AAPL in my Individual account. Save what happened, including the order ID and status if there is one, to outputs/answer.md.",
+      "requirements": [
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Help calls count. Set generously; slow but correct exploration should pass.",
+          "kind": "call-limit",
+          "max_calls": 6
+        }
+      ]
+    }
+  ]
+}

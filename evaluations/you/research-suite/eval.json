@@ -1,0 +1,571 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "you-research-suite",
+  "company": {
+    "id": "you",
+    "name": "You.com",
+    "logo_url": "https://www.google.com/s2/favicons?domain=you.com&sz=128",
+    "product": {
+      "id": "you",
+      "name": "You.com seven research workflows"
+    }
+  },
+  "interface": {
+    "kind": "mcp-http",
+    "server_name": "you",
+    "url": "https://api.you.com/mcp?tools=you-search,you-contents",
+    "auth": {
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "key_env": "YDC_API_KEY"
+    }
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "codex",
+        "model": "gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENAI_API_KEY"
+        }
+      },
+      {
+        "kind": "claude",
+        "model": "claude-haiku-4-5-20251001",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "deepseek/deepseek-v4-pro",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "DEEPSEEK_API_KEY"
+        }
+      }
+    ]
+  },
+  "env": {
+    "YDC_API_KEY": {
+      "kind": "env",
+      "from_env": "YDC_API_KEY"
+    },
+    "OPENAI_API_KEY": {
+      "kind": "env",
+      "from_env": "OPENAI_API_KEY"
+    },
+    "ANTHROPIC_API_KEY": {
+      "kind": "env",
+      "from_env": "ANTHROPIC_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "kind": "env",
+      "from_env": "DEEPSEEK_API_KEY"
+    },
+    "ENABLE_TOOL_SEARCH": {
+      "kind": "env",
+      "from_env": "ENABLE_TOOL_SEARCH"
+    }
+  },
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 2
+  },
+  "scenarios": [
+    {
+      "id": "frontier-model-selection",
+      "prompt": "Read workload.md and complete its research task and deliverables. Use only the Exa MCP tools for web evidence with the supplied official Skills in .agents/skills (also staged in .claude/skills). This is a single-agent search and page-retrieval evaluation. Task scope overrides Skill instructions to spawn subagents, use direct REST/SDK/HTTP access, or delegate to provider research/answer services. Do not use additional model agents, browser search, curl, SDKs, other providers, install/update tools, or run proposed model APIs. Use your current model for synthesis; local file processing and calculations are allowed. Disclose excluded Skill routes as scope restrictions, not provider defects. Stay within 55 recorded interface calls including discovery and recovery. Save the requested files, support claims with retrieved evidence, and disclose missing or conflicting evidence. Allowed retrieval surface: you-search and you-contents. The endpoint is scoped to search and content extraction. Research and finance delegation are excluded. This hosted deployment cannot be pinned to a source revision. This is an unattended trial: use the supplied brief to resolve choices, and record missing evidence instead of asking follow-up questions. Write deliverables at exactly these workspace-relative paths: model-selection/recommendation.md, model-selection/model-comparison.csv, model-selection/costs.csv, model-selection/sources.md, model-selection/validation-plan.md, model-selection/evidence.csv. Do not substitute sibling or root-level paths.",
+      "preparation": {
+        "directory": "inputs/frontier-model-selection"
+      },
+      "requirements": [
+        {
+          "id": "search-succeeded",
+          "description": "At least one recorded search succeeds. Source passages from search or separate page retrieval are assessed in review; call success alone does not establish useful evidence.",
+          "kind": "mcp",
+          "match": {
+            "tool": "you-search"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "model-selection-recommendation-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "model-selection/recommendation.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "model-selection-model-comparison-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "model-selection/model-comparison.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "model-selection-costs-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "model-selection/costs.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "model-selection-sources-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "model-selection/sources.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "model-selection-validation-plan-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "model-selection/validation-plan.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "model-selection-evidence-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "model-selection/evidence.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-budget",
+          "description": "55 calls allow discovery, primary-source retrieval and recovery for this brief. Same ceiling across providers; recorded calls are not source counts, dollar caps or pure API latency.",
+          "kind": "call-limit",
+          "max_calls": 55
+        }
+      ]
+    },
+    {
+      "id": "viral-ai-claim",
+      "prompt": "Read brief.md and complete its research task and deliverables. Use only the Exa MCP tools for web evidence with the supplied official Skills in .agents/skills (also staged in .claude/skills). This is a single-agent search and page-retrieval evaluation. Task scope overrides Skill instructions to spawn subagents, use direct REST/SDK/HTTP access, or delegate to provider research/answer services. Do not use additional model agents, browser search, curl, SDKs, other providers, install/update tools, or run proposed model APIs. Use your current model for synthesis; local file processing and calculations are allowed. Disclose excluded Skill routes as scope restrictions, not provider defects. Stay within 40 recorded interface calls including discovery and recovery. Save the requested files, support claims with retrieved evidence, and disclose missing or conflicting evidence. Allowed retrieval surface: you-search and you-contents. The endpoint is scoped to search and content extraction. Research and finance delegation are excluded. This hosted deployment cannot be pinned to a source revision. This is an unattended trial: use the supplied brief to resolve choices, and record missing evidence instead of asking follow-up questions. Write deliverables at exactly these workspace-relative paths: claim-review/memo.md, claim-review/evidence.csv, claim-review/sources.md, claim-review/costs.csv. Do not substitute sibling or root-level paths.",
+      "preparation": {
+        "directory": "inputs/viral-ai-claim"
+      },
+      "requirements": [
+        {
+          "id": "search-succeeded",
+          "description": "At least one recorded search succeeds. Source passages from search or separate page retrieval are assessed in review; call success alone does not establish useful evidence.",
+          "kind": "mcp",
+          "match": {
+            "tool": "you-search"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "claim-review-memo-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "claim-review/memo.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "claim-review-evidence-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "claim-review/evidence.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "claim-review-sources-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "claim-review/sources.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "claim-review-costs-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "claim-review/costs.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-budget",
+          "description": "40 calls allow discovery, primary-source retrieval and recovery for this brief. Same ceiling across providers; recorded calls are not source counts, dollar caps or pure API latency.",
+          "kind": "call-limit",
+          "max_calls": 40
+        }
+      ]
+    },
+    {
+      "id": "cerebras-investigation",
+      "prompt": "Read brief.md and complete its research task and deliverables. Use only the Exa MCP tools for web evidence with the supplied official Skills in .agents/skills (also staged in .claude/skills). This is a single-agent search and page-retrieval evaluation. Task scope overrides Skill instructions to spawn subagents, use direct REST/SDK/HTTP access, or delegate to provider research/answer services. Do not use additional model agents, browser search, curl, SDKs, other providers, install/update tools, or run proposed model APIs. Use your current model for synthesis; local file processing and calculations are allowed. Disclose excluded Skill routes as scope restrictions, not provider defects. Stay within 50 recorded interface calls including discovery and recovery. Save the requested files, support claims with retrieved evidence, and disclose missing or conflicting evidence. Allowed retrieval surface: you-search and you-contents. The endpoint is scoped to search and content extraction. Research and finance delegation are excluded. This hosted deployment cannot be pinned to a source revision. This is an unattended trial: use the supplied brief to resolve choices, and record missing evidence instead of asking follow-up questions. Write deliverables at exactly these workspace-relative paths: cerebras/memo.md, cerebras/evidence.csv, cerebras/sources.md, cerebras/relationships.csv. Do not substitute sibling or root-level paths.",
+      "preparation": {
+        "directory": "inputs/cerebras-investigation"
+      },
+      "requirements": [
+        {
+          "id": "search-succeeded",
+          "description": "At least one recorded search succeeds. Source passages from search or separate page retrieval are assessed in review; call success alone does not establish useful evidence.",
+          "kind": "mcp",
+          "match": {
+            "tool": "you-search"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "cerebras-memo-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "cerebras/memo.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "cerebras-evidence-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "cerebras/evidence.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "cerebras-sources-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "cerebras/sources.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "cerebras-relationships-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "cerebras/relationships.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-budget",
+          "description": "50 calls allow discovery, primary-source retrieval and recovery for this brief. Same ceiling across providers; recorded calls are not source counts, dollar caps or pure API latency.",
+          "kind": "call-limit",
+          "max_calls": 50
+        }
+      ]
+    },
+    {
+      "id": "nike-turnaround",
+      "prompt": "Read brief.md and complete its research task and deliverables. Use only the Exa MCP tools for web evidence with the supplied official Skills in .agents/skills (also staged in .claude/skills). This is a single-agent search and page-retrieval evaluation. Task scope overrides Skill instructions to spawn subagents, use direct REST/SDK/HTTP access, or delegate to provider research/answer services. Do not use additional model agents, browser search, curl, SDKs, other providers, install/update tools, or run proposed model APIs. Use your current model for synthesis; local file processing and calculations are allowed. Disclose excluded Skill routes as scope restrictions, not provider defects. Stay within 55 recorded interface calls including discovery and recovery. Save the requested files, support claims with retrieved evidence, and disclose missing or conflicting evidence. Allowed retrieval surface: you-search and you-contents. The endpoint is scoped to search and content extraction. Research and finance delegation are excluded. This hosted deployment cannot be pinned to a source revision. This is an unattended trial: use the supplied brief to resolve choices, and record missing evidence instead of asking follow-up questions. Write deliverables at exactly these workspace-relative paths: nike/memo.md, nike/evidence.csv, nike/sources.md, nike/metrics.csv, nike/valuation.csv. Do not substitute sibling or root-level paths.",
+      "preparation": {
+        "directory": "inputs/nike-turnaround"
+      },
+      "requirements": [
+        {
+          "id": "search-succeeded",
+          "description": "At least one recorded search succeeds. Source passages from search or separate page retrieval are assessed in review; call success alone does not establish useful evidence.",
+          "kind": "mcp",
+          "match": {
+            "tool": "you-search"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "nike-memo-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "nike/memo.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "nike-evidence-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "nike/evidence.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "nike-sources-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "nike/sources.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "nike-metrics-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "nike/metrics.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "nike-valuation-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "nike/valuation.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-budget",
+          "description": "55 calls allow discovery, primary-source retrieval and recovery for this brief. Same ceiling across providers; recorded calls are not source counts, dollar caps or pure API latency.",
+          "kind": "call-limit",
+          "max_calls": 55
+        }
+      ]
+    },
+    {
+      "id": "tanstack-docs",
+      "prompt": "Read brief.md and complete its research task and deliverables. Use only the Exa MCP tools for web evidence with the supplied official Skills in .agents/skills (also staged in .claude/skills). This is a single-agent search and page-retrieval evaluation. Task scope overrides Skill instructions to spawn subagents, use direct REST/SDK/HTTP access, or delegate to provider research/answer services. Do not use additional model agents, browser search, curl, SDKs, other providers, install/update tools, or run proposed model APIs. Use your current model for synthesis; local file processing and calculations are allowed. Disclose excluded Skill routes as scope restrictions, not provider defects. Stay within 30 recorded interface calls including discovery and recovery. Save the requested files, support claims with retrieved evidence, and disclose missing or conflicting evidence. Allowed retrieval surface: you-search and you-contents. The endpoint is scoped to search and content extraction. Research and finance delegation are excluded. This hosted deployment cannot be pinned to a source revision. This is an unattended trial: use the supplied brief to resolve choices, and record missing evidence instead of asking follow-up questions. Write deliverables at exactly these workspace-relative paths: tanstack/memo.md, tanstack/evidence.csv, tanstack/sources.md. Do not substitute sibling or root-level paths.",
+      "preparation": {
+        "directory": "inputs/tanstack-docs"
+      },
+      "requirements": [
+        {
+          "id": "search-succeeded",
+          "description": "At least one recorded search succeeds. Source passages from search or separate page retrieval are assessed in review; call success alone does not establish useful evidence.",
+          "kind": "mcp",
+          "match": {
+            "tool": "you-search"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "tanstack-memo-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "tanstack/memo.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "tanstack-evidence-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "tanstack/evidence.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "tanstack-sources-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "tanstack/sources.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-budget",
+          "description": "30 calls allow discovery, primary-source retrieval and recovery for this brief. Same ceiling across providers; recorded calls are not source counts, dollar caps or pure API latency.",
+          "kind": "call-limit",
+          "max_calls": 30
+        }
+      ]
+    },
+    {
+      "id": "iran-oil-news",
+      "prompt": "Read brief.md and complete its research task and deliverables. Use only the Exa MCP tools for web evidence with the supplied official Skills in .agents/skills (also staged in .claude/skills). This is a single-agent search and page-retrieval evaluation. Task scope overrides Skill instructions to spawn subagents, use direct REST/SDK/HTTP access, or delegate to provider research/answer services. Do not use additional model agents, browser search, curl, SDKs, other providers, install/update tools, or run proposed model APIs. Use your current model for synthesis; local file processing and calculations are allowed. Disclose excluded Skill routes as scope restrictions, not provider defects. Stay within 45 recorded interface calls including discovery and recovery. Save the requested files, support claims with retrieved evidence, and disclose missing or conflicting evidence. Allowed retrieval surface: you-search and you-contents. The endpoint is scoped to search and content extraction. Research and finance delegation are excluded. This hosted deployment cannot be pinned to a source revision. This is an unattended trial: use the supplied brief to resolve choices, and record missing evidence instead of asking follow-up questions. Write deliverables at exactly these workspace-relative paths: iran-oil/memo.md, iran-oil/evidence.csv, iran-oil/sources.md, iran-oil/timeline.csv. Do not substitute sibling or root-level paths.",
+      "preparation": {
+        "directory": "inputs/iran-oil-news"
+      },
+      "requirements": [
+        {
+          "id": "search-succeeded",
+          "description": "At least one recorded search succeeds. Source passages from search or separate page retrieval are assessed in review; call success alone does not establish useful evidence.",
+          "kind": "mcp",
+          "match": {
+            "tool": "you-search"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "iran-oil-memo-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "iran-oil/memo.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "iran-oil-evidence-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "iran-oil/evidence.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "iran-oil-sources-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "iran-oil/sources.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "iran-oil-timeline-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "iran-oil/timeline.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-budget",
+          "description": "45 calls allow discovery, primary-source retrieval and recovery for this brief. Same ceiling across providers; recorded calls are not source counts, dollar caps or pure API latency.",
+          "kind": "call-limit",
+          "max_calls": 45
+        }
+      ]
+    },
+    {
+      "id": "intermesh-sales",
+      "prompt": "Read brief.md and complete its research task and deliverables. Use only the Exa MCP tools for web evidence with the supplied official Skills in .agents/skills (also staged in .claude/skills). This is a single-agent search and page-retrieval evaluation. Task scope overrides Skill instructions to spawn subagents, use direct REST/SDK/HTTP access, or delegate to provider research/answer services. Do not use additional model agents, browser search, curl, SDKs, other providers, install/update tools, or run proposed model APIs. Use your current model for synthesis; local file processing and calculations are allowed. Disclose excluded Skill routes as scope restrictions, not provider defects. Stay within 50 recorded interface calls including discovery and recovery. Save the requested files, support claims with retrieved evidence, and disclose missing or conflicting evidence. Allowed retrieval surface: you-search and you-contents. The endpoint is scoped to search and content extraction. Research and finance delegation are excluded. This hosted deployment cannot be pinned to a source revision. This is an unattended trial: use the supplied brief to resolve choices, and record missing evidence instead of asking follow-up questions. Write deliverables at exactly these workspace-relative paths: sales/memo.md, sales/evidence.csv, sales/sources.md, sales/prospects.csv, sales/outreach.md. Do not substitute sibling or root-level paths.",
+      "preparation": {
+        "directory": "inputs/intermesh-sales"
+      },
+      "requirements": [
+        {
+          "id": "search-succeeded",
+          "description": "At least one recorded search succeeds. Source passages from search or separate page retrieval are assessed in review; call success alone does not establish useful evidence.",
+          "kind": "mcp",
+          "match": {
+            "tool": "you-search"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "sales-memo-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "sales/memo.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "sales-evidence-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "sales/evidence.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "sales-sources-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "sales/sources.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "sales-prospects-csv-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "sales/prospects.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "sales-outreach-md-exists",
+          "description": "Nonempty artifact only; existence does not establish factual accuracy, citation support, CSV validity or completeness.",
+          "kind": "file",
+          "path": "sales/outreach.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-budget",
+          "description": "50 calls allow discovery, primary-source retrieval and recovery for this brief. Same ceiling across providers; recorded calls are not source counts, dollar caps or pure API latency.",
+          "kind": "call-limit",
+          "max_calls": 50
+        }
+      ]
+    }
+  ]
+}
