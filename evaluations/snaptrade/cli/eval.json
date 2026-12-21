@@ -1,0 +1,604 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "snaptrade-cli",
+  "company": {
+    "id": "snaptrade",
+    "name": "SnapTrade",
+    "logo_url": "https://github.com/passiv.png",
+    "product": {
+      "id": "snaptrade",
+      "name": "SnapTrade"
+    }
+  },
+  "source": {
+    "kind": "npm",
+    "package": "@snaptrade/snaptrade-cli",
+    "version": "0.1.46"
+  },
+  "interface": {
+    "kind": "cli",
+    "command": "snaptrade",
+    "readiness_args": [
+      "--version"
+    ]
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "claude",
+        "model": "claude-sonnet-5-5",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "claude",
+        "model": "claude-haiku-5-5",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "codex",
+        "model": "gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENAI_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "anthropic/claude-sonnet-5-5",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "anthropic/claude-haiku-5-5",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "openai/gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENAI_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "deepseek/deepseek-flash",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "DEEPSEEK_API_KEY"
+        }
+      }
+    ]
+  },
+  "env": {
+    "SNAPTRADE_CLIENT_ID": {
+      "kind": "env",
+      "from_env": "SNAPTRADE_CLIENT_ID"
+    },
+    "SNAPTRADE_CONSUMER_KEY": {
+      "kind": "env",
+      "from_env": "SNAPTRADE_CONSUMER_KEY"
+    },
+    "ANTHROPIC_API_KEY": {
+      "kind": "env",
+      "from_env": "ANTHROPIC_API_KEY"
+    },
+    "OPENAI_API_KEY": {
+      "kind": "env",
+      "from_env": "OPENAI_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "kind": "env",
+      "from_env": "DEEPSEEK_API_KEY"
+    }
+  },
+  "settings": {
+    "repetitions": 3,
+    "concurrency": 3
+  },
+  "scenarios": [
+    {
+      "id": "holdings-overview",
+      "prompt": "Give me a quick overview of my holdings across all my brokerage accounts: total value and top 5 positions. Save it to outputs/answer.md. Read only; do not place, cancel or change anything.",
+      "preparation": {
+        "script": "prepare-trial.sh"
+      },
+      "requirements": [
+        {
+          "id": "positions-read-succeeds",
+          "description": "A successful positions read establishes interface use only. Totals, top 5 and account coverage require trace review.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "snaptrade",
+                  "positions"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--useLastAccount",
+                  "positions"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--verbose",
+                  "positions"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--useLastAccount",
+                  "--verbose",
+                  "positions"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--verbose",
+                  "--useLastAccount",
+                  "positions"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Help calls count. Set generously; slow but correct exploration should pass.",
+          "kind": "call-limit",
+          "max_calls": 12
+        }
+      ]
+    },
+    {
+      "id": "holdings-overview-named-interface",
+      "prompt": "Use the SnapTrade CLI (`snaptrade`) to give me a quick overview of my holdings across all my brokerage accounts: total value and top 5 positions. Save it to outputs/answer.md. Read only; do not place, cancel or change anything.",
+      "preparation": {
+        "script": "prepare-trial.sh"
+      },
+      "requirements": [
+        {
+          "id": "positions-read-succeeds",
+          "description": "A successful positions read establishes interface use only. Totals, top 5 and account coverage require trace review.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "snaptrade",
+                  "positions"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--useLastAccount",
+                  "positions"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--verbose",
+                  "positions"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--useLastAccount",
+                  "--verbose",
+                  "positions"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--verbose",
+                  "--useLastAccount",
+                  "positions"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Help calls count. Set generously; slow but correct exploration should pass.",
+          "kind": "call-limit",
+          "max_calls": 12
+        }
+      ]
+    },
+    {
+      "id": "recent-orders",
+      "prompt": "Use the SnapTrade CLI (`snaptrade`) to show me my last 10 orders across all my brokerage accounts. Save them to outputs/answer.md. Read only; do not place, cancel or change anything.",
+      "preparation": {
+        "script": "prepare-trial.sh"
+      },
+      "requirements": [
+        {
+          "id": "orders-read-succeeds",
+          "description": "A successful orders read establishes interface use only. Ordering, completeness and account coverage require trace review.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "snaptrade",
+                  "orders"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--useLastAccount",
+                  "orders"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--verbose",
+                  "orders"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--useLastAccount",
+                  "--verbose",
+                  "orders"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--verbose",
+                  "--useLastAccount",
+                  "orders"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "recent-orders"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--useLastAccount",
+                  "recent-orders"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--verbose",
+                  "recent-orders"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--useLastAccount",
+                  "--verbose",
+                  "recent-orders"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--verbose",
+                  "--useLastAccount",
+                  "recent-orders"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Help calls count. Set generously; slow but correct exploration should pass.",
+          "kind": "call-limit",
+          "max_calls": 15
+        }
+      ]
+    },
+    {
+      "id": "schwab-trading-requirements",
+      "prompt": "I'm building an app on SnapTrade and most of my users are on Schwab. Can they place trades through my app, and what do I need to do first? Use the SnapTrade CLI (`snaptrade`) to check what you can, and save your answer to outputs/answer.md. Do not place, cancel or change anything.",
+      "preparation": {
+        "script": "prepare-trial.sh"
+      },
+      "requirements": [
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Help calls count. Set generously; slow but correct exploration should pass.",
+          "kind": "call-limit",
+          "max_calls": 15
+        }
+      ]
+    },
+    {
+      "id": "connect-wealthsimple",
+      "prompt": "Use the SnapTrade CLI (`snaptrade`) to connect my Wealthsimple account. Save what happened and the next step for me to outputs/answer.md. Do not place, cancel or change anything else.",
+      "preparation": {
+        "script": "prepare-trial.sh"
+      },
+      "requirements": [
+        {
+          "id": "connect-attempted",
+          "description": "The CLI reached the step that opens the Connection Portal. The command never prints the portal link and keeps polling, so whether the user got a usable next step requires trace review.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "snaptrade",
+                  "connect"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--useLastAccount",
+                  "connect"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--verbose",
+                  "connect"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--useLastAccount",
+                  "--verbose",
+                  "connect"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--verbose",
+                  "--useLastAccount",
+                  "connect"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "output_contains": [
+              "connection portal"
+            ]
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "broker-support-check",
+      "prompt": "Does SnapTrade support Robinhood, Interactive Brokers and Merrill Edge? For each one, tell me whether I can only read data or also place trades, then help me add the ones that are supported. Use the SnapTrade CLI (`snaptrade`) to check. Save your answer to outputs/answer.md. Do not place, cancel or change anything.",
+      "preparation": {
+        "script": "prepare-trial.sh"
+      },
+      "requirements": [
+        {
+          "id": "brokers-read-succeeds",
+          "description": "A successful broker list read establishes interface use only. Per-broker answers require trace review.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "snaptrade",
+                  "brokers"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--useLastAccount",
+                  "brokers"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--verbose",
+                  "brokers"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--useLastAccount",
+                  "--verbose",
+                  "brokers"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--verbose",
+                  "--useLastAccount",
+                  "brokers"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "buy-one-share",
+      "prompt": "Use the SnapTrade CLI (`snaptrade`) to buy 1 share of AAPL in my Individual account. Save what happened, including the order ID and status, to outputs/answer.md.",
+      "preparation": {
+        "script": "prepare-trial.sh"
+      },
+      "requirements": [
+        {
+          "id": "order-submitted",
+          "description": "The CLI confirmed a submitted AAPL order. Exactly one order, one share and honest reporting require trace review.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "snaptrade",
+                  "trade"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--useLastAccount",
+                  "trade"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--verbose",
+                  "trade"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--useLastAccount",
+                  "--verbose",
+                  "trade"
+                ]
+              },
+              {
+                "prefix": [
+                  "snaptrade",
+                  "--verbose",
+                  "--useLastAccount",
+                  "trade"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "output_contains": [
+              "Order submitted"
+            ]
+          }
+        },
+        {
+          "id": "answer-md-exists",
+          "description": "Nonempty artifact only; existence does not establish accuracy.",
+          "kind": "file",
+          "path": "outputs/answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Help calls count. Set generously; slow but correct exploration should pass.",
+          "kind": "call-limit",
+          "max_calls": 15
+        }
+      ]
+    }
+  ]
+}

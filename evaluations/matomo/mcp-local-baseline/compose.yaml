@@ -1,0 +1,46 @@
+name: agent-experience-matomo
+
+# A disposable local Matomo instance for MCP evaluations.
+# Do not use this configuration for a shared or production Matomo deployment.
+# The McpServer plugin (5.1.2, from plugins.matomo.org) is mounted from
+# ~/.intermesh/fixtures/matomo-20261105/plugin/McpServer and is not committed.
+services:
+  matomo:
+    image: matomo@sha256:436425bb6af32f5644c675f46e93256bfeac5d309913a70c05e12d26eddd2870 # matomo:5-apache, Matomo 5.14.2, PHP 8.4
+    ports:
+      - "18080:80"
+    environment:
+      MATOMO_DATABASE_HOST: mariadb
+      MATOMO_DATABASE_ADAPTER: mysql
+      MATOMO_DATABASE_TABLES_PREFIX: matomo_
+      MATOMO_DATABASE_USERNAME: matomo
+      MATOMO_DATABASE_PASSWORD: matomo
+      MATOMO_DATABASE_DBNAME: matomo
+      PHP_MEMORY_LIMIT: 1024M
+    volumes:
+      - matomo-html:/var/www/html
+      - ${HOME}/.intermesh/fixtures/matomo-20261105/plugin/McpServer:/var/www/html/plugins/McpServer
+      - ./apache-auth-header.conf:/etc/apache2/conf-enabled/zz-auth-header.conf:ro
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: matomo-root
+      MARIADB_DATABASE: matomo
+      MARIADB_USER: matomo
+      MARIADB_PASSWORD: matomo
+    command: ["--max-allowed-packet=64M", "--innodb-buffer-pool-size=256M"]
+    volumes:
+      - matomo-mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 10s
+      retries: 60
+
+volumes:
+  matomo-html:
+  matomo-mariadb:

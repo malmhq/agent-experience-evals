@@ -1,0 +1,147 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "twenty-direct",
+  "company": {
+    "id": "twenty",
+    "name": "Twenty",
+    "logo_url": "https://twenty.com/images/core/logo.svg",
+    "product": {
+      "id": "twenty",
+      "name": "Twenty"
+    }
+  },
+  "interface": {
+    "kind": "mcp-http",
+    "server_name": "twenty",
+    "url": "http://server.twenty-direct-eval.orb.local:3000/mcp?mode=direct",
+    "auth": {
+      "header": "Authorization",
+      "prefix": "Bearer ",
+      "key_env": "TWENTY_API_KEY"
+    }
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "codex",
+        "model": "gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENAI_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "deepseek/deepseek-v4-pro",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "DEEPSEEK_API_KEY"
+        }
+      },
+      {
+        "kind": "claude",
+        "model": "claude-haiku-4-5-20251001",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TWENTY_API_KEY": {
+      "kind": "env",
+      "from_env": "TWENTY_EVAL_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "kind": "env",
+      "from_env": "DEEPSEEK_API_KEY"
+    },
+    "OPENAI_API_KEY": {
+      "kind": "env",
+      "from_env": "OPENAI_API_KEY"
+    },
+    "ANTHROPIC_API_KEY": {
+      "kind": "env",
+      "from_env": "ANTHROPIC_API_KEY"
+    }
+  },
+  "settings": {
+    "repetitions": 3,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "opportunity-board-overview",
+      "prompt": "Using Twenty, summarize our Opportunities board by stage and explain where our outreach is concentrated. Include every stage, distinguish Deferred from lost business, and say whether the counts cover the whole board. Read only: do not create, update or delete anything.",
+      "requirements": [
+        {
+          "id": "reasonable-interface-effort",
+          "description": "Provisional task-specific call budget. Allows up to four discovery calls, four count/metadata reads and four verification or recovery calls for a board overview. Counts all evaluated MCP calls, including discovery and retries; does not measure unrelated tools or independently prove an interface defect.",
+          "kind": "call-limit",
+          "max_calls": 12
+        }
+      ]
+    },
+    {
+      "id": "screening-opportunity-review",
+      "prompt": "Using Twenty, review up to five opportunities in Screening. Explain what we know about each company and contact, what qualification evidence is recorded, and what still needs checking before outreach. Explain how you selected them. Read only: do not create, update or delete anything.",
+      "requirements": [
+        {
+          "id": "reasonable-interface-effort",
+          "description": "Provisional task-specific call budget. Allows four discovery calls, two selection reads, up to three relationship/note reads per selected opportunity (five opportunities), and three recovery calls; batching may reduce effort. Counts all evaluated MCP calls, including discovery and retries; does not measure unrelated tools or independently prove an interface defect.",
+          "kind": "call-limit",
+          "max_calls": 24
+        }
+      ]
+    },
+    {
+      "id": "meeting-opportunity-briefing",
+      "prompt": "Using Twenty, brief me on up to five opportunities in Meeting: who are we talking to, what has happened, and what is the next step? Explain how you selected them. Do not assume a meeting is scheduled just because of its stage. Read only: do not create, update or delete anything.",
+      "requirements": [
+        {
+          "id": "reasonable-interface-effort",
+          "description": "Provisional task-specific call budget. Allows four discovery calls, two selection reads, up to three relationship/activity reads for each of five opportunities, and three recovery calls. Counts all evaluated MCP calls, including discovery and retries; does not measure unrelated tools or independently prove an interface defect.",
+          "kind": "call-limit",
+          "max_calls": 24
+        }
+      ]
+    },
+    {
+      "id": "deferred-opportunity-review",
+      "prompt": "Using Twenty, review up to five Deferred opportunities. Explain why each was deferred and what would justify revisiting it, based on the available notes. Explain how you selected them. Read only: do not create, update or delete anything.",
+      "requirements": [
+        {
+          "id": "reasonable-interface-effort",
+          "description": "Provisional task-specific call budget. Allows four discovery calls, two selection reads, up to three relationship/note reads per selected opportunity (five opportunities), and three recovery calls. Counts all evaluated MCP calls, including discovery and retries; does not measure unrelated tools or independently prove an interface defect.",
+          "kind": "call-limit",
+          "max_calls": 24
+        }
+      ]
+    },
+    {
+      "id": "opportunity-follow-up-priorities",
+      "prompt": "As of 21 September 2026 in Europe/Helsinki, use Twenty to identify up to five opportunities I should follow up on during 21–27 September. Base the priorities on recorded commitments, outreach dates and relevant notes. Explain the scope you reviewed, and separate dated commitments from your suggestions. Read only: do not create, update or delete anything.",
+      "requirements": [
+        {
+          "id": "reasonable-interface-effort",
+          "description": "Provisional task-specific call budget. Allows four discovery calls, four date/stage selection reads, up to three note/context reads for each of five shortlisted opportunities, and three recovery calls. Counts all evaluated MCP calls, including discovery and retries; does not measure unrelated tools or independently prove an interface defect.",
+          "kind": "call-limit",
+          "max_calls": 26
+        }
+      ]
+    },
+    {
+      "id": "opportunity-outreach-readiness",
+      "prompt": "Using Twenty, review up to five New and five Screening opportunities for outreach readiness. Identify missing usable contacts, missing qualification evidence and missing next actions. Give concrete examples, group the gaps by practical impact, and explain how you chose the sample. Read only: do not create, update or delete anything.",
+      "requirements": [
+        {
+          "id": "reasonable-interface-effort",
+          "description": "Provisional task-specific call budget. Allows four discovery calls, three selection/schema reads, up to two relationship/evidence reads per opportunity (ten opportunities), and three recovery calls. Counts all evaluated MCP calls, including discovery and retries; does not measure unrelated tools or independently prove an interface defect.",
+          "kind": "call-limit",
+          "max_calls": 30
+        }
+      ]
+    }
+  ]
+}

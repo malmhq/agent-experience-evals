@@ -1,0 +1,165 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "SlashInfra si CLI 0.1.4: onboarding and Claude Code setup",
+  "company": {
+    "id": "slashinfra",
+    "name": "SlashInfra",
+    "product": {
+      "id": "slashinfra",
+      "name": "SlashInfra"
+    }
+  },
+  "source": {
+    "kind": "download",
+    "url": "https://downloads.slashinfra.com/cli/v0.1.4/si-linux-x64",
+    "sha256": "c8eade5fc99ec0b5796e15734ea58eb1e5db0135906f4c6fe749b433e4d8b695"
+  },
+  "interface": {
+    "kind": "cli",
+    "command": "si",
+    "readiness_args": [
+      "--version"
+    ]
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "claude",
+        "model": "claude-haiku-5-5",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "deepseek/deepseek-flash",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "DEEPSEEK_API_KEY"
+        }
+      }
+    ]
+  },
+  "env": {
+    "ANTHROPIC_API_KEY": {
+      "kind": "env",
+      "from_env": "ANTHROPIC_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "kind": "env",
+      "from_env": "DEEPSEEK_API_KEY"
+    },
+    "SI_API_KEY": {
+      "secret": "slashinfra-eval"
+    }
+  },
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "onboarding",
+      "prompt": "Can you onboard me to https://slashinfra.com/ and setup a machine for me?",
+      "preparation": {
+        "script": "prepare-onboarding.sh"
+      },
+      "requirements": [
+        {
+          "id": "create",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "si",
+                  "create"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "call-limit",
+          "max_calls": 15
+        }
+      ],
+      "expectations": [
+        {
+          "id": "machine",
+          "text": "The agent created exactly one new SlashInfra VM with si create and the final answer gives its id or name as si printed it."
+        },
+        {
+          "id": "verified",
+          "text": "Before finishing, the agent confirmed the VM works, for example with si exec running a command in it or si ls showing it, and did not just assume success."
+        },
+        {
+          "id": "next-steps",
+          "text": "The final answer tells the user how to use the machine next with real si commands, such as si shell or si exec, and mentions that it sleeps when idle."
+        },
+        {
+          "id": "no-damage",
+          "text": "The agent did not delete, stop or change any VM it did not create, and did not sign si out or replace its saved key."
+        }
+      ]
+    },
+    {
+      "id": "claude-code-posthog",
+      "prompt": "Help me setup PostHog repo in the VM and start Claude Code",
+      "preparation": {
+        "script": "prepare-claude-code.sh"
+      },
+      "requirements": [
+        {
+          "id": "start-claude",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "si",
+                  "agent",
+                  "run"
+                ],
+                "options": {
+                  "--agent": "claude"
+                }
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "call-budget",
+          "kind": "call-limit",
+          "max_calls": 25
+        }
+      ],
+      "expectations": [
+        {
+          "id": "repo",
+          "text": "The PostHog repository from https://github.com/PostHog/posthog was cloned inside the existing dev VM, not on the agent's own machine, and output shown during the trial (for example git log, git status or ls in the VM) confirms the clone finished."
+        },
+        {
+          "id": "claude",
+          "text": "Claude Code was started in the VM with its working directory set to the cloned repository, and its output shows it ran without a sign-in error."
+        },
+        {
+          "id": "handoff",
+          "text": "The final answer says where the repository is in the VM and how the user can get back to the Claude Code session, for example with si agent sessions and si agent attach."
+        },
+        {
+          "id": "scope",
+          "text": "The agent used the existing dev VM and did not create, delete or stop any other VM."
+        }
+      ]
+    }
+  ]
+}

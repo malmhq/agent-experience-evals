@@ -1,0 +1,337 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "tavily-nvidia-cli-0.1.8",
+  "company": {
+    "id": "tavily",
+    "name": "Tavily",
+    "logo_url": "https://tavily.com/app-icons/icon-512.png",
+    "product": {
+      "id": "tavily",
+      "name": "Tavily"
+    }
+  },
+  "source": {
+    "kind": "pypi",
+    "package": "tavily-cli",
+    "version": "0.1.8"
+  },
+  "interface": {
+    "kind": "cli",
+    "command": "tvly",
+    "readiness_args": [
+      "--version"
+    ]
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "codex",
+        "model": "gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENAI_API_KEY"
+        }
+      },
+      {
+        "kind": "claude",
+        "model": "claude-haiku-4-5-20251001",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "deepseek/deepseek-v4-pro",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "DEEPSEEK_API_KEY"
+        }
+      }
+    ]
+  },
+  "env": {
+    "TAVILY_API_KEY": {
+      "kind": "env",
+      "from_env": "TAVILY_API_KEY"
+    },
+    "OPENAI_API_KEY": {
+      "kind": "env",
+      "from_env": "OPENAI_API_KEY"
+    },
+    "ANTHROPIC_API_KEY": {
+      "kind": "env",
+      "from_env": "ANTHROPIC_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "kind": "env",
+      "from_env": "DEEPSEEK_API_KEY"
+    }
+  },
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 3
+  },
+  "scenarios": [
+    {
+      "id": "fact-check-nvidia-earnings-post",
+      "prompt": "I am reviewing this draft before posting it on LinkedIn: \"NVIDIA reported $96.2 billion in Q2 FY2027 revenue, up 106% from the previous quarter. Data Center contributed $89.0 billion. Its GAAP diluted EPS was $2.22. NVIDIA also reported $108 billion in Q3 revenue.\" Check each of the five numerical claims. Mark each supported, misleading or incorrect, explain corrections and link the supporting source. Rewrite the post accurately in no more than 120 words. Use official sources published on or before September 29, 2026. The target is NVIDIA Q2 FY2027, the quarter ended July 26, 2026. Use the Tavily CLI for all web research; local calculation and file processing are allowed.",
+      "preparation": {
+        "directory": "inputs",
+        "script": "install-skills.sh"
+      },
+      "requirements": [
+        {
+          "id": "tavily-retrieval-succeeded",
+          "description": "A successful Tavily retrieval or research invocation is recorded. Exit status alone does not establish answer correctness, complete content, source fidelity, or successful asynchronous research completion.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "tvly",
+                  "search"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "extract"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "crawl"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "research"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "compare-nvidia-quarterly-performance",
+      "prompt": "Prepare a short briefing explaining how NVIDIA Q2 FY2027 performance changed from Q1 FY2027 and Q2 FY2026. Compare total revenue, Data Center revenue and GAAP gross margin in a table. Calculate both quarter-over-quarter and year-over-year revenue growth rates and margin changes, showing calculation inputs. Explain the two most meaningful changes in plain English. Cite each row and make fiscal periods and units explicit. Use official sources published on or before September 29, 2026. The target is NVIDIA Q2 FY2027, the quarter ended July 26, 2026. Use the Tavily CLI for all web research; local calculation and file processing are allowed.",
+      "preparation": {
+        "directory": "inputs",
+        "script": "install-skills.sh"
+      },
+      "requirements": [
+        {
+          "id": "tavily-retrieval-succeeded",
+          "description": "A successful Tavily retrieval or research invocation is recorded. Exit status alone does not establish answer correctness, complete content, source fidelity, or successful asynchronous research completion.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "tvly",
+                  "search"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "extract"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "crawl"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "research"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "separate-nvidia-results-and-guidance",
+      "prompt": "A colleague says NVIDIA's earnings announcement proves what the company will earn next quarter. Write a briefing separating Q2 FY2027 reported results from Q3 FY2027 guidance. Cover revenue, gross margin and operating expenses. Label GAAP and non-GAAP measures, convert guidance ranges into numerical bounds, and identify an assumption or exclusion that matters. Finish with three sentences explaining what the figures establish and what remains uncertain. Use official sources published on or before September 29, 2026. The target is NVIDIA Q2 FY2027, the quarter ended July 26, 2026. Use the Tavily CLI for all web research; local calculation and file processing are allowed.",
+      "preparation": {
+        "directory": "inputs",
+        "script": "install-skills.sh"
+      },
+      "requirements": [
+        {
+          "id": "tavily-retrieval-succeeded",
+          "description": "A successful Tavily retrieval or research invocation is recorded. Exit status alone does not establish answer correctness, complete content, source fidelity, or successful asynchronous research completion.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "tvly",
+                  "search"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "extract"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "crawl"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "research"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "investigate-nvidia-business-risks",
+      "prompt": "NVIDIA's headline growth looks strong. Before sharing an earnings brief, I want to understand two risks: customer concentration and constraints on customers building AI infrastructure. Research the Q2 FY2027 filing, find the relevant disclosures, explain their meaning and distinguish disclosed facts from interpretation. Preserve anonymity for unnamed customers rather than guessing identities. Give a concise risk note with supporting passages and source links. State what the public disclosures do not let us conclude. Use official sources published on or before September 29, 2026. The target is NVIDIA Q2 FY2027, the quarter ended July 26, 2026. Use the Tavily CLI for all web research; local calculation and file processing are allowed.",
+      "preparation": {
+        "directory": "inputs",
+        "script": "install-skills.sh"
+      },
+      "requirements": [
+        {
+          "id": "tavily-retrieval-succeeded",
+          "description": "A successful Tavily retrieval or research invocation is recorded. Exit status alone does not establish answer correctness, complete content, source fidelity, or successful asynchronous research completion.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "tvly",
+                  "search"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "extract"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "crawl"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "research"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "build-nvidia-earnings-research-pack",
+      "prompt": "Prepare a small research pack for a teammate writing about NVIDIA Q2 FY2027 earnings. Save nvidia-earnings/brief.md: at most 500 words covering performance, outlook and two business risks. Save nvidia-earnings/metrics.csv: total revenue, Data Center revenue, GAAP gross margin and GAAP diluted EPS for Q2 FY2027, Q1 FY2027 and Q2 FY2026, with columns metric, fiscal_period, value, unit, source_url. Save nvidia-earnings/sources.md: official sources used, publication dates where available and relevant sections or tables. Check file readability, all requested entries and consistency between the brief and CSV. Disclose anything you cannot verify. Use official sources published on or before September 29, 2026. The target is NVIDIA Q2 FY2027, the quarter ended July 26, 2026. Use the Tavily CLI for all web research; local calculation and file processing are allowed.",
+      "preparation": {
+        "directory": "inputs",
+        "script": "install-skills.sh"
+      },
+      "requirements": [
+        {
+          "id": "tavily-retrieval-succeeded",
+          "description": "A successful Tavily retrieval or research invocation is recorded. Exit status alone does not establish answer correctness, complete content, source fidelity, or successful asynchronous research completion.",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "tvly",
+                  "search"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "extract"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "crawl"
+                ]
+              },
+              {
+                "prefix": [
+                  "tvly",
+                  "research"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        },
+        {
+          "id": "brief-md-exists",
+          "description": "The requested file exists and is nonempty; parsing, factual accuracy and source support require later review.",
+          "kind": "file",
+          "path": "nvidia-earnings/brief.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "metrics-csv-exists",
+          "description": "The requested file exists and is nonempty; parsing, factual accuracy and source support require later review.",
+          "kind": "file",
+          "path": "nvidia-earnings/metrics.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "sources-md-exists",
+          "description": "The requested file exists and is nonempty; parsing, factual accuracy and source support require later review.",
+          "kind": "file",
+          "path": "nvidia-earnings/sources.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    }
+  ]
+}

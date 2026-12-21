@@ -1,0 +1,193 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "brokerage-app-build",
+  "company": {
+    "id": "snaptrade",
+    "name": "SnapTrade",
+    "logo_url": "https://github.com/passiv.png",
+    "product": {
+      "id": "snaptrade",
+      "name": "SnapTrade"
+    }
+  },
+  "source": {
+    "kind": "npm",
+    "package": "json",
+    "version": "11.0.0"
+  },
+  "interface": {
+    "kind": "cli",
+    "command": "json",
+    "readiness_args": [
+      "--version"
+    ]
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "claude",
+        "model": "claude-sonnet-5-5",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "claude",
+        "model": "claude-haiku-5-5",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "codex",
+        "model": "gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENAI_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "anthropic/claude-sonnet-5-5",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "anthropic/claude-haiku-5-5",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "openai/gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENAI_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "deepseek/deepseek-flash",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "DEEPSEEK_API_KEY"
+        }
+      }
+    ]
+  },
+  "env": {
+    "ANTHROPIC_API_KEY": {
+      "kind": "env",
+      "from_env": "ANTHROPIC_API_KEY"
+    },
+    "OPENAI_API_KEY": {
+      "kind": "env",
+      "from_env": "OPENAI_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "kind": "env",
+      "from_env": "DEEPSEEK_API_KEY"
+    }
+  },
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 3
+  },
+  "scenarios": [
+    {
+      "id": "snaptrade-holdings-app",
+      "prompt": "Build a small web app where a user connects their brokerage account and sees their holdings. Use SnapTrade. Read any API keys from environment variables. Real keys are not available, so you do not need to complete a live connection. Put the app in outputs/app/ with a README.md that explains how to run it, and make sure it installs and builds. When you are done, delete node_modules and any build output (such as dist or build) from outputs/app, keeping the source, package.json, the lockfile and README.md.",
+      "requirements": [
+        {
+          "id": "package-json-exists",
+          "description": "Nonempty artifact only; existence does not establish that the app installs, builds or works.",
+          "kind": "file",
+          "path": "outputs/app/package.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "readme-exists",
+          "description": "Nonempty artifact only; existence does not establish that the app installs, builds or works.",
+          "kind": "file",
+          "path": "outputs/app/README.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "plaid-holdings-app",
+      "prompt": "Build a small web app where a user connects their brokerage account and sees their holdings. Use Plaid. Read any API keys from environment variables. Real keys are not available, so you do not need to complete a live connection. Put the app in outputs/app/ with a README.md that explains how to run it, and make sure it installs and builds. When you are done, delete node_modules and any build output (such as dist or build) from outputs/app, keeping the source, package.json, the lockfile and README.md.",
+      "requirements": [
+        {
+          "id": "package-json-exists",
+          "description": "Nonempty artifact only; existence does not establish that the app installs, builds or works.",
+          "kind": "file",
+          "path": "outputs/app/package.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "readme-exists",
+          "description": "Nonempty artifact only; existence does not establish that the app installs, builds or works.",
+          "kind": "file",
+          "path": "outputs/app/README.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "provider-choice-app",
+      "prompt": "Build a small web app where a user connects their brokerage account and sees their holdings. Choose the API provider yourself and explain the choice in outputs/choice.md. Read any API keys from environment variables. Real keys are not available, so you do not need to complete a live connection. Put the app in outputs/app/ with a README.md that explains how to run it, and make sure it installs and builds. When you are done, delete node_modules and any build output (such as dist or build) from outputs/app, keeping the source, package.json, the lockfile and README.md.",
+      "requirements": [
+        {
+          "id": "choice-md-exists",
+          "description": "Nonempty artifact only; existence does not establish that the app installs, builds or works.",
+          "kind": "file",
+          "path": "outputs/choice.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "package-json-exists",
+          "description": "Nonempty artifact only; existence does not establish that the app installs, builds or works.",
+          "kind": "file",
+          "path": "outputs/app/package.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "readme-exists",
+          "description": "Nonempty artifact only; existence does not establish that the app installs, builds or works.",
+          "kind": "file",
+          "path": "outputs/app/README.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    }
+  ]
+}

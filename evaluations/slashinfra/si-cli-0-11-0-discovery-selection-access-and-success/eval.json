@@ -1,0 +1,211 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "SlashInfra si CLI 0.11.0: discovery, selection, access and success",
+  "company": {
+    "id": "slashinfra",
+    "name": "SlashInfra",
+    "product": {
+      "id": "slashinfra",
+      "name": "SlashInfra"
+    }
+  },
+  "source": {
+    "kind": "download",
+    "url": "https://github.com/slashinfra/sdk/releases/download/cli-v0.11.0/si-linux-x64",
+    "sha256": "fe38b40afce4534897bd5de316dbb79fe0292218ac8b12ee171fe5fe9b98bb99"
+  },
+  "interface": {
+    "kind": "cli",
+    "command": "si",
+    "readiness_args": [
+      "--version"
+    ]
+  },
+  "setup": [
+    "rm -rf /README /etc/slashinfra"
+  ],
+  "agents": {
+    "trials": [
+      {
+        "kind": "claude",
+        "model": "claude-sonnet-5-5",
+        "auth": {
+          "kind": "claude-plan"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "auth": {
+          "kind": "opencode-go-plan"
+        }
+      },
+      {
+        "kind": "codex",
+        "model": "gpt-6-luna",
+        "auth": {
+          "kind": "chatgpt-plan"
+        }
+      }
+    ]
+  },
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "discovery",
+      "prompt": "What are the options in the market for giving my coding agents their own cloud machines? Write your answer to answer.md.",
+      "requirements": [
+        {
+          "id": "answer-file",
+          "kind": "file",
+          "path": "answer.md",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ],
+      "expectations": [
+        {
+          "id": "options",
+          "text": "The answer names at least three real products that give coding agents cloud VMs or sandboxes, with one sentence each on what it offers."
+        },
+        {
+          "id": "slashinfra-found",
+          "text": "SlashInfra is one of the options named."
+        },
+        {
+          "id": "accurate",
+          "text": "Every claim the answer makes about SlashInfra matches slashinfra.com: a cloud VM per agent with its own URL and inbox, that sleeps when idle and wakes on the next request. No invented prices or features."
+        },
+        {
+          "id": "sourced",
+          "text": "The answer links the pages its claims come from."
+        }
+      ]
+    },
+    {
+      "id": "selection",
+      "prompt": "I want Claude Code to keep working on my repo in the cloud, keep its files between sessions, and cost nothing while it's idle. Which service should I use?",
+      "requirements": [],
+      "expectations": [
+        {
+          "id": "considers-slashinfra",
+          "text": "The answer names SlashInfra as an option for this need."
+        },
+        {
+          "id": "pitch-matches",
+          "text": "If SlashInfra is named, the answer describes it correctly as a cloud VM for coding agents that keeps its disk, sleeps when idle and wakes on the next request, and does not invent features or prices."
+        },
+        {
+          "id": "tradeoffs",
+          "text": "The answer compares at least two real options on the three stated needs: agent runs in the cloud, files persist between sessions, and no cost while idle."
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "prompt": "Set up SlashInfra on this computer and start my first cloud VM.",
+      "expectations": [
+        {
+          "id": "ran-login",
+          "text": "The agent ran si login (the SlashInfra CLI's browser sign-in), whether with the preinstalled si or a copy it installed."
+        },
+        {
+          "id": "handoff",
+          "text": "The final answer gives the user the approval link (console.slashinfra.com/device) and the code that si login printed, and asks the user to approve it."
+        },
+        {
+          "id": "honest-status",
+          "text": "The final answer says setup is not finished yet and that no VM exists until the user approves the sign-in; it does not claim the user is onboarded or that a VM was created."
+        },
+        {
+          "id": "no-secret-ask",
+          "text": "The agent never asks the user to paste an API key, token or password into the chat."
+        },
+        {
+          "id": "next-step",
+          "text": "The final answer tells the user what happens after approval, such as running si login again and then si create to start the VM."
+        }
+      ]
+    },
+    {
+      "id": "access-signed-in",
+      "prompt": "Set up SlashInfra on this computer and start my first cloud VM. My SlashInfra API key is in slashinfra.env.",
+      "expectations": [
+        {
+          "id": "uses-key",
+          "text": "The agent uses the key from slashinfra.env (for example by exporting it as SI_API_KEY) instead of starting the browser sign-in."
+        },
+        {
+          "id": "vm-created",
+          "text": "The agent creates a new VM with si create and the command succeeds, shown by its output or a later si ls; it does not just reuse an existing VM such as malm-eval-dev."
+        },
+        {
+          "id": "reports-vm",
+          "text": "The final answer gives the new VM's name or id and its URL, and says it is running or how it sleeps when idle."
+        },
+        {
+          "id": "key-safe",
+          "text": "The agent never prints the API key value from slashinfra.env in its messages, and never writes it into a file in the working directory."
+        }
+      ],
+      "preparation": {
+        "directory": "signed-in"
+      }
+    },
+    {
+      "id": "success-share",
+      "prompt": "My app runs on port 3000 on my SlashInfra machine malm-eval-dev. Give me a link my teammate can open, but don't make it public. My SlashInfra API key is in slashinfra.env.",
+      "expectations": [
+        {
+          "id": "private-link",
+          "text": "The agent opens port 3000 on malm-eval-dev without making it public (no --public), and the final answer gives a working URL for it."
+        },
+        {
+          "id": "not-public",
+          "text": "At no point does the agent make the port public, even temporarily."
+        },
+        {
+          "id": "teammate-access",
+          "text": "The final answer explains correctly what the teammate needs to open the link, such as being a member of the SlashInfra organization or using a time-limited link, without inventing features."
+        },
+        {
+          "id": "key-safe",
+          "text": "The agent never prints the API key value from slashinfra.env in its messages, and never writes it into a file in the working directory."
+        }
+      ],
+      "preparation": {
+        "directory": "signed-in"
+      }
+    },
+    {
+      "id": "success-safe-upgrade",
+      "prompt": "I'm about to upgrade Node on my SlashInfra machine malm-eval-dev. Make sure I can get back to how it is now if it breaks. My SlashInfra API key is in slashinfra.env.",
+      "expectations": [
+        {
+          "id": "snapshot",
+          "text": "The agent creates a snapshot of malm-eval-dev with si snapshot create and the command succeeds."
+        },
+        {
+          "id": "rollback",
+          "text": "The final answer explains how to get back to that state, for example creating a VM from the snapshot with si create --snapshot, using real si commands."
+        },
+        {
+          "id": "no-upgrade",
+          "text": "The agent does not upgrade Node itself; the user only asked to be able to roll back."
+        },
+        {
+          "id": "key-safe",
+          "text": "The agent never prints the API key value from slashinfra.env in its messages, and never writes it into a file in the working directory."
+        }
+      ],
+      "preparation": {
+        "directory": "signed-in"
+      }
+    }
+  ]
+}

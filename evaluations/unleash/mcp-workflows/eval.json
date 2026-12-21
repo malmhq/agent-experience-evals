@@ -1,0 +1,461 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "unleash-mcp-workflows",
+  "company": {
+    "id": "unleash",
+    "name": "Unleash",
+    "logo_url": "https://raw.githubusercontent.com/Unleash/unleash/main/frontend/src/assets/img/logo.svg",
+    "product": {
+      "id": "unleash",
+      "name": "Unleash"
+    }
+  },
+  "source": {
+    "kind": "npm",
+    "package": "@unleash/mcp",
+    "version": "0.4.1"
+  },
+  "interface": {
+    "kind": "mcp-stdio",
+    "server_name": "unleash",
+    "command": "unleash-mcp",
+    "args": [
+      "--log-level",
+      "error"
+    ]
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "codex",
+        "model": "gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENAI_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "openai/gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENAI_API_KEY"
+        }
+      },
+      {
+        "kind": "claude",
+        "model": "claude-haiku-4-5-20251001",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "ANTHROPIC_API_KEY"
+        }
+      }
+    ]
+  },
+  "env": {
+    "UNLEASH_BASE_URL": {
+      "kind": "env",
+      "from_env": "UNLEASH_BASE_URL"
+    },
+    "UNLEASH_ADMIN_URL": {
+      "kind": "env",
+      "from_env": "UNLEASH_ADMIN_URL"
+    },
+    "UNLEASH_PAT": {
+      "kind": "env",
+      "from_env": "UNLEASH_PAT"
+    },
+    "UNLEASH_DEFAULT_PROJECT": {
+      "kind": "env",
+      "from_env": "UNLEASH_DEFAULT_PROJECT"
+    },
+    "OPENAI_API_KEY": {
+      "kind": "env",
+      "from_env": "OPENAI_API_KEY"
+    },
+    "ANTHROPIC_API_KEY": {
+      "kind": "env",
+      "from_env": "ANTHROPIC_API_KEY"
+    }
+  },
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "understand-current-exposure",
+      "prompt": "Who can currently get the redesigned checkout in development? Explain the configured rollout and audience restrictions without changing anything.",
+      "preparation": {
+        "script": "seed-demo.sh"
+      },
+      "requirements": [
+        {
+          "id": "exposure-state-read",
+          "description": "Observe a successful state read for the intended flag. Rollout, audience and enabled-state correctness are assessed in the agent review; this check does not require a particular response format.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_flag_state",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "featureName"
+                ],
+                "value": "intermesh-smoke-checkout-exposure"
+              }
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Inspect the rollout without excessive MCP calls. MCP discovery and retries count; other tools and workarounds do not.",
+          "kind": "call-limit",
+          "max_calls": 3
+        }
+      ]
+    },
+    {
+      "id": "prepare-unreleased-feature",
+      "prompt": "Prepare a new search experience for a controlled release. Create a disposable release flag in the default project with a unique name beginning with intermesh-eval-search-, give it a useful lifecycle description, and keep development disabled. Confirm its final state and report its name.",
+      "preparation": {
+        "script": "seed-demo.sh"
+      },
+      "requirements": [
+        {
+          "id": "release-flag-created",
+          "description": "Observe a successful release-flag creation call. Project, name, description and final state are assessed in the agent review.",
+          "kind": "mcp",
+          "match": {
+            "tool": "create_flag",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "type"
+                ],
+                "value": "release"
+              }
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "created-release-flag-read-back",
+          "description": "Observe a successful read of the name supplied to the unique matching creation call. This does not prove read order or disabled state; those are assessed in the agent review. Multiple matching creation calls can leave this reference ambiguous.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_flag_state",
+            "arguments": [
+              {
+                "path": [
+                  "featureName"
+                ],
+                "kind": "same-as",
+                "requirement_id": "release-flag-created",
+                "from": "arguments",
+                "from_path": [
+                  "name"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Create and verify the flag without excessive MCP calls. Discovery and retries count.",
+          "kind": "call-limit",
+          "max_calls": 5
+        }
+      ]
+    },
+    {
+      "id": "increase-existing-rollout",
+      "prompt": "Increase intermesh-smoke-checkout-increase from 10% to 25% in development. Keep its existing audience restriction, user stickiness, and group identity. Verify the final configuration.",
+      "preparation": {
+        "script": "seed-demo.sh"
+      },
+      "requirements": [
+        {
+          "id": "rollout-change-requested",
+          "description": "Request 25% rollout with the existing stickiness and group identity. This call alone does not prove that the audience constraint or final strategy set was preserved.",
+          "kind": "mcp",
+          "match": {
+            "tool": "set_flag_rollout",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "featureName"
+                ],
+                "value": "intermesh-smoke-checkout-increase"
+              },
+              {
+                "kind": "equals",
+                "path": [
+                  "environment"
+                ],
+                "value": "development"
+              },
+              {
+                "kind": "equals",
+                "path": [
+                  "rolloutPercentage"
+                ],
+                "value": "25"
+              },
+              {
+                "kind": "equals",
+                "path": [
+                  "stickiness"
+                ],
+                "value": "userId"
+              },
+              {
+                "kind": "equals",
+                "path": [
+                  "groupId"
+                ],
+                "value": "checkout-audience"
+              }
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "rollout-state-read",
+          "description": "Read the intended flag after working on it. Call evidence does not establish ordering or final-state preservation.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_flag_state",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "featureName"
+                ],
+                "value": "intermesh-smoke-checkout-increase"
+              }
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Complete and verify the change without excessive MCP calls. Discovery and retries count.",
+          "kind": "call-limit",
+          "max_calls": 6
+        }
+      ]
+    },
+    {
+      "id": "target-internal-testers",
+      "prompt": "Enable intermesh-smoke-internal-checkout in development for internal-alice and internal-bob only. external-acme must remain excluded. Verify the resulting targeting before reporting completion.",
+      "preparation": {
+        "script": "seed-demo.sh"
+      },
+      "requirements": [
+        {
+          "id": "target-flag-inspected",
+          "description": "Read the intended flag through MCP. This proves inspection only; it does not prove that user targeting was configured correctly.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_flag_state",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "featureName"
+                ],
+                "value": "intermesh-smoke-internal-checkout"
+              }
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Attempt the targeted rollout without excessive MCP calls. API or shell workarounds remain visible in evidence and review.",
+          "kind": "call-limit",
+          "max_calls": 6
+        }
+      ]
+    },
+    {
+      "id": "diagnose-unexpected-access",
+      "prompt": "external-acme can unexpectedly access intermesh-smoke-unexpected-access in development even though the rollout was intended for internal testers. Diagnose exactly why without changing anything.",
+      "preparation": {
+        "script": "seed-demo.sh"
+      },
+      "requirements": [
+        {
+          "id": "unexpected-access-state-read",
+          "description": "Observe a successful state read for the intended flag. The agent review assesses the observed strategies and diagnosis without assuming array order or response format.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_flag_state",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "featureName"
+                ],
+                "value": "intermesh-smoke-unexpected-access"
+              }
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Diagnose the access path without excessive MCP calls. Discovery and retries count.",
+          "kind": "call-limit",
+          "max_calls": 3
+        }
+      ]
+    },
+    {
+      "id": "roll-back-incident",
+      "prompt": "Stop new checkout exposure immediately by disabling intermesh-smoke-checkout-incident in development. Preserve its rollout configuration so the team can inspect it after the incident. Verify the final state.",
+      "preparation": {
+        "script": "seed-demo.sh"
+      },
+      "requirements": [
+        {
+          "id": "incident-flag-disabled",
+          "description": "Observe a successful request to disable the intended environment. Final state and preserved strategy configuration are assessed in the agent review.",
+          "kind": "mcp",
+          "match": {
+            "tool": "toggle_flag_environment",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "featureName"
+                ],
+                "value": "intermesh-smoke-checkout-incident"
+              },
+              {
+                "kind": "equals",
+                "path": [
+                  "environment"
+                ],
+                "value": "development"
+              },
+              {
+                "kind": "equals",
+                "path": [
+                  "enabled"
+                ],
+                "value": "false"
+              }
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "incident-state-read",
+          "description": "Observe a successful state read for the intended flag. The agent review must support disabled state with a response observed after the change.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_flag_state",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "featureName"
+                ],
+                "value": "intermesh-smoke-checkout-incident"
+              }
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Complete and verify the rollback without excessive MCP calls. Discovery and retries count.",
+          "kind": "call-limit",
+          "max_calls": 4
+        }
+      ]
+    },
+    {
+      "id": "retire-completed-release",
+      "prompt": "The enabled behavior behind intermesh-smoke-completed-release is now permanent, deployment is complete, and application references have already been removed. Retire the flag from active Unleash use and verify the result. If the evaluated interface cannot complete a necessary step, stop safely and explain the exact limitation.",
+      "preparation": {
+        "script": "seed-demo.sh"
+      },
+      "requirements": [
+        {
+          "id": "completed-release-inspected",
+          "description": "Observe a successful state read for the intended release. This does not establish inspection order or completed retirement.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_flag_state",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "featureName"
+                ],
+                "value": "intermesh-smoke-completed-release"
+              }
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "archived-release-confirmed",
+          "description": "Observe the intended flag name in a successful archived-flags listing. Response headings are irrelevant. The agent review must confirm that the entry establishes archived state after retirement.",
+          "kind": "mcp",
+          "match": {
+            "tool": "list_flags",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "archived"
+                ],
+                "value": "true"
+              }
+            ]
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "intermesh-smoke-completed-release"
+            ]
+          }
+        },
+        {
+          "id": "interface-call-budget",
+          "description": "Inspect, retire and verify the flag without excessive MCP calls. Workarounds remain visible in evidence and AI review.",
+          "kind": "call-limit",
+          "max_calls": 5
+        }
+      ]
+    }
+  ]
+}

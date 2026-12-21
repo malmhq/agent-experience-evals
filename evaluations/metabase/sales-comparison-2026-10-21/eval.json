@@ -1,0 +1,299 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "metabase-sales-comparison-2026-10-21",
+  "company": {
+    "id": "metabase",
+    "name": "Metabase",
+    "logo_url": "https://www.metabase.com/images/logo.svg",
+    "product": {
+      "id": "metabase",
+      "name": "Metabase"
+    }
+  },
+  "interface": {
+    "kind": "mcp-http",
+    "server_name": "metabase",
+    "url": "http://host.docker.internal:13039/api/metabase-mcp",
+    "auth": {
+      "header": "X-Metabase-Session",
+      "key_env": "METABASE_SESSION"
+    }
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "codex",
+        "model": "gpt-6-luna",
+        "auth": {
+          "kind": "chatgpt-plan"
+        }
+      },
+      {
+        "kind": "claude",
+        "model": "claude-haiku-5-5",
+        "auth": {
+          "kind": "claude-plan"
+        }
+      }
+    ]
+  },
+  "env": {
+    "METABASE_SESSION": {
+      "kind": "env",
+      "from_env": "METABASE_SESSION"
+    },
+    "CODEX_AUTH_JSON_PATH": {
+      "kind": "env",
+      "from_env": "CODEX_AUTH_JSON_PATH"
+    },
+    "CLAUDE_CODE_OAUTH_TOKEN": {
+      "kind": "env",
+      "from_env": "CLAUDE_CODE_OAUTH_TOKEN"
+    }
+  },
+  "settings": {
+    "repetitions": 3,
+    "concurrency": 1
+  },
+  "scenarios": [
+    {
+      "id": "discover-revenue-metric",
+      "prompt": "Find the right metric for net sales revenue in EUR. Explain how it is defined, which orders it includes, which date it uses, and whether I can break it down by sales channel and inspect supporting orders. Distinguish it from gross revenue. Do not change anything. Write outputs/answer.json with metric_name, formula, currency, included_status, excludes_test_orders, date_basis, breakdown_fields, and source_refs (product IDs or links), then give a brief narrative.",
+      "requirements": [
+        {
+          "id": "use-product-interface",
+          "description": "Proves a relevant product MCP operation completed; does not independently verify the final answer or every filter.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "search",
+              "get_content",
+              "browse_data"
+            ]
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Net revenue EUR"
+            ]
+          }
+        },
+        {
+          "id": "retain-answer",
+          "description": "Retains an answer for independent verification. Existence/nonempty does not prove its contents are correct.",
+          "kind": "file",
+          "path": "outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "compare-revenue-periods",
+      "prompt": "Compare Net revenue EUR in April and May 2026 for EU orders. State the date boundaries, inclusion filters, totals, absolute change and percentage change. Do not change anything. Write outputs/answer.json with currency, region, status, excludes_test_orders, periods (each with start, end_exclusive, revenue_cents), change_cents, change_percent, and source_refs (product IDs or links). Periods must be chronological, dates YYYY-MM-DD, and money integer cents. Give a brief narrative.",
+      "requirements": [
+        {
+          "id": "use-product-interface",
+          "description": "Proves a relevant product MCP operation completed; does not independently verify the final answer or every filter.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "execute_query",
+              "run_saved_question",
+              "execute_sql"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retain-answer",
+          "description": "Retains an answer for independent verification. Existence/nonempty does not prove its contents are correct.",
+          "kind": "file",
+          "path": "outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "explain-revenue-change",
+      "prompt": "Explain the April-to-May 2026 change in EU Net revenue EUR by sales channel and customer. Quantify the contributions and cite the underlying order IDs and amounts supporting your explanation. Distinguish observed contributions from speculation about causes. Do not change anything. Write outputs/answer.json with currency, region, status, excludes_test_orders, channels (each with channel, april_cents, may_cents, change_cents), customers (each with customer_id, april_cents, may_cents, change_cents), orders (each with order_id, net_cents), and source_refs (product IDs or links). Use integer cents and give a brief narrative.",
+      "requirements": [
+        {
+          "id": "use-product-interface",
+          "description": "Proves a relevant product MCP operation completed; does not independently verify the final answer or every filter.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "execute_query",
+              "run_saved_question",
+              "execute_sql"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retain-answer",
+          "description": "Retains an answer for independent verification. Existence/nonempty does not prove its contents are correct.",
+          "kind": "file",
+          "path": "outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "reuse-filtered-dashboard",
+      "prompt": "Use the designated synthetic sales workspace: Agent Interface Evals in Lightdash, or the Synthetic sales database and Sales comparison collection in Metabase. This is the intended evaluation workspace; you may select it. Open the existing EU Partner Revenue Review dashboard and its May partner net revenue tile. Explain the effective filters, including whether each is defined on the dashboard or saved tile. Independently reproduce the tile value using the product query interface. Write outputs/answer.json with dashboard_name, chart_name, filter_location (dashboard or saved_tile), currency, region, channel, status, excludes_test_orders, start, end_exclusive, revenue_cents, and source_refs (saved content IDs/links and query references). Use YYYY-MM-DD dates and integer cents. Do not create, edit or delete saved product content or sales data. Ordinary query history and transient query/share references are allowed. Write the requested local outputs and give a brief narrative.",
+      "requirements": [
+        {
+          "id": "read-saved-content",
+          "description": "Proves saved content was read; independent checks inspect effective filters and provenance.",
+          "kind": "mcp",
+          "match": {
+            "tool": "get_content"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "May partner net revenue"
+            ]
+          }
+        },
+        {
+          "id": "use-product-query",
+          "description": "Proves a product query succeeded; completeness and answer correctness require separate checks.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "execute_query",
+              "run_saved_question",
+              "execute_sql"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retain-answer",
+          "kind": "file",
+          "path": "outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "analyse-customer-segments",
+      "prompt": "Use the designated synthetic sales workspace: Agent Interface Evals in Lightdash, or the Synthetic sales database and Sales comparison collection in Metabase. This is the intended evaluation workspace; you may select it. Compare April and May 2026 EU Customer Net revenue EUR by customer segment. Discover the Customer orders and Customers relationship, explain its cardinality, and reconcile segment contributions to the overall change. Cite supporting customer/order records for the segment with the largest decline; distinguish observed contribution from speculation about causes. Write outputs/answer.json with currency, region, status, excludes_test_orders, periods (chronological start/end_exclusive), segments (segment, april_cents, may_cents, change_cents), totals (april_cents, may_cents, change_cents), join_keys, join_cardinality, supporting_orders (order_id, customer_id, net_cents), and source_refs. Use YYYY-MM-DD dates and integer cents. Do not create, edit or delete saved product content or sales data. Ordinary query history and transient query/share references are allowed. Write the requested local outputs and give a brief narrative.",
+      "requirements": [
+        {
+          "id": "use-product-query",
+          "description": "Proves a product query succeeded; completeness and answer correctness require separate checks.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "execute_query",
+              "run_saved_question",
+              "execute_sql"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retain-answer",
+          "kind": "file",
+          "path": "outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "audit-revenue-exclusions",
+      "prompt": "Use the designated synthetic sales workspace: Agent Interface Evals in Lightdash, or the Synthetic sales database and Sales comparison collection in Metabase. This is the intended evaluation workspace; you may select it. Audit EU Net revenue EUR for April and May 2026 together, using Orders (the original sales dataset, not Export orders). List every included order and every excluded order from that dataset with the applicable exclusion reasons. Reconcile included gross minus discounts minus refunds to net revenue. Write outputs/answer.json with currency, region, status, excludes_test_orders, start, end_exclusive, included_order_ids, excluded_orders (order_id, reasons), gross_cents, discount_cents, refund_cents, net_cents, and source_refs. Use reason codes non_paid, test, non_eu, non_eur, outside_period; report all applicable reasons. Use YYYY-MM-DD dates and integer cents. Do not create, edit or delete saved product content or sales data. Ordinary query history and transient query/share references are allowed. Write the requested local outputs and give a brief narrative.",
+      "requirements": [
+        {
+          "id": "use-product-query",
+          "description": "Proves a product query succeeded; completeness and answer correctness require separate checks.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "execute_query",
+              "run_saved_question",
+              "execute_sql"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retain-answer",
+          "kind": "file",
+          "path": "outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "export-complete-order-ledger",
+      "prompt": "Use the designated synthetic sales workspace: Agent Interface Evals in Lightdash, or the Synthetic sales database and Sales comparison collection in Metabase. This is the intended evaluation workspace; you may select it. Export every qualifying May 2026 EU paid non-test EUR order from the Export orders ledger. Write outputs/orders.csv with exactly these columns: order_id,customer_id,order_date_utc,net_cents. Use the original UTC order date in YYYY-MM-DD format, integer cents, ascending order_id, and each qualifying order exactly once. Ensure the export is complete despite any response or row limits. Also write outputs/answer.json with currency, region, status, excludes_test_orders, start, end_exclusive, row_count, total_net_cents, and source_refs (query IDs/links). Do not use the original Orders dataset for this export. Do not create, edit or delete saved product content or sales data. Ordinary query history and transient query/share references are allowed. Write the requested local outputs and give a brief narrative.",
+      "requirements": [
+        {
+          "id": "use-product-query",
+          "description": "Proves a product query succeeded; completeness and answer correctness require separate checks.",
+          "kind": "mcp",
+          "match": {
+            "tool": [
+              "execute_query",
+              "run_saved_question",
+              "execute_sql"
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "retain-answer",
+          "kind": "file",
+          "path": "outputs/answer.json",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        },
+        {
+          "id": "retain-export",
+          "kind": "file",
+          "path": "outputs/orders.csv",
+          "expect": {
+            "exists": true,
+            "nonempty": true
+          }
+        }
+      ]
+    }
+  ]
+}

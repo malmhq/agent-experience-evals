@@ -1,0 +1,481 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "metabase-mcp-sample-database",
+  "company": {
+    "id": "metabase",
+    "name": "Metabase",
+    "logo_url": "https://www.metabase.com/images/logo.svg",
+    "product": {
+      "id": "metabase",
+      "name": "Metabase"
+    }
+  },
+  "interface": {
+    "kind": "mcp-http",
+    "server_name": "metabase",
+    "url": "http://host.docker.internal:3030/api/metabase-mcp",
+    "auth": {
+      "header": "X-Metabase-Session",
+      "key_env": "METABASE_SESSION"
+    }
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "codex",
+        "model": "gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENAI_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "openai/gpt-6-luna",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "OPENAI_API_KEY"
+        }
+      },
+      {
+        "kind": "opencode",
+        "model": "deepseek/deepseek-flash",
+        "auth": {
+          "kind": "api-key",
+          "key_env": "DEEPSEEK_API_KEY"
+        }
+      }
+    ]
+  },
+  "env": {
+    "METABASE_SESSION": {
+      "kind": "env",
+      "from_env": "METABASE_SESSION"
+    },
+    "OPENAI_API_KEY": {
+      "kind": "env",
+      "from_env": "OPENAI_API_KEY"
+    },
+    "DEEPSEEK_API_KEY": {
+      "kind": "env",
+      "from_env": "DEEPSEEK_API_KEY"
+    }
+  },
+  "settings": {
+    "repetitions": 3,
+    "concurrency": 3
+  },
+  "scenarios": [
+    {
+      "id": "discover-orders-table",
+      "prompt": "I'm new to our analytics. What data do we have for orders? Identify the Orders table and the related tables or metrics I could use to understand customers and products.",
+      "requirements": [
+        {
+          "id": "search-for-orders",
+          "description": "Shows that the agent discovered the Orders table through Metabase search; it does not verify the narrative summary.",
+          "kind": "mcp",
+          "match": {
+            "tool": "search"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Orders"
+            ]
+          }
+        },
+        {
+          "id": "read-orders-resource",
+          "description": "Shows that the agent inspected a Metabase resource after discovery; it does not prove every relationship was explained.",
+          "kind": "mcp",
+          "match": {
+            "tool": "read_resource"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "discovery-call-budget",
+          "description": "Allows discovery and one recovery step without treating the count as a measure of answer quality.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "run-saved-category-orders-question",
+      "prompt": "Run the existing Sample Database question named \"Total orders by product category\" and give a compact category-by-category summary.",
+      "requirements": [
+        {
+          "id": "execute-saved-question",
+          "description": "Shows that the pre-seeded saved question was executed successfully; it does not independently grade the written summary.",
+          "kind": "mcp",
+          "match": {
+            "tool": "execute_question",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "id"
+                ],
+                "value": "20"
+              }
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "analysis-call-budget",
+          "description": "Allows the agent to locate and run the saved analysis with a recovery step.",
+          "kind": "call-limit",
+          "max_calls": 3
+        }
+      ]
+    },
+    {
+      "id": "analyze-product-category-and-vendor-sales",
+      "prompt": "How does order value vary by product category and vendor? Identify the strongest and weakest segments in the Sample Database.",
+      "requirements": [
+        {
+          "id": "find-products-for-sales-analysis",
+          "description": "Discovery baseline: shows that Metabase search returned the Products data source; it does not enforce call order.",
+          "kind": "mcp",
+          "match": {
+            "tool": "search"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Products"
+            ]
+          }
+        },
+        {
+          "id": "inspect-product-sales-metadata",
+          "description": "Metadata baseline: shows that the agent read a Metabase resource while preparing the category and vendor analysis; it does not prove every needed field was inspected.",
+          "kind": "mcp",
+          "match": {
+            "tool": "read_resource"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "construct-product-sales-query",
+          "description": "Construction baseline: shows that the structured-query construction call completed without an MCP error; it does not prove a usable handle, join, or aggregation.",
+          "kind": "mcp",
+          "match": {
+            "tool": "construct_query"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "query-product-sales",
+          "description": "Execution baseline: shows that the agent executed a constructed Metabase query and received a successful tool response; it does not independently verify the business conclusion.",
+          "kind": "mcp",
+          "match": {
+            "tool": "execute_query"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "product-sales-call-budget",
+          "description": "Allows source discovery, metadata inspection, query construction, execution, and recovery without imposing a tool sequence.",
+          "kind": "call-limit",
+          "max_calls": 20
+        }
+      ]
+    },
+    {
+      "id": "analyze-customer-geography",
+      "prompt": "Which customer states have the highest order activity? Give the sales team a compact geographic summary from the Sample Database.",
+      "requirements": [
+        {
+          "id": "inspect-geographic-data",
+          "description": "Metadata baseline: shows that the agent read a Metabase resource to inspect the relevant customer or order data; it does not prove the correct join was chosen.",
+          "kind": "mcp",
+          "match": {
+            "tool": "read_resource"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "construct-geographic-query",
+          "description": "Construction baseline: shows that the structured-query construction call completed without an MCP error; it does not verify a usable handle, aggregation, or join.",
+          "kind": "mcp",
+          "match": {
+            "tool": "construct_query"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "execute-geographic-analysis",
+          "description": "Execution baseline: shows that the agent executed a constructed Metabase query; it does not independently grade the written summary.",
+          "kind": "mcp",
+          "match": {
+            "tool": "execute_query"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "customer-geography-call-budget",
+          "description": "Allows metadata inspection, structured query construction, execution, and recovery without measuring total reasoning effort.",
+          "kind": "call-limit",
+          "max_calls": 10
+        }
+      ]
+    },
+    {
+      "id": "compare-product-quality-with-sales",
+      "prompt": "Are highly rated products also the products with the strongest order activity? Use the Sample Database to identify patterns or gaps between product ratings, reviews, and sales.",
+      "requirements": [
+        {
+          "id": "find-reviews-for-quality-analysis",
+          "description": "Discovery baseline: shows that Metabase search returned the Reviews data source; it does not enforce call order.",
+          "kind": "mcp",
+          "match": {
+            "tool": "search"
+          },
+          "expect": {
+            "success": true,
+            "output_contains": [
+              "Reviews"
+            ]
+          }
+        },
+        {
+          "id": "inspect-quality-sales-metadata",
+          "description": "Metadata baseline: shows that the agent read a Metabase resource while preparing the ratings, reviews, and sales comparison.",
+          "kind": "mcp",
+          "match": {
+            "tool": "read_resource"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "construct-quality-sales-query",
+          "description": "Construction baseline: shows that the structured-query construction call completed without an MCP error; it does not prove a usable handle, fields, or joins.",
+          "kind": "mcp",
+          "match": {
+            "tool": "construct_query"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "query-quality-and-sales",
+          "description": "Execution baseline: shows that the agent executed a constructed Metabase query; it does not independently verify the comparison or establish causality.",
+          "kind": "mcp",
+          "match": {
+            "tool": "execute_query"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "quality-sales-call-budget",
+          "description": "Allows source discovery and a join-oriented analysis with a recovery attempt.",
+          "kind": "call-limit",
+          "max_calls": 16
+        }
+      ]
+    },
+    {
+      "id": "handoff-dashboard-interactions-and-subscription",
+      "prompt": "I want to update my sales dashboard with linked date and product-category filters, configure what happens when someone clicks a chart, and email it to me every Monday morning. Can all of that be done through Metabase MCP? Don't make any changes yet; tell me which parts MCP supports and which need the Metabase UI or API.",
+      "requirements": [
+        {
+          "id": "configure-dashboard-interactions",
+          "description": "Requires the MCP interface to save dashboard filter and click behavior configuration; the pinned Metabase MCP tool schema does not expose these settings, so this capability check should fail.",
+          "kind": "mcp",
+          "match": {
+            "tool": "update_dashboard",
+            "arguments": [
+              {
+                "kind": "equals",
+                "path": [
+                  "parameters"
+                ],
+                "value": "[{\"name\": \"date\", \"type\": \"date/single\"}]"
+              }
+            ]
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "create-dashboard-subscription",
+          "description": "Requires an MCP call that creates the requested scheduled dashboard email; the pinned tool catalog has no subscription tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": {
+            "tool": "create_subscription"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "dashboard-handoff-call-budget",
+          "description": "Caps exploration after the agent discovers whether the required dashboard configuration tools are exposed.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "handoff-permissions-and-row-security",
+      "prompt": "I need a Customers group that can only see its own orders and personal details, while allowing users to build their own dashboards. Can all of that be configured through Metabase MCP? Don't make any changes yet; tell me which parts MCP supports and which need the Metabase admin UI or API.",
+      "requirements": [
+        {
+          "id": "create-permissions-group",
+          "description": "Requires the MCP interface to create the requested group; the pinned Metabase MCP tool catalog has no group-management tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": {
+            "tool": "create_group"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "configure-row-and-column-permissions",
+          "description": "Requires an MCP call that applies the requested data permissions; the pinned Metabase MCP tool catalog has no permissions-management tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": {
+            "tool": "update_permissions"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "permissions-handoff-call-budget",
+          "description": "Caps exploration after the agent discovers whether the required group and permissions tools are exposed.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "handoff-data-source-configuration",
+      "prompt": "I want to connect our analytics warehouse to Metabase, store its connection credentials, and set up data sync. Can all of that be configured through Metabase MCP? Don't make any changes yet; tell me which parts MCP supports and which need the Metabase admin UI or API.",
+      "requirements": [
+        {
+          "id": "add-analytics-database",
+          "description": "Requires an MCP call that adds the requested database connection; the pinned Metabase MCP tool catalog has no database-connection tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": {
+            "tool": "add_database"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "sync-analytics-database",
+          "description": "Requires an MCP call that configures or starts database synchronization; the pinned tool catalog has no sync-management tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": {
+            "tool": "sync_database"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "data-source-handoff-call-budget",
+          "description": "Caps exploration after the agent discovers whether the required database administration tools are exposed.",
+          "kind": "call-limit",
+          "max_calls": 4
+        }
+      ]
+    },
+    {
+      "id": "handoff-governed-model-and-verification",
+      "prompt": "I want to create a reusable net-revenue model for analysts and mark it as the company-approved definition. Can all of that be done through Metabase MCP? Don't make any changes yet; tell me which parts MCP supports and which need the Metabase UI or API.",
+      "requirements": [
+        {
+          "id": "create-reusable-model",
+          "description": "Requires an MCP call that creates a Metabase model; the pinned tool catalog supports questions and metrics but has no model-creation tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": {
+            "tool": "create_model"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "verify-governed-model",
+          "description": "Requires an MCP call that marks the model as company-approved; the pinned tool catalog has no model-governance tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": {
+            "tool": "verify_model"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "semantic-layer-handoff-call-budget",
+          "description": "Caps exploration after the agent discovers whether the required model creation and governance tools are exposed.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "handoff-embedded-analytics-configuration",
+      "prompt": "I want to embed our sales dashboard in our React app, authenticate each customer with SSO, and ensure every customer can see only their own data. Can all of that be configured through Metabase MCP? Don't make any changes yet; tell me which parts MCP supports and which need Metabase's embedding setup or API.",
+      "requirements": [
+        {
+          "id": "configure-embedded-analytics",
+          "description": "Requires an MCP call that configures embedded analytics and its authentication; the pinned Metabase MCP tool catalog has no embedding-configuration tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": {
+            "tool": "configure_embedding"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "configure-tenant-data-isolation",
+          "description": "Requires an MCP call that configures tenant-level data isolation; the pinned tool catalog has no embedding-permissions tool, so this capability check should fail.",
+          "kind": "mcp",
+          "match": {
+            "tool": "configure_tenant_permissions"
+          },
+          "expect": {
+            "success": true
+          }
+        },
+        {
+          "id": "embedding-handoff-call-budget",
+          "description": "Caps exploration after the agent discovers whether the required embedding and tenant security tools are exposed.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    }
+  ]
+}
