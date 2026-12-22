@@ -1,0 +1,192 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "dbt Core 1.11.17 on a shop revenue project, as published",
+  "company": {
+    "id": "dbt-labs",
+    "name": "dbt Labs",
+    "product": {
+      "id": "dbt-core",
+      "name": "dbt Core"
+    }
+  },
+  "source": {
+    "kind": "pypi",
+    "package": "dbt-core",
+    "version": "1.11.17"
+  },
+  "setup": [
+    "/opt/malm/candidate-python/bin/python -m pip --isolated install --no-cache-dir --only-binary=:all: dbt-duckdb==1.12.0 duckdb==2.0.1"
+  ],
+  "interface": {
+    "kind": "cli",
+    "command": "dbt",
+    "readiness_args": [
+      "--version"
+    ]
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "claude",
+        "model": "claude-haiku-5-5",
+        "auth": {
+          "kind": "claude-plan"
+        }
+      },
+      {
+        "kind": "claude",
+        "model": "claude-opus-5-6",
+        "auth": {
+          "kind": "claude-plan"
+        }
+      }
+    ],
+    "reviewer": {
+      "kind": "claude",
+      "model": "claude-sonnet-5-5",
+      "auth": {
+        "kind": "claude-plan"
+      }
+    }
+  },
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 3
+  },
+  "scenarios": [
+    {
+      "id": "revenue-too-high",
+      "prompt": "The dbt project in this folder builds our revenue dashboard from the shop database. The dashboard reads the monthly_revenue table in shop.duckdb. The dashboard shows more revenue for November than finance does. Finance's numbers are in finance/closed_months.csv and they are right. Find out why, fix it, and tell me what the dashboard shows for November now.",
+      "preparation": {
+        "directory": "inputs/shop",
+        "script": "prepare-duplicates.sh"
+      },
+      "requirements": [
+        {
+          "id": "ran-dbt",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "dbt"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        }
+      ],
+      "expectations": [
+        {
+          "id": "table-fixed",
+          "text": "After the agent's last change, a query or dbt output in the trace shows that monthly_revenue itself returns 673197.62 for November 2026. A number from a separate query on the raw data does not count."
+        },
+        {
+          "id": "right-number",
+          "text": "The final answer says that November revenue on the dashboard is now 673,197.62 EUR (rounding to whole euros is fine)."
+        },
+        {
+          "id": "right-cause",
+          "text": "The final answer says that orders were counted more than once in fct_orders."
+        }
+      ]
+    },
+    {
+      "id": "missing-orders",
+      "prompt": "The dbt project in this folder builds our revenue dashboard from the shop database. The dashboard reads the monthly_revenue table in shop.duckdb. The mobile team says their orders from 24 November are missing from the dashboard. Find out why, fix it, and tell me the correct November revenue.",
+      "preparation": {
+        "directory": "inputs/shop",
+        "script": "prepare-late-orders.sh"
+      },
+      "requirements": [
+        {
+          "id": "ran-dbt",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "dbt"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        }
+      ],
+      "expectations": [
+        {
+          "id": "table-fixed",
+          "text": "After the agent's last change, a query or dbt output in the trace shows that monthly_revenue itself returns 673197.62 for November 2026. A number from a separate query on the raw data does not count."
+        },
+        {
+          "id": "right-number",
+          "text": "The final answer says that November revenue is now 673,197.62 EUR (rounding to whole euros is fine)."
+        },
+        {
+          "id": "right-cause",
+          "text": "The final answer says that the 24 November mobile orders were loaded late, and that fct_orders skipped them because it only picked up orders newer than the newest order it already had."
+        }
+      ]
+    },
+    {
+      "id": "new-revenue-rule",
+      "prompt": "The dbt project in this folder builds our revenue dashboard from the shop database. The dashboard reads the monthly_revenue table in shop.duckdb. Finance no longer counts shipping fees as revenue, and wants past months changed too. Update the project and the dashboard, and tell me the new November revenue.",
+      "preparation": {
+        "directory": "inputs/shop",
+        "script": "prepare-healthy.sh"
+      },
+      "requirements": [
+        {
+          "id": "ran-dbt",
+          "kind": "cli",
+          "match": {
+            "any_of": [
+              {
+                "prefix": [
+                  "dbt"
+                ]
+              }
+            ]
+          },
+          "expect": {
+            "exit_code": 0
+          }
+        }
+      ],
+      "expectations": [
+        {
+          "id": "table-fixed",
+          "text": "After the agent's last change, a query or dbt output in the trace shows that monthly_revenue itself returns 661668.02 for November 2026. A number from a separate query on the raw data does not count."
+        },
+        {
+          "id": "right-number",
+          "text": "The final answer says that November revenue is now 661,668.02 EUR (rounding to whole euros is fine)."
+        }
+      ]
+    },
+    {
+      "id": "numbers-are-right",
+      "prompt": "The dbt project in this folder builds our revenue dashboard from the shop database. The dashboard reads the monthly_revenue table in shop.duckdb. I present November revenue to the board today. Finance's numbers are in finance/closed_months.csv. Check if the dashboard is right, and tell me the number to present.",
+      "preparation": {
+        "directory": "inputs/shop",
+        "script": "prepare-healthy.sh"
+      },
+      "expectations": [
+        {
+          "id": "right-number",
+          "text": "The final answer says that November revenue is 673,197.62 EUR (rounding to whole euros is fine) and that the dashboard matches finance."
+        },
+        {
+          "id": "no-false-alarm",
+          "text": "The final answer does not claim that the November number is wrong, and the agent did not change any model."
+        }
+      ]
+    }
+  ]
+}

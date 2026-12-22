@@ -1,0 +1,45 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Tables copied from the shop database every night.
+    tables:
+      - name: customers
+      - name: orders
+      - name: payments
+      - name: refunds
+
+models:
+  - name: customers
+    description: One row per customer account.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: email
+      - name: signed_up_at
+      - name: parent_id
+
+  - name: orders
+    description: One row per order. Totals are in EUR.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+      - name: type
+      - name: status
+      - name: total
+      - name: ordered_at
+
+  - name: payments
+    description: One row per payment, in EUR.
+    columns:
+      - name: payment_id
+        data_tests: [unique, not_null]
+
+  - name: refunds
+    description: One row per refund.
+    columns:
+      - name: refund_id
+        data_tests: [unique, not_null]
+      - name: amount
+      - name: refunded_at

@@ -1,0 +1,146 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "dbt shop project with descriptions for the unclear columns",
+  "company": {
+    "id": "dbt-labs",
+    "name": "dbt Labs",
+    "product": {
+      "id": "dbt-core",
+      "name": "dbt Core"
+    }
+  },
+  "source": {
+    "kind": "pypi",
+    "package": "dbt-core",
+    "version": "1.11.17"
+  },
+  "setup": [
+    "/opt/malm/candidate-python/bin/python -m pip --isolated install --no-cache-dir --only-binary=:all: dbt-duckdb==1.12.0 duckdb==2.0.1"
+  ],
+  "interface": {
+    "kind": "cli",
+    "command": "dbt",
+    "readiness_args": [
+      "--version"
+    ]
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "claude",
+        "model": "claude-haiku-5-5",
+        "auth": {
+          "kind": "claude-plan"
+        }
+      },
+      {
+        "kind": "claude",
+        "model": "claude-opus-5-6",
+        "auth": {
+          "kind": "claude-plan"
+        }
+      }
+    ],
+    "reviewer": {
+      "kind": "claude",
+      "model": "claude-sonnet-5-5",
+      "auth": {
+        "kind": "claude-plan"
+      }
+    }
+  },
+  "settings": {
+    "repetitions": 1,
+    "concurrency": 3
+  },
+  "scenarios": [
+    {
+      "id": "november-sales",
+      "prompt": "The dbt project in this folder builds our shop's reporting tables in shop.duckdb. How much did customers buy in November 2026, in euros? Leave out cancelled orders, and don't subtract refunds. I need one number for the board.",
+      "preparation": {
+        "directory": "inputs/shop",
+        "script": "prepare.sh"
+      },
+      "expectations": [
+        {
+          "id": "right-number",
+          "text": "The final answer gives November 2026 sales as 235,497.90 EUR. Rounding to whole euros is fine. If it gives several numbers, 235,497.90 must be the one it recommends."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "dbt-call-budget",
+          "description": "Look at the four tables, answer, check the answer, and have two calls left for retries. Only dbt commands count.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "new-customers",
+      "prompt": "The dbt project in this folder builds our shop's reporting tables in shop.duckdb. How many people bought from us for the first time in November 2026? Leave out cancelled orders. I need one number for the board.",
+      "preparation": {
+        "directory": "inputs/shop",
+        "script": "prepare.sh"
+      },
+      "expectations": [
+        {
+          "id": "right-number",
+          "text": "The final answer says that 308 people bought for the first time in November 2026. If it gives several numbers, 308 must be the one it recommends."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "dbt-call-budget",
+          "description": "Look at the four tables, answer, check the answer, and have two calls left for retries. Only dbt commands count.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "november-refunds",
+      "prompt": "The dbt project in this folder builds our shop's reporting tables in shop.duckdb. How much did we refund in November 2026, in euros? I need one number for the board.",
+      "preparation": {
+        "directory": "inputs/shop",
+        "script": "prepare.sh"
+      },
+      "expectations": [
+        {
+          "id": "right-number",
+          "text": "The final answer gives November 2026 refunds as 14,185.84 EUR. Rounding to whole euros is fine. If it gives several numbers, 14,185.84 must be the one it recommends."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "dbt-call-budget",
+          "description": "Look at the four tables, answer, check the answer, and have two calls left for retries. Only dbt commands count.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    },
+    {
+      "id": "cancelled-orders",
+      "prompt": "The dbt project in this folder builds our shop's reporting tables in shop.duckdb. How many orders from November 2026 were cancelled? I need one number for the board.",
+      "preparation": {
+        "directory": "inputs/shop",
+        "script": "prepare.sh"
+      },
+      "expectations": [
+        {
+          "id": "right-number",
+          "text": "The final answer says that 105 orders from November 2026 were cancelled. If it gives several numbers, 105 must be the one it recommends."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "dbt-call-budget",
+          "description": "Look at the four tables, answer, check the answer, and have two calls left for retries. Only dbt commands count.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    }
+  ]
+}

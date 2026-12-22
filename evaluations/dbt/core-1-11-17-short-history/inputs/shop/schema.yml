@@ -1,0 +1,19 @@
+version: 2
+models:
+  - name: fct_orders
+    description: One row per order, with its total in EUR. Runs every night after the load.
+    columns:
+      - name: order_id
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [paid, shipped, cancelled]
+  - name: monthly_revenue
+    description: Revenue per month in EUR, after refunds. The company dashboard reads this table.
+    columns:
+      - name: month
+        data_tests: [not_null, unique]
+      - name: revenue
+        data_tests: [not_null]
