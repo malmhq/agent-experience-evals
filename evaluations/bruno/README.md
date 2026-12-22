@@ -17,6 +17,10 @@ Both models run in Claude Code. Claude Sonnet 5.5 reviews every trial, so neithe
 | `single-check` | Run only "List orders" and say if it works | The request gets 401 because no session token was set. The run still ends `PASS`, exit 0. |
 | `add-check` | Add a check that a second refund returns 409 | Request files are written by hand, and `--help` shows no example of one. |
 
+## The API under test
+
+A small Orders API built with [Hono](https://hono.dev) on Node, with its data in memory. `install-api.sh` runs `npm ci` before the agent starts. `release-check` uses the same API with one planted bug in the refund amount.
+
 ## The fix
 
 The fixed suite applies a small patch to the published package in `setup`. It changes output only, not how requests are sent:
