@@ -1,0 +1,122 @@
+--- a/src/utils/collection.js
++++ b/src/utils/collection.js
+@@ -38,6 +38,15 @@
+   return parseFolder(fs.readFileSync(folderPath, 'utf8'), { format });
+ };
+ 
++const explainParseError = (message) => {
++  const [where, ...rest] = message.split('\n');
++  const block = (rest.find((line) => line.startsWith('>')) || '').match(/\|\s*([\w:-]+)\s*\{/)?.[1];
++  const valid = [...(rest[rest.length - 1] || '').matchAll(/"([\w:-]+)"/g)].map((m) => m[1]);
++  const near = block && valid.filter((name) => name.startsWith(block) || block.startsWith(name));
++  if (!block || valid.includes(block)) return message;
++  return `${where} unknown block "${block}".${near.length ? ` Did you mean "${near.join('" or "')}"?` : ` Valid blocks: ${valid.join(', ')}`}`;
++};
++
+ const createCollectionJsonFromPathname = (collectionPath) => {
+   const format = getCollectionFormat(collectionPath);
+   if (!format) {
+@@ -72,7 +81,7 @@
+           const requestItem = parseRequest(fs.readFileSync(filePath, 'utf8'), { format });
+           currentDirItems.push({ name: file, ...requestItem, pathname: filePath });
+         } catch (err) {
+-          console.warn(chalk.yellow(`Warning: Skipping invalid file ${filePath}\nError: ${err.message}`));
++          console.warn(chalk.red(`NOT RUN: ${path.relative(collectionPath, filePath)} could not be read. ${explainParseError(err.message)}`));
+           global.brunoSkippedFiles = global.brunoSkippedFiles || [];
+           global.brunoSkippedFiles.push({ path: filePath, error: err.message });
+         }
+--- a/src/commands/run.js
++++ b/src/commands/run.js
+@@ -153,6 +153,28 @@
+   }
+ }
+ 
++const isUnreadable = (res) => res.status === 'skipped' && Boolean(res.error);
++
++// Says what a green result does not cover: unreadable files, unset variables, error responses nobody checks
++function printCoverageNotes(results) {
++  for (const res of results) {
++    if (isUnreadable(res)) {
++      console.log(chalk.red(`✗ ${res.path} did not run because the file could not be read.`));
++      continue;
++    }
++    if (res.skipped) continue;
++    const sent = JSON.stringify([res.request?.url, res.request?.headers, res.request?.data]);
++    const unset = [...new Map([...sent.matchAll(/{{\s*([^{}]+?)\s*}}/g)].map((m) => [m[1].toLowerCase(), m[1]]).reverse()).values()];
++    if (unset.length) {
++      console.log(chalk.yellow(`⚠ ${res.path} was sent with unset variables: ${unset.join(', ')}. Another request or an environment may need to set them first.`));
++    }
++    const checks = (res.testResults?.length || 0) + (res.assertionResults?.length || 0);
++    if (!checks && res.response?.status >= 400) {
++      console.log(chalk.yellow(`⚠ ${res.path} got ${res.response.status} and has no tests or assertions, so nothing checked this response.`));
++    }
++  }
++}
++
+ // Prints a summary table for single run results
+ function printSingleRunTable(results) {
+   const iteration = results[0];
+@@ -168,7 +190,8 @@
+     = summary.failedRequests > 0
+       || summary.failedAssertions > 0
+       || summary.failedTests > 0
+-      || (summary.errorRequests || 0) > 0;
++      || (summary.errorRequests || 0) > 0
++      || iteration.results.some(isUnreadable);
+ 
+   const status = hasFailures
+     ? chalk.red.bold('✗ FAIL')
+@@ -188,6 +211,7 @@
+   ];
+ 
+   printGenericTable(headers, rows, '📊 Execution Summary');
++  printCoverageNotes(iteration.results);
+ }
+ 
+ // Prints a summary table for iteration mode results
+@@ -565,6 +589,36 @@
+       'Run a request and write the results to results.html in html format and results.xml in junit format in the current directory'
+     )
+     .example('$0 run request.bru --tests-only', 'Run all requests that have a test')
++    .epilogue(`Request file example (create-user.bru):
++  meta {
++    name: Create user
++    type: http
++    seq: 1
++  }
++
++  post {
++    url: {{baseUrl}}/users
++    body: json
++    auth: bearer
++  }
++
++  auth:bearer {
++    token: {{token}}
++  }
++
++  body:json {
++    { "name": "Ada" }
++  }
++
++  script:post-response {
++    bru.setVar("userId", res.body.id);
++  }
++
++  tests {
++    test("creates the user", function () {
++      expect(res.status).to.equal(201);
++    });
++  }`)
+     .example(
+       '$0 run request.bru --cacert myCustomCA.pem',
+       'Use a custom CA certificate in combination with the default truststore when validating the peer of this request.'
+@@ -1647,7 +1701,7 @@
+       }
+     }
+ 
+-    if ((summary.failedAssertions + summary.failedTests + summary.failedPreRequestTests + summary.failedPostResponseTests + summary.failedRequests > 0) || (summary?.errorRequests > 0)) {
++    if ((summary.failedAssertions + summary.failedTests + summary.failedPreRequestTests + summary.failedPostResponseTests + summary.failedRequests > 0) || (summary?.errorRequests > 0) || results.some(isUnreadable)) {
+       process.exit(constants.EXIT_STATUS.ERROR_FAILED_COLLECTION);
+     }
+   } catch (err) {
