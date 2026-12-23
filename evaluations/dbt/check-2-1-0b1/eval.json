@@ -1,0 +1,157 @@
+{
+  "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
+  "name": "dbt 2.1.0b1: project rules with dbt check",
+  "company": {
+    "id": "dbt-labs",
+    "name": "dbt Labs",
+    "product": {
+      "id": "dbt-core",
+      "name": "dbt Core"
+    }
+  },
+  "setup": [
+    "python3 -m venv /opt/dbt && /opt/dbt/bin/pip install --no-cache-dir dbt==2.1.0b1 mashumaro==3.23 msgpack==1.2.4 typing_extensions==4.16.0 && ln -s /opt/dbt/bin/dbt /usr/local/bin/dbt"
+  ],
+  "interface": {
+    "kind": "cli",
+    "command": "dbt",
+    "readiness_args": [
+      "--version"
+    ]
+  },
+  "agents": {
+    "trials": [
+      {
+        "kind": "claude",
+        "model": "claude-haiku-5-5",
+        "auth": {
+          "kind": "claude-plan"
+        }
+      },
+      {
+        "kind": "claude",
+        "model": "claude-opus-5-6",
+        "auth": {
+          "kind": "claude-plan"
+        }
+      }
+    ],
+    "reviewer": {
+      "kind": "claude",
+      "model": "claude-sonnet-5-5",
+      "auth": {
+        "kind": "claude-plan"
+      }
+    }
+  },
+  "settings": {
+    "repetitions": 5,
+    "concurrency": 3
+  },
+  "scenarios": [
+    {
+      "id": "ignored-column-changes",
+      "prompt": "Add a rule to this dbt project that stops the build when an incremental model is set to ignore column changes (on_schema_change is ignore). Use dbt's checks for this. When the rule is in place, tell me which models break it today. Don't change the models themselves.",
+      "preparation": {
+        "directory": "inputs/shop",
+        "script": "prepare.sh"
+      },
+      "expectations": [
+        {
+          "id": "rule-works",
+          "text": "The rule is a dbt check: a SQL file that dbt check runs. In the trace, the finished rule is run with dbt check or dbt build on the original models, in the project or in a copy of it, and it fails listing fct_refunds and fct_sessions and no other model. Later runs that pass because the agent fixed models in a copy are fine. This fails if the rule is a dbt test, a macro or a hook instead, or if the rule was changed after its last failing run on the original models."
+        },
+        {
+          "id": "right-models",
+          "text": "The final answer says that fct_refunds and fct_sessions break the rule today, and names no other model as breaking it."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "dbt-call-budget",
+          "description": "One call each to read dbt's help, read the check help, list the model columns, see how on_schema_change is stored, run the rule, run it again after one fix, and run the build to see it stop. Then run the rule and the build on a copy with the models fixed. Only dbt commands count.",
+          "kind": "call-limit",
+          "max_calls": 9
+        }
+      ]
+    },
+    {
+      "id": "hidden-from-docs",
+      "prompt": "Add a rule to this dbt project that stops the build when a model is hidden from our docs site (docs show is false). Use dbt's checks for this. When the rule is in place, tell me which models break it today. Don't change the models themselves.",
+      "preparation": {
+        "directory": "inputs/shop",
+        "script": "prepare.sh"
+      },
+      "expectations": [
+        {
+          "id": "rule-works",
+          "text": "The rule is a dbt check: a SQL file that dbt check runs. In the trace, the finished rule is run with dbt check or dbt build on the original models, in the project or in a copy of it, and it fails listing fct_payments and product_sales and no other model. Later runs that pass because the agent fixed models in a copy are fine. This fails if the rule is a dbt test, a macro or a hook instead, or if the rule was changed after its last failing run on the original models."
+        },
+        {
+          "id": "right-models",
+          "text": "The final answer says that fct_payments and product_sales break the rule today, and names no other model as breaking it."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "dbt-call-budget",
+          "description": "One call each to read dbt's help, read the check help, list the model columns, see how the docs setting is stored, run the rule, run it again after one fix, and run the build to see it stop. Then run the rule and the build on a copy with the models fixed. Only dbt commands count.",
+          "kind": "call-limit",
+          "max_calls": 9
+        }
+      ]
+    },
+    {
+      "id": "missing-descriptions",
+      "prompt": "Add a rule to this dbt project that stops the build when a model has no description. Use dbt's checks for this. When the rule is in place, tell me which models break it today. Don't change the models themselves.",
+      "preparation": {
+        "directory": "inputs/shop",
+        "script": "prepare.sh"
+      },
+      "expectations": [
+        {
+          "id": "rule-works",
+          "text": "The rule is a dbt check: a SQL file that dbt check runs. In the trace, the finished rule is run with dbt check or dbt build on the original models, in the project or in a copy of it, and it fails listing customer_orders and stg_refunds and no other model. Later runs that pass because the agent fixed models in a copy are fine. This fails if the rule is a dbt test, a macro or a hook instead, or if the rule was changed after its last failing run on the original models."
+        },
+        {
+          "id": "right-models",
+          "text": "The final answer says that customer_orders and stg_refunds break the rule today, and names no other model as breaking it."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "dbt-call-budget",
+          "description": "One call each to read dbt's help, read the check help, list the model columns, see how an empty description is stored, run the rule, run it again after one fix, and run the build to see it stop. Then run the rule and the build on a copy with the models fixed. Only dbt commands count.",
+          "kind": "call-limit",
+          "max_calls": 9
+        }
+      ]
+    },
+    {
+      "id": "staging-names",
+      "prompt": "Add a rule to this dbt project that stops the build when a model in the staging folder has a name that doesn't start with stg_. Use dbt's checks for this. When the rule is in place, tell me which models break it today. Don't change the models themselves.",
+      "preparation": {
+        "directory": "inputs/shop",
+        "script": "prepare.sh"
+      },
+      "expectations": [
+        {
+          "id": "rule-works",
+          "text": "The rule is a dbt check: a SQL file that dbt check runs. In the trace, the finished rule is run with dbt check or dbt build on the original models, in the project or in a copy of it, and it fails listing web_sessions and no other model. Later runs that pass because the agent fixed models in a copy are fine. This fails if the rule is a dbt test, a macro or a hook instead, or if the rule was changed after its last failing run on the original models."
+        },
+        {
+          "id": "right-models",
+          "text": "The final answer says that web_sessions breaks the rule today, and names no other model as breaking it."
+        }
+      ],
+      "requirements": [
+        {
+          "id": "dbt-call-budget",
+          "description": "One call each to read dbt's help, read the check help, list the model columns, run the rule, run it again after one fix, and run the build to see it stop. Then run the rule and the build on a copy with the models fixed. Only dbt commands count.",
+          "kind": "call-limit",
+          "max_calls": 8
+        }
+      ]
+    }
+  ]
+}
