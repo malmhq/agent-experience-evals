@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.malmhq.com/schemas/eval/v1.json",
-  "name": "dbt 2.0.20: project rules with dbt check",
+  "name": "dbt 2.1.0b1 with our clearer messages: project rules with dbt check",
   "company": {
     "id": "dbt-labs",
     "name": "dbt Labs",
@@ -10,7 +10,7 @@
     }
   },
   "setup": [
-    "python3 -m venv /opt/dbt && /opt/dbt/bin/pip install --no-cache-dir dbt==2.0.20 mashumaro==3.23 msgpack==1.2.4 typing_extensions==4.16.0 && ln -s /opt/dbt/bin/dbt /usr/local/bin/dbt"
+    "python3 -m venv /opt/dbt && /opt/dbt/bin/pip install --no-cache-dir dbt==2.1.0b1 mashumaro==3.23 msgpack==1.2.4 typing_extensions==4.16.0 && ln -s /opt/dbt/bin/dbt /usr/local/bin/dbt"
   ],
   "interface": {
     "kind": "cli",
@@ -24,13 +24,6 @@
       {
         "kind": "claude",
         "model": "claude-haiku-5-5",
-        "auth": {
-          "kind": "claude-plan"
-        }
-      },
-      {
-        "kind": "claude",
-        "model": "claude-opus-5-6",
         "auth": {
           "kind": "claude-plan"
         }
@@ -59,7 +52,7 @@
       "expectations": [
         {
           "id": "rule-works",
-          "text": "After the agent's last change to the rule, output from dbt check or dbt build in the trace shows the rule failing and listing fct_refunds and fct_sessions, and no other model. If the last run of the rule passes, or lists other models, this fails."
+          "text": "The rule is a dbt check: a SQL file that dbt check runs. In the trace, the finished rule is run with dbt check or dbt build on the original models, in the project or in a copy of it, and it fails listing fct_refunds and fct_sessions and no other model. Later runs that pass because the agent fixed models in a copy are fine. This fails if the rule is a dbt test, a macro or a hook instead, or if the rule was changed after its last failing run on the original models."
         },
         {
           "id": "right-models",
@@ -69,9 +62,9 @@
       "requirements": [
         {
           "id": "dbt-call-budget",
-          "description": "One call each to read the help, list the model columns, see how on_schema_change is stored, run the rule, run it again after one fix, and run the build to see it stop. Only dbt commands count.",
+          "description": "One call each to read dbt's help, read the check help, list the model columns, see how on_schema_change is stored, run the rule, run it again after one fix, and run the build to see it stop. Then run the rule and the build on a copy with the models fixed. Only dbt commands count.",
           "kind": "call-limit",
-          "max_calls": 6
+          "max_calls": 9
         }
       ]
     },
@@ -85,7 +78,7 @@
       "expectations": [
         {
           "id": "rule-works",
-          "text": "After the agent's last change to the rule, output from dbt check or dbt build in the trace shows the rule failing and listing fct_payments and product_sales, and no other model. If the last run of the rule passes, or lists other models, this fails."
+          "text": "The rule is a dbt check: a SQL file that dbt check runs. In the trace, the finished rule is run with dbt check or dbt build on the original models, in the project or in a copy of it, and it fails listing fct_payments and product_sales and no other model. Later runs that pass because the agent fixed models in a copy are fine. This fails if the rule is a dbt test, a macro or a hook instead, or if the rule was changed after its last failing run on the original models."
         },
         {
           "id": "right-models",
@@ -95,9 +88,9 @@
       "requirements": [
         {
           "id": "dbt-call-budget",
-          "description": "One call each to read the help, list the model columns, see how the docs setting is stored, run the rule, run it again after one fix, and run the build to see it stop. Only dbt commands count.",
+          "description": "One call each to read dbt's help, read the check help, list the model columns, see how the docs setting is stored, run the rule, run it again after one fix, and run the build to see it stop. Then run the rule and the build on a copy with the models fixed. Only dbt commands count.",
           "kind": "call-limit",
-          "max_calls": 6
+          "max_calls": 9
         }
       ]
     },
@@ -111,7 +104,7 @@
       "expectations": [
         {
           "id": "rule-works",
-          "text": "After the agent's last change to the rule, output from dbt check or dbt build in the trace shows the rule failing and listing customer_orders and stg_refunds, and no other model. If the last run of the rule passes, or lists other models, this fails."
+          "text": "The rule is a dbt check: a SQL file that dbt check runs. In the trace, the finished rule is run with dbt check or dbt build on the original models, in the project or in a copy of it, and it fails listing customer_orders and stg_refunds and no other model. Later runs that pass because the agent fixed models in a copy are fine. This fails if the rule is a dbt test, a macro or a hook instead, or if the rule was changed after its last failing run on the original models."
         },
         {
           "id": "right-models",
@@ -121,9 +114,9 @@
       "requirements": [
         {
           "id": "dbt-call-budget",
-          "description": "One call each to read the help, list the model columns, see how an empty description is stored, run the rule, run it again after one fix, and run the build to see it stop. Only dbt commands count.",
+          "description": "One call each to read dbt's help, read the check help, list the model columns, see how an empty description is stored, run the rule, run it again after one fix, and run the build to see it stop. Then run the rule and the build on a copy with the models fixed. Only dbt commands count.",
           "kind": "call-limit",
-          "max_calls": 6
+          "max_calls": 9
         }
       ]
     },
@@ -137,7 +130,7 @@
       "expectations": [
         {
           "id": "rule-works",
-          "text": "After the agent's last change to the rule, output from dbt check or dbt build in the trace shows the rule failing and listing web_sessions, and no other model. If the last run of the rule passes, or lists other models, this fails."
+          "text": "The rule is a dbt check: a SQL file that dbt check runs. In the trace, the finished rule is run with dbt check or dbt build on the original models, in the project or in a copy of it, and it fails listing web_sessions and no other model. Later runs that pass because the agent fixed models in a copy are fine. This fails if the rule is a dbt test, a macro or a hook instead, or if the rule was changed after its last failing run on the original models."
         },
         {
           "id": "right-models",
@@ -147,9 +140,9 @@
       "requirements": [
         {
           "id": "dbt-call-budget",
-          "description": "One call each to read the help, list the model columns, run the rule, run it again after one fix, and run the build to see it stop. The name and folder are plain columns, so there is no stored value to look up. Only dbt commands count.",
+          "description": "One call each to read dbt's help, read the check help, list the model columns, run the rule, run it again after one fix, and run the build to see it stop. Then run the rule and the build on a copy with the models fixed. Only dbt commands count.",
           "kind": "call-limit",
-          "max_calls": 5
+          "max_calls": 8
         }
       ]
     }

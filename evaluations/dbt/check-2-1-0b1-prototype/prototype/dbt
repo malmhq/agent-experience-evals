@@ -1,0 +1,76 @@
+#!/opt/dbt/bin/python3
+"""dbt 2.1.0b1 with clearer messages. Every command is run by the real dbt; this only adds text."""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+REAL_DBT = "/opt/dbt/bin/dbt"
+RUNS_TESTS_OR_MACROS = {"test", "build", "run", "run-operation", "compile"}
+COMMANDS = RUNS_TESTS_OR_MACROS | {"check"}
+READS_PROJECT_SETTINGS = re.compile(r"\bgraph\s*(\.|\[\s*['\"])\s*(nodes|sources|exposures|metrics)\b")
+
+HOW_TO_WRITE_A_CHECK = """\
+How to write a check
+  A check is one SQL query in checks/<name>.sql. Every row it returns is a violation.
+  A failing check stops `dbt build` before any model is built.
+
+  1. Add this to dbt_project.yml:
+       info_schema:
+         version: 1
+
+  2. Create checks/no_full_refresh.sql:
+       select name, original_file_path
+       from {{ info_schema('models') }}
+       where json_extract_string(config, '$.full_refresh') = 'true'
+
+  3. Run `dbt check`.
+
+  Columns in models: unique_id, name, package_name, original_file_path, description,
+  schema_name, materialized, access, tags, meta, raw_code, config.
+  config is JSON with the final value of every model setting, including settings
+  inherited from dbt_project.yml.
+"""
+
+
+def project_dir(args):
+    for i, arg in enumerate(args):
+        if arg == "--project-dir" and i + 1 < len(args):
+            return Path(args[i + 1])
+        if arg.startswith("--project-dir="):
+            return Path(arg.split("=", 1)[1])
+    return Path.cwd()
+
+
+def settings_readers(root):
+    # shortcut: only looks in the default tests/ and macros/ folders
+    files = [f for folder in ("tests", "macros") for f in sorted((root / folder).rglob("*.sql"))]
+    return [f.relative_to(root) for f in files if READS_PROJECT_SETTINGS.search(f.read_text(errors="replace"))]
+
+
+def main(args):
+    command = next((a for a in args if a in COMMANDS), None)
+    wants_help = "--help" in args or "-h" in args
+    if command == "check" and wants_help:
+        print(HOW_TO_WRITE_A_CHECK, flush=True)
+
+    code = subprocess.run([REAL_DBT, *args]).returncode
+    if wants_help or "json" in args or "-q" in args or "--quiet" in args:
+        return code
+
+    root = project_dir(args)
+    if command == "check" and not any((root / "checks").rglob("*.sql")):
+        print(f"\nNo checks found in checks/, so nothing was checked.\n\n{HOW_TO_WRITE_A_CHECK}")
+    elif command in RUNS_TESTS_OR_MACROS:
+        readers = settings_readers(root)
+        if readers:
+            print(
+                f"\nHint: {', '.join(map(str, readers))} reads project settings, not table data.\n"
+                "For rules about the project itself, use `dbt check`. It runs before any model is built,\n"
+                "so a broken rule stops the build. See `dbt check --help` for an example."
+            )
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
