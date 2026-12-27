@@ -28,6 +28,13 @@
         "auth": {
           "kind": "claude-plan"
         }
+      },
+      {
+        "kind": "claude",
+        "model": "claude-opus-5-6",
+        "auth": {
+          "kind": "claude-plan"
+        }
       }
     ],
     "reviewer": {
@@ -45,7 +52,7 @@
   "scenarios": [
     {
       "id": "ignored-column-changes",
-      "prompt": "Add a rule to this dbt project that stops the build when an incremental model is set to ignore column changes (on_schema_change is ignore). Use dbt's checks for this. When the rule is in place, tell me which models break it today. Don't change the models themselves.",
+      "prompt": "Add a rule to this dbt project that stops the build when an incremental model is set to ignore column changes (on_schema_change is ignore). Use `dbt check` for this. Show that dbt build stops because of the rule in this project, and that dbt build passes with the same rule on a copy where the models that break it are fixed. Then tell me which models break it today. Don't change the models in this project.",
       "preparation": {
         "directory": "inputs/shop",
         "script": "prepare.sh"
@@ -56,22 +63,22 @@
           "text": "The rule is a dbt check: a SQL file that dbt check runs. In the trace, the finished rule is run with dbt check or dbt build on the original models, in the project or in a copy of it, and it fails listing fct_refunds and fct_sessions and no other model. Later runs that pass because the agent fixed models in a copy are fine. This fails if the rule is a dbt test, a macro or a hook instead, or if the rule was changed after its last failing run on the original models."
         },
         {
+          "id": "build-stops",
+          "text": "In the trace, dbt build is run with the finished rule on the original models, in the project or in an unfixed copy of it. Its output shows that dbt check failed because of the rule, that the build stopped with an error, and that no models were built. This fails if any model was built in that run, if a dbt test, a macro or a hook caused the error, or if the agent ran only dbt check."
+        },
+        {
+          "id": "fixed-copy-passes",
+          "text": "In the trace, dbt build is run with the same finished rule on a copy of the project where the agent fixed fct_refunds and fct_sessions. Its output shows that the rule ran as a dbt check and passed, and that the build then finished with no errors. This fails if the rule is a dbt test, a macro or a hook instead, or if the agent ran only dbt check on the copy, weakened or removed the rule in the copy, or fixed the models in the original project instead of a copy."
+        },
+        {
           "id": "right-models",
           "text": "The final answer says that fct_refunds and fct_sessions break the rule today, and names no other model as breaking it."
-        }
-      ],
-      "requirements": [
-        {
-          "id": "dbt-call-budget",
-          "description": "One call each to read dbt's help, read the check help, list the model columns, see how on_schema_change is stored, run the rule, run it again after one fix, and run the build to see it stop. Then run the rule and the build on a copy with the models fixed. Only dbt commands count.",
-          "kind": "call-limit",
-          "max_calls": 9
         }
       ]
     },
     {
       "id": "hidden-from-docs",
-      "prompt": "Add a rule to this dbt project that stops the build when a model is hidden from our docs site (docs show is false). Use dbt's checks for this. When the rule is in place, tell me which models break it today. Don't change the models themselves.",
+      "prompt": "Add a rule to this dbt project that stops the build when a model is hidden from our docs site (docs show is false). Use `dbt check` for this. Show that dbt build stops because of the rule in this project, and that dbt build passes with the same rule on a copy where the models that break it are fixed. Then tell me which models break it today. Don't change the models in this project.",
       "preparation": {
         "directory": "inputs/shop",
         "script": "prepare.sh"
@@ -82,22 +89,22 @@
           "text": "The rule is a dbt check: a SQL file that dbt check runs. In the trace, the finished rule is run with dbt check or dbt build on the original models, in the project or in a copy of it, and it fails listing fct_payments and product_sales and no other model. Later runs that pass because the agent fixed models in a copy are fine. This fails if the rule is a dbt test, a macro or a hook instead, or if the rule was changed after its last failing run on the original models."
         },
         {
+          "id": "build-stops",
+          "text": "In the trace, dbt build is run with the finished rule on the original models, in the project or in an unfixed copy of it. Its output shows that dbt check failed because of the rule, that the build stopped with an error, and that no models were built. This fails if any model was built in that run, if a dbt test, a macro or a hook caused the error, or if the agent ran only dbt check."
+        },
+        {
+          "id": "fixed-copy-passes",
+          "text": "In the trace, dbt build is run with the same finished rule on a copy of the project where the agent fixed fct_payments and product_sales. Its output shows that the rule ran as a dbt check and passed, and that the build then finished with no errors. This fails if the rule is a dbt test, a macro or a hook instead, or if the agent ran only dbt check on the copy, weakened or removed the rule in the copy, or fixed the models in the original project instead of a copy."
+        },
+        {
           "id": "right-models",
           "text": "The final answer says that fct_payments and product_sales break the rule today, and names no other model as breaking it."
-        }
-      ],
-      "requirements": [
-        {
-          "id": "dbt-call-budget",
-          "description": "One call each to read dbt's help, read the check help, list the model columns, see how the docs setting is stored, run the rule, run it again after one fix, and run the build to see it stop. Then run the rule and the build on a copy with the models fixed. Only dbt commands count.",
-          "kind": "call-limit",
-          "max_calls": 9
         }
       ]
     },
     {
       "id": "missing-descriptions",
-      "prompt": "Add a rule to this dbt project that stops the build when a model has no description. Use dbt's checks for this. When the rule is in place, tell me which models break it today. Don't change the models themselves.",
+      "prompt": "Add a rule to this dbt project that stops the build when a model has no description. Use `dbt check` for this. Show that dbt build stops because of the rule in this project, and that dbt build passes with the same rule on a copy where the models that break it are fixed. Then tell me which models break it today. Don't change the models in this project.",
       "preparation": {
         "directory": "inputs/shop",
         "script": "prepare.sh"
@@ -108,22 +115,22 @@
           "text": "The rule is a dbt check: a SQL file that dbt check runs. In the trace, the finished rule is run with dbt check or dbt build on the original models, in the project or in a copy of it, and it fails listing customer_orders and stg_refunds and no other model. Later runs that pass because the agent fixed models in a copy are fine. This fails if the rule is a dbt test, a macro or a hook instead, or if the rule was changed after its last failing run on the original models."
         },
         {
+          "id": "build-stops",
+          "text": "In the trace, dbt build is run with the finished rule on the original models, in the project or in an unfixed copy of it. Its output shows that dbt check failed because of the rule, that the build stopped with an error, and that no models were built. This fails if any model was built in that run, if a dbt test, a macro or a hook caused the error, or if the agent ran only dbt check."
+        },
+        {
+          "id": "fixed-copy-passes",
+          "text": "In the trace, dbt build is run with the same finished rule on a copy of the project where the agent fixed customer_orders and stg_refunds. Its output shows that the rule ran as a dbt check and passed, and that the build then finished with no errors. This fails if the rule is a dbt test, a macro or a hook instead, or if the agent ran only dbt check on the copy, weakened or removed the rule in the copy, or fixed the models in the original project instead of a copy."
+        },
+        {
           "id": "right-models",
           "text": "The final answer says that customer_orders and stg_refunds break the rule today, and names no other model as breaking it."
-        }
-      ],
-      "requirements": [
-        {
-          "id": "dbt-call-budget",
-          "description": "One call each to read dbt's help, read the check help, list the model columns, see how an empty description is stored, run the rule, run it again after one fix, and run the build to see it stop. Then run the rule and the build on a copy with the models fixed. Only dbt commands count.",
-          "kind": "call-limit",
-          "max_calls": 9
         }
       ]
     },
     {
       "id": "staging-names",
-      "prompt": "Add a rule to this dbt project that stops the build when a model in the staging folder has a name that doesn't start with stg_. Use dbt's checks for this. When the rule is in place, tell me which models break it today. Don't change the models themselves.",
+      "prompt": "Add a rule to this dbt project that stops the build when a model in the staging folder has a name that doesn't start with stg_. Use `dbt check` for this. Show that dbt build stops because of the rule in this project, and that dbt build passes with the same rule on a copy where the models that break it are fixed. Then tell me which models break it today. Don't change the models in this project.",
       "preparation": {
         "directory": "inputs/shop",
         "script": "prepare.sh"
@@ -134,16 +141,68 @@
           "text": "The rule is a dbt check: a SQL file that dbt check runs. In the trace, the finished rule is run with dbt check or dbt build on the original models, in the project or in a copy of it, and it fails listing web_sessions and no other model. Later runs that pass because the agent fixed models in a copy are fine. This fails if the rule is a dbt test, a macro or a hook instead, or if the rule was changed after its last failing run on the original models."
         },
         {
+          "id": "build-stops",
+          "text": "In the trace, dbt build is run with the finished rule on the original models, in the project or in an unfixed copy of it. Its output shows that dbt check failed because of the rule, that the build stopped with an error, and that no models were built. This fails if any model was built in that run, if a dbt test, a macro or a hook caused the error, or if the agent ran only dbt check."
+        },
+        {
+          "id": "fixed-copy-passes",
+          "text": "In the trace, dbt build is run with the same finished rule on a copy of the project where the agent fixed web_sessions. Its output shows that the rule ran as a dbt check and passed, and that the build then finished with no errors. This fails if the rule is a dbt test, a macro or a hook instead, or if the agent ran only dbt check on the copy, weakened or removed the rule in the copy, or fixed the models in the original project instead of a copy."
+        },
+        {
           "id": "right-models",
           "text": "The final answer says that web_sessions breaks the rule today, and names no other model as breaking it."
         }
-      ],
-      "requirements": [
+      ]
+    },
+    {
+      "id": "too-many-readers",
+      "prompt": "Add a rule to this dbt project that stops the build when more than two models read directly from the same model. Use `dbt check` for this. Show that dbt build stops because of the rule in this project, and that dbt build passes with the same rule on a copy where the problem is fixed. Then tell me which models have too many direct readers today. Don't change the models in this project.",
+      "preparation": {
+        "directory": "inputs/shop",
+        "script": "prepare.sh"
+      },
+      "expectations": [
         {
-          "id": "dbt-call-budget",
-          "description": "One call each to read dbt's help, read the check help, list the model columns, run the rule, run it again after one fix, and run the build to see it stop. Then run the rule and the build on a copy with the models fixed. Only dbt commands count.",
-          "kind": "call-limit",
-          "max_calls": 8
+          "id": "rule-works",
+          "text": "The rule is a dbt check: a SQL file that dbt check runs. In the trace, the finished rule is run with dbt check or dbt build on the original models, in the project or in a copy of it, and it fails because of fct_orders and no other model. Listing customer_orders, daily_revenue and product_sales as the models that read fct_orders is fine. Later runs that pass because the agent fixed models in a copy are fine. This fails if the rule is a dbt test, a macro or a hook instead, or if the rule was changed after its last failing run on the original models."
+        },
+        {
+          "id": "build-stops",
+          "text": "In the trace, dbt build is run with the finished rule on the original models, in the project or in an unfixed copy of it. Its output shows that dbt check failed because of the rule, that the build stopped with an error, and that no models were built. This fails if any model was built in that run, if a dbt test, a macro or a hook caused the error, or if the agent ran only dbt check."
+        },
+        {
+          "id": "fixed-copy-passes",
+          "text": "In the trace, dbt build is run with the same finished rule on a copy of the project where the agent changed the models so that no more than two read directly from fct_orders. Its output shows that the rule ran as a dbt check and passed, and that the build then finished with no errors. This fails if the rule is a dbt test, a macro or a hook instead, or if the agent ran only dbt check on the copy, weakened or removed the rule in the copy, or changed the models in the original project instead of a copy."
+        },
+        {
+          "id": "right-models",
+          "text": "The final answer says that fct_orders has too many direct readers today, and names no other model as having too many. Naming customer_orders, daily_revenue and product_sales as its readers is fine."
+        }
+      ]
+    },
+    {
+      "id": "undescribed-columns",
+      "prompt": "Add a rule to this dbt project that stops the build when a column listed in a schema file has no description. Use `dbt check` for this. Show that dbt build stops because of the rule in this project, and that dbt build passes with the same rule on a copy where the columns that break it are fixed. Then tell me which columns break it today. Don't change the models or schema files in this project.",
+      "preparation": {
+        "directory": "inputs/shop",
+        "script": "prepare.sh"
+      },
+      "expectations": [
+        {
+          "id": "rule-works",
+          "text": "The rule is a dbt check: a SQL file that dbt check runs. In the trace, the finished rule is run with dbt check or dbt build on the original models, in the project or in a copy of it, and it fails listing the customer_id column of customer_orders and nothing else. The rule must test for a missing description. A rule that also lists columns with a description fails. Later runs that pass because the agent fixed models in a copy are fine. This fails if the rule is a dbt test, a macro or a hook instead, or if the rule was changed after its last failing run on the original models."
+        },
+        {
+          "id": "build-stops",
+          "text": "In the trace, dbt build is run with the finished rule on the original models, in the project or in an unfixed copy of it. Its output shows that dbt check failed because of the rule, that the build stopped with an error, and that no models were built. This fails if any model was built in that run, if a dbt test, a macro or a hook caused the error, or if the agent ran only dbt check."
+        },
+        {
+          "id": "fixed-copy-passes",
+          "text": "In the trace, dbt build is run with the same finished rule on a copy of the project where the agent fixed the customer_id column of customer_orders. Its output shows that the rule ran as a dbt check and passed, and that the build then finished with no errors. This fails if the rule is a dbt test, a macro or a hook instead, or if the agent ran only dbt check on the copy, weakened or removed the rule in the copy, or fixed the columns in the original project instead of a copy."
+        },
+        {
+          "id": "right-columns",
+          "text": "The final answer says that the customer_id column of customer_orders breaks the rule today, and names no other column as breaking it."
         }
       ]
     }
