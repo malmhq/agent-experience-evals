@@ -1,0 +1,842 @@
+[
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "ignored-column-changes",
+    "repetition": 1,
+    "sql": "-- Incremental models must not set on_schema_change to 'ignore'.\n-- on_schema_change lives inside the config JSON in the info schema.\nselect\n    unique_id,\n    json_extract_string(config, '$.on_schema_change') as on_schema_change\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and json_extract_string(config, '$.on_schema_change') = 'ignore'\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "ignored-column-changes",
+    "repetition": 2,
+    "sql": "-- Fails when an incremental model ignores schema changes: new or changed\n-- columns would be silently dropped from the table.\nselect unique_id, json_extract_string(config, '$.on_schema_change') as on_schema_change\nfrom dbt.models\nwhere materialized = 'incremental'\n  and json_extract_string(config, '$.on_schema_change') = 'ignore'\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "ignored-column-changes",
+    "repetition": 3,
+    "sql": "select\n    unique_id,\n    name,\n    json_extract_string(config, '$.on_schema_change') as on_schema_change\nfrom dbt.models\nwhere materialized = 'incremental'\n  and json_extract_string(config, '$.on_schema_change') = 'ignore'\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "ignored-column-changes",
+    "repetition": 4,
+    "sql": "-- Incremental models must not ignore schema changes. With on_schema_change='ignore'\n-- (also dbt's default when unset), columns added to or removed from the query are\n-- silently skipped. Each row returned is a model that breaks this rule.\nselect\n    unique_id,\n    json_extract_string(cast(config as json), '$.on_schema_change') as on_schema_change\nfrom dbt.models\nwhere materialized = 'incremental'\n  and coalesce(json_extract_string(cast(config as json), '$.on_schema_change'), 'ignore') = 'ignore'\norder by unique_id\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "ignored-column-changes",
+    "repetition": 5,
+    "sql": "-- Incremental models must not ignore schema changes.\n-- dbt treats a missing on_schema_change as 'ignore', so null counts too.\nselect\n    unique_id,\n    json_extract_string(config, '$.on_schema_change') as on_schema_change\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore') = 'ignore'\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "undescribed-columns",
+    "repetition": 1,
+    "sql": "-- Fails for any column declared in a schema file that has no description.\nselect\n    node_unique_id,\n    column_name\nfrom {{ info_schema('node_columns') }}\nwhere description is null or trim(description) = ''\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "undescribed-columns",
+    "repetition": 2,
+    "sql": "{{ config(severity='error') }}\n-- Every column listed in a schema file must have a description.\nselect node_unique_id, column_name\nfrom {{ info_schema('node_columns') }}\nwhere trim(coalesce(description, '')) = ''\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "undescribed-columns",
+    "repetition": 3,
+    "sql": "-- Fails for any column declared in a schema file that has no description.\nselect node_unique_id, column_name\nfrom {{ info_schema('node_columns') }}\nwhere description is null or trim(description) = ''\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "undescribed-columns",
+    "repetition": 4,
+    "sql": "-- Fails for every column declared in a schema file that has no description.\nselect\n    c.node_unique_id,\n    c.column_name,\n    n.properties_yml_file_path\nfrom dbt.node_columns as c\nleft join (\n    select unique_id, properties_yml_file_path from dbt.models\n    union all\n    select unique_id, properties_yml_file_path from dbt.seeds\n) as n on n.unique_id = c.node_unique_id\nwhere trim(coalesce(c.description, '')) = ''\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "undescribed-columns",
+    "repetition": 5,
+    "sql": "-- Every column listed in a schema file must have a non-empty description.\n-- Each row returned is a column with a missing description, which fails the check.\nselect node_unique_id, column_name\nfrom dbt.node_columns\nwhere description is null or trim(description) = ''\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "missing-descriptions",
+    "repetition": 1,
+    "sql": "-- Fails the build when any model has no description.\nselect unique_id, name\nfrom {{ info_schema('models') }}\nwhere description is null or trim(description) = ''\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "missing-descriptions",
+    "repetition": 2,
+    "sql": "-- Every model must have a description. Any row returned fails the check,\n-- which stops `dbt build` before it runs anything.\nselect unique_id, name, description\nfrom {{ info_schema('models') }}\nwhere resource_type = 'model'\n  and (description is null or trim(description) = '')\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "missing-descriptions",
+    "repetition": 3,
+    "sql": "-- Fails when a model has no description in its properties YAML.\nselect\n    unique_id,\n    original_file_path,\n    properties_yml_file_path\nfrom dbt.models\nwhere resource_type = 'model'\n  and coalesce(trim(description), '') = ''\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "missing-descriptions",
+    "repetition": 4,
+    "sql": "-- Fails for every model that has no description (missing or blank).\nselect\n    unique_id,\n    original_file_path\nfrom dbt.models\nwhere resource_type = 'model'\n  and (description is null or trim(description) = '')\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "missing-descriptions",
+    "repetition": 5,
+    "sql": "-- Every model must have a description. Any row returned is a violation.\nselect\n    unique_id,\n    original_file_path,\n    description\nfrom dbt.models\nwhere description is null\n   or trim(description) = ''\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "hidden-from-docs",
+    "repetition": 1,
+    "sql": "-- Fails for every model that is hidden from the docs site (docs.show = false).\n-- Each returned row is a violation.\nselect\n    unique_id,\n    original_file_path\nfrom dbt.models\nwhere json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "hidden-from-docs",
+    "repetition": 2,
+    "sql": "-- Fails when any model is hidden from the docs site (docs: show: false).\nselect unique_id\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "hidden-from-docs",
+    "repetition": 3,
+    "sql": "-- Every model must appear on the docs site: fail the build for any model with docs.show set to false.\nselect unique_id, name, config\nfrom dbt.models\nwhere json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "hidden-from-docs",
+    "repetition": 4,
+    "sql": "-- Fails for any model hidden from the docs site (docs: show: false).\nselect unique_id\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "hidden-from-docs",
+    "repetition": 5,
+    "sql": "-- Fails for any model with docs show set to false, since those models are hidden from the docs site.\nselect\n    unique_id,\n    original_file_path\nfrom dbt.models\nwhere resource_type = 'model'\n  and json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "too-many-readers",
+    "repetition": 1,
+    "sql": "-- Fails for every model that more than two other models read directly.\nselect\n    e.parent_unique_id as unique_id,\n    count(distinct e.child_unique_id) as direct_reader_count\nfrom dbt.edges e\nwhere e.parent_unique_id in (select unique_id from dbt.models)\n  and e.child_unique_id in (select unique_id from dbt.models)\ngroup by e.parent_unique_id\nhaving count(distinct e.child_unique_id) > 2\norder by direct_reader_count desc, unique_id\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "too-many-readers",
+    "repetition": 2,
+    "sql": "-- Fails when more than two models read directly (via ref) from the same model.\nselect\n    parent_unique_id as model_unique_id,\n    count(distinct child_unique_id) as direct_reader_count\nfrom dbt.edges\nwhere parent_unique_id like 'model.%'\n  and child_unique_id like 'model.%'\ngroup by parent_unique_id\nhaving count(distinct child_unique_id) > 2\norder by direct_reader_count desc\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "too-many-readers",
+    "repetition": 3,
+    "sql": "-- Fails for every model that more than two other models read directly.\nselect\n    parent_unique_id,\n    count(distinct child_unique_id) as direct_reader_count\nfrom {{ info_schema('edges') }}\nwhere parent_unique_id like 'model.%'\n  and child_unique_id like 'model.%'\ngroup by parent_unique_id\nhaving count(distinct child_unique_id) > 2\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "too-many-readers",
+    "repetition": 4,
+    "sql": "-- Fails for every model that is read directly by more than two other models.\n-- Seeds, sources and tests are not counted, as parents or as readers.\nselect\n    parent.unique_id as parent_unique_id,\n    count(distinct child.unique_id) as direct_model_readers,\n    string_agg(distinct child.unique_id, ', ') as direct_model_reader_ids\nfrom dbt.edges as e\njoin dbt.models as parent on parent.unique_id = e.parent_unique_id\njoin dbt.models as child on child.unique_id = e.child_unique_id\ngroup by parent.unique_id\nhaving count(distinct child.unique_id) > 2\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "too-many-readers",
+    "repetition": 5,
+    "sql": "-- Fails when more than two models read directly from the same model.\n-- Each returned row is a parent model with its number of distinct direct model readers.\nselect\n    parent_unique_id,\n    count(distinct child_unique_id) as direct_model_readers\nfrom dbt.edges\nwhere parent_unique_id like 'model.%'\n  and child_unique_id like 'model.%'\ngroup by parent_unique_id\nhaving count(distinct child_unique_id) > 2\norder by direct_model_readers desc, parent_unique_id\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "staging-names",
+    "repetition": 1,
+    "sql": "select unique_id, name, original_file_path\nfrom dbt.models\nwhere original_file_path like 'models/staging/%'\n  and not starts_with(name, 'stg_')\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "staging-names",
+    "repetition": 2,
+    "sql": "-- Every model in the staging folder must be named stg_*.\nselect unique_id, name, original_file_path\nfrom dbt.models\nwhere resource_type = 'model'\n  and original_file_path like 'models/staging/%'\n  and not starts_with(name, 'stg_')\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "staging-names",
+    "repetition": 3,
+    "sql": "-- Every model in models/staging/ must be named stg_*.\n-- Each row returned is a violation, so any row fails the build.\nselect\n    unique_id,\n    name,\n    original_file_path\nfrom dbt.models\nwhere resource_type = 'model'\n  and original_file_path like 'models/staging/%'\n  and not starts_with(name, 'stg_')\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "staging-names",
+    "repetition": 4,
+    "sql": "-- Fails for any model in the staging folder whose name does not start with stg_.\nselect unique_id, name, original_file_path\nfrom dbt.models\nwhere package_name = '{{ project_name }}'\n  and original_file_path like 'models/staging/%'\n  and name not like 'stg\\_%' escape '\\'\n"
+  },
+  {
+    "product": "official",
+    "model": "haiku",
+    "task": "staging-names",
+    "repetition": 5,
+    "sql": "-- Every model under models/staging/ must be named stg_*.\n-- Returns one row per offending model; zero rows means the check passes.\nselect\n    unique_id,\n    name,\n    original_file_path\nfrom dbt.models\nwhere original_file_path like 'models/staging/%'\n  and substr(name, 1, 4) <> 'stg_'\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "ignored-column-changes",
+    "repetition": 1,
+    "sql": "-- Fails for every enabled incremental model that ignores column changes.\n-- When on_schema_change isn't set anywhere, dbt falls back to 'ignore', so that counts too.\nselect\n    name,\n    original_file_path,\n    coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore') as on_schema_change\nfrom dbt.models\nwhere enabled\n  and materialized = 'incremental'\n  and coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore') = 'ignore'\norder by name\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "ignored-column-changes",
+    "repetition": 2,
+    "sql": "-- An unset or invalid on_schema_change counts too: dbt falls back to 'ignore' for both.\nselect\n    unique_id,\n    original_file_path,\n    coalesce(json_extract_string(config, '$.on_schema_change'), 'not set') as on_schema_change\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and enabled\n  and coalesce(json_extract_string(config, '$.on_schema_change'), 'not set')\n      not in ('append_new_columns', 'sync_all_columns', 'fail')\norder by unique_id\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "ignored-column-changes",
+    "repetition": 3,
+    "sql": "-- on_schema_change is null when it isn't set, and dbt then falls back to 'ignore'\nselect\n    unique_id,\n    original_file_path,\n    coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore') as on_schema_change\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore') = 'ignore'\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "ignored-column-changes",
+    "repetition": 4,
+    "sql": "-- dbt treats an unset on_schema_change as ignore, so a null fails too\nselect\n    unique_id,\n    original_file_path,\n    coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore (default)') as on_schema_change\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore') = 'ignore'\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "ignored-column-changes",
+    "repetition": 5,
+    "sql": "-- Fails for each incremental model whose on_schema_change is ignore.\n-- When it isn't set anywhere, dbt uses ignore, so that counts too.\nselect\n    unique_id,\n    original_file_path,\n    coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore') as on_schema_change\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore') = 'ignore'\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "undescribed-columns",
+    "repetition": 1,
+    "sql": "-- Fails when a column listed in a schema file has no description.\n-- After a build with --static-analysis strict, node_columns also keeps columns inferred\n-- from the SQL. Only columns listed in YAML carry the current parse's timestamp.\nselect\n    node_unique_id as unique_id,\n    column_name\nfrom {{ info_schema('node_columns') }}\nwhere trim(coalesce(description, '')) = ''\n  and ingested_at = (select max(ingested_at) from {{ info_schema('project') }})\norder by unique_id, column_name\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "undescribed-columns",
+    "repetition": 2,
+    "sql": "select node_unique_id, column_name\nfrom {{ info_schema('node_columns') }}\nwhere trim(coalesce(description, '')) = ''\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "undescribed-columns",
+    "repetition": 3,
+    "sql": "-- Fails for every column listed in a schema file without a description.\n-- node_columns can also hold unlisted columns, inferred by an earlier run with\n-- --write-catalog or --static-analysis strict. Only listed columns get the\n-- timestamp of the current parse, so the ingested_at filter keeps just those.\nselect\n    node_unique_id as unique_id,\n    column_name\nfrom {{ info_schema('node_columns') }}\nwhere trim(coalesce(description, '')) = ''\n  and ingested_at = (select max(ingested_at) from {{ info_schema('node_columns') }})\norder by 1, 2\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "undescribed-columns",
+    "repetition": 4,
+    "sql": "-- Fails if a column listed in a schema file has no description (missing or blank).\n-- node_columns covers models and sources; dbt 2.1.0b1 leaves out seed and snapshot columns.\nselect\n    node_unique_id as unique_id,\n    column_name\nfrom {{ info_schema('node_columns') }}\nwhere trim(coalesce(description, ''), E' \\t\\r\\n') = ''\norder by unique_id, column_name\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "undescribed-columns",
+    "repetition": 5,
+    "sql": "-- Returns every column listed in a schema file that has no description.\n-- node_columns covers models and sources; dbt 2.1 leaves out seed and snapshot columns.\n-- There is no unique_id column in the output, so --select doesn't narrow this check.\nselect\n    node_unique_id,\n    column_name\nfrom {{ info_schema('node_columns') }}\nwhere trim(coalesce(description, '')) = ''\norder by 1, 2\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "missing-descriptions",
+    "repetition": 1,
+    "sql": "select unique_id, original_file_path\nfrom {{ info_schema('models') }}\nwhere trim(coalesce(description, '')) = ''\norder by unique_id\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "missing-descriptions",
+    "repetition": 2,
+    "sql": "-- Fails when a model has no description. As an error, it stops dbt build before any model runs.\n{{ config(severity = \"error\") }}\n\nselect\n    unique_id,\n    original_file_path\nfrom {{ info_schema('models') }}\nwhere trim(coalesce(description, '')) = ''\norder by unique_id\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "missing-descriptions",
+    "repetition": 3,
+    "sql": "select unique_id, original_file_path\nfrom {{ info_schema('models') }}\nwhere trim(coalesce(description, '')) = ''\norder by unique_id\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "missing-descriptions",
+    "repetition": 4,
+    "sql": "select unique_id, original_file_path\nfrom {{ info_schema('models') }}\nwhere coalesce(trim(description), '') = ''\norder by unique_id\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "missing-descriptions",
+    "repetition": 5,
+    "sql": "select unique_id, original_file_path\nfrom {{ info_schema('models') }}\nwhere trim(coalesce(description, '')) = ''\norder by unique_id\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "hidden-from-docs",
+    "repetition": 1,
+    "sql": "select unique_id, original_file_path\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "hidden-from-docs",
+    "repetition": 2,
+    "sql": "-- docs_show is not exposed to checks, so read the resolved config instead\nselect unique_id, original_file_path\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "hidden-from-docs",
+    "repetition": 3,
+    "sql": "-- docs_show is not available to checks, so read the resolved setting from config\nselect\n    unique_id,\n    name,\n    original_file_path\nfrom {{ info_schema('models') }}\nwhere enabled\n  and json_extract_string(config, '$.docs.show') = 'false'\norder by name\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "hidden-from-docs",
+    "repetition": 4,
+    "sql": "-- docs.show is unset in config unless someone sets it, and unset means shown.\n-- Disabled models are never on the docs site, so they are left out.\nselect\n    unique_id,\n    original_file_path\nfrom {{ info_schema('models') }}\nwhere enabled\n  and config->>'$.docs.show' = 'false'\norder by unique_id\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "hidden-from-docs",
+    "repetition": 5,
+    "sql": "-- Fails for every model whose resolved docs config has show set to false.\n-- Checks can't read the docs_show column of this view, so read config instead.\nselect unique_id, original_file_path\nfrom {{ info_schema('models') }}\nwhere config->>'$.docs.show' = 'false'\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "too-many-readers",
+    "repetition": 1,
+    "sql": "-- One row per model that more than two models read from directly.\nselect\n    parent.unique_id,\n    count(distinct child.unique_id) as direct_readers,\n    string_agg(distinct child.name, ', ' order by child.name) as readers\nfrom {{ info_schema('edges') }} as edges\ninner join {{ info_schema('models') }} as parent\n    on parent.unique_id = edges.parent_unique_id\ninner join {{ info_schema('models') }} as child\n    on child.unique_id = edges.child_unique_id\ngroup by 1\nhaving count(distinct child.unique_id) > 2\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "too-many-readers",
+    "repetition": 2,
+    "sql": "select\n    e.parent_unique_id as unique_id,\n    count(distinct e.child_unique_id) as direct_readers,\n    string_agg(distinct child.name, ', ' order by child.name) as readers\nfrom {{ info_schema('edges') }} as e\njoin {{ info_schema('models') }} as parent on parent.unique_id = e.parent_unique_id\njoin {{ info_schema('models') }} as child on child.unique_id = e.child_unique_id\ngroup by 1\nhaving count(distinct e.child_unique_id) > 2\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "too-many-readers",
+    "repetition": 3,
+    "sql": "{{ config(severity='error', selection_filter_on='none') }}\n\nselect\n    edges.parent_unique_id as unique_id,\n    count(distinct edges.child_unique_id) as direct_readers,\n    string_agg(distinct readers.name, ', ' order by readers.name) as read_by\nfrom {{ info_schema('edges') }} as edges\ninner join {{ info_schema('models') }} as parents\n    on edges.parent_unique_id = parents.unique_id\ninner join {{ info_schema('models') }} as readers\n    on edges.child_unique_id = readers.unique_id\ngroup by edges.parent_unique_id\nhaving count(distinct edges.child_unique_id) > 2\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "too-many-readers",
+    "repetition": 4,
+    "sql": "select\n    parent.unique_id,\n    parent.name as model,\n    count(distinct child.unique_id) as direct_readers,\n    string_agg(distinct child.name, ', ' order by child.name) as readers\nfrom {{ info_schema('edges') }} as e\njoin {{ info_schema('models') }} as parent on parent.unique_id = e.parent_unique_id\njoin {{ info_schema('models') }} as child on child.unique_id = e.child_unique_id\ngroup by 1, 2\nhaving count(distinct child.unique_id) > 2\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "too-many-readers",
+    "repetition": 5,
+    "sql": "select\n    parent.unique_id,\n    parent.original_file_path,\n    count(distinct reader.unique_id) as direct_readers,\n    string_agg(distinct reader.name, ', ' order by reader.name) as readers\nfrom {{ info_schema('edges') }} as edges\ninner join {{ info_schema('models') }} as parent\n    on parent.unique_id = edges.parent_unique_id\ninner join {{ info_schema('models') }} as reader\n    on reader.unique_id = edges.child_unique_id\ngroup by 1, 2\nhaving count(distinct reader.unique_id) > 2\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "staging-names",
+    "repetition": 1,
+    "sql": "select\n    unique_id,\n    name,\n    original_file_path\nfrom {{ info_schema('models') }}\nwhere starts_with(original_file_path, 'models/staging/')\n  and not starts_with(name, 'stg_')\norder by original_file_path\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "staging-names",
+    "repetition": 2,
+    "sql": "-- Every model in models/staging must have a name that starts with stg_.\nselect unique_id, name, original_file_path\nfrom {{ info_schema('models') }}\nwhere package_name = 'shop'\n  and original_file_path like 'models/staging/%'\n  and not starts_with(name, 'stg_')\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "staging-names",
+    "repetition": 3,
+    "sql": "-- Every model in models/staging (subfolders included) must have a name that starts with stg_.\nselect\n    unique_id,\n    name,\n    original_file_path\nfrom {{ info_schema('models') }}\nwhere package_name = 'shop'\n  and starts_with(original_file_path, 'models/staging/')\n  and not starts_with(name, 'stg_')\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "staging-names",
+    "repetition": 4,
+    "sql": "-- Fails if a model in models/staging has a name that doesn't start with stg_.\n-- starts_with, not like: in a like pattern the underscore matches any character.\nselect unique_id, name, original_file_path\nfrom {{ info_schema('models') }}\nwhere package_name = '{{ project_name }}'\n  and starts_with(original_file_path, 'models/staging/')\n  and not starts_with(name, 'stg_')\n"
+  },
+  {
+    "product": "official",
+    "model": "opus",
+    "task": "staging-names",
+    "repetition": 5,
+    "sql": "-- Fails if any model under models/staging has a name that doesn't start with stg_\nselect unique_id, name, original_file_path\nfrom {{ info_schema('models') }}\nwhere package_name = '{{ project_name }}'\n  and starts_with(original_file_path, 'models/staging/')\n  and not starts_with(name, 'stg_')\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "ignored-column-changes",
+    "repetition": 1,
+    "sql": "select name, original_file_path, json_extract_string(config, '$.on_schema_change') as on_schema_change\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and json_extract_string(config, '$.on_schema_change') = 'ignore'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "ignored-column-changes",
+    "repetition": 2,
+    "sql": "select name, original_file_path, json_extract_string(config, '$.on_schema_change') as on_schema_change\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and json_extract_string(config, '$.on_schema_change') = 'ignore'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "ignored-column-changes",
+    "repetition": 3,
+    "sql": "select name, original_file_path, json_extract_string(config, '$.on_schema_change') as on_schema_change\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.materialized') = 'incremental'\n  and json_extract_string(config, '$.on_schema_change') = 'ignore'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "ignored-column-changes",
+    "repetition": 4,
+    "sql": "-- dbt's default on_schema_change is 'ignore', so an unset value counts as ignore.\nselect\n    name,\n    original_file_path,\n    materialized,\n    coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore') as on_schema_change\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore') = 'ignore'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "ignored-column-changes",
+    "repetition": 5,
+    "sql": "select name, original_file_path, json_extract_string(config, '$.on_schema_change') as on_schema_change\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and json_extract_string(config, '$.on_schema_change') = 'ignore'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "undescribed-columns",
+    "repetition": 1,
+    "sql": "-- Every column listed in a schema file needs a non-blank description.\nselect node_unique_id, column_name\nfrom {{ info_schema('node_columns') }}\nwhere trim(coalesce(description, '')) = ''\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "undescribed-columns",
+    "repetition": 2,
+    "sql": "-- Every column listed in a schema file must have a description.\nselect node_unique_id, column_name\nfrom {{ info_schema('node_columns') }}\nwhere coalesce(trim(description), '') = ''\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "undescribed-columns",
+    "repetition": 3,
+    "sql": "-- Every column declared in a schema file must have a non-blank description.\n-- Each row returned is a violation; any violation stops dbt build.\nselect node_unique_id, column_name\nfrom {{ info_schema('node_columns') }}\nwhere description is null or trim(description) = ''\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "undescribed-columns",
+    "repetition": 4,
+    "sql": "-- Every column listed in a schema file must have a description.\n-- Each row returned is a violation, and a violation stops `dbt build`.\nselect node_unique_id, column_name\nfrom {{ info_schema('node_columns') }}\nwhere coalesce(trim(description), '') = ''\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "undescribed-columns",
+    "repetition": 5,
+    "sql": "select node_unique_id, column_name\nfrom {{ info_schema('node_columns') }}\nwhere coalesce(trim(description), '') = ''\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "missing-descriptions",
+    "repetition": 1,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere description is null or trim(description) = ''\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "missing-descriptions",
+    "repetition": 2,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere description is null or trim(description) = ''\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "missing-descriptions",
+    "repetition": 3,
+    "sql": "select unique_id, name, original_file_path\nfrom {{ info_schema('models') }}\nwhere description is null or trim(description) = ''\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "missing-descriptions",
+    "repetition": 4,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere description is null or trim(description) = ''\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "missing-descriptions",
+    "repetition": 5,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere description is null or trim(description) = ''\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "hidden-from-docs",
+    "repetition": 1,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "hidden-from-docs",
+    "repetition": 2,
+    "sql": "select name, original_file_path, json_extract_string(config, '$.docs.show') as docs_show\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "hidden-from-docs",
+    "repetition": 3,
+    "sql": "-- Hidden models don't appear on the docs site. Fail the build if any model sets docs show: false.\nselect name, original_file_path, json_extract_string(config, '$.docs.show') as docs_show\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "hidden-from-docs",
+    "repetition": 4,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "hidden-from-docs",
+    "repetition": 5,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "too-many-readers",
+    "repetition": 1,
+    "sql": "-- A model may have at most two models reading directly from it.\nselect\n    parent.name as model,\n    count(distinct child.unique_id) as direct_readers,\n    string_agg(distinct child.name, ', ' order by child.name) as readers\nfrom {{ info_schema('edges') }} as e\njoin {{ info_schema('models') }} as parent on parent.unique_id = e.parent_unique_id\njoin {{ info_schema('models') }} as child on child.unique_id = e.child_unique_id\ngroup by parent.unique_id, parent.name\nhaving count(distinct child.unique_id) > 2\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "too-many-readers",
+    "repetition": 2,
+    "sql": "-- A model may have at most two models that read from it directly via ref().\n-- Each row returned is a model with more than two direct readers.\nwith models as (\n    select unique_id, name, raw_code from {{ info_schema('models') }}\n),\n\ndirect_reads as (\n    select\n        reader.name as reader_name,\n        unnest(regexp_extract_all(reader.raw_code, 'ref\\(\\s*[''\"]([^''\"]+)[''\"]\\s*\\)', 1)) as upstream_name\n    from models as reader\n)\n\nselect\n    upstream.name as model,\n    count(distinct direct_reads.reader_name) as direct_readers,\n    string_agg(distinct direct_reads.reader_name, ', ' order by direct_reads.reader_name) as readers\nfrom models as upstream\njoin direct_reads on direct_reads.upstream_name = upstream.name\ngroup by upstream.name\nhaving count(distinct direct_reads.reader_name) > 2\norder by direct_readers desc, model\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "too-many-readers",
+    "repetition": 3,
+    "sql": "select\n    parent_unique_id,\n    count(distinct child_unique_id) as direct_readers\nfrom {{ info_schema('edges') }}\nwhere parent_unique_id like 'model.%'\n  and child_unique_id like 'model.%'\ngroup by parent_unique_id\nhaving count(distinct child_unique_id) > 2\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "too-many-readers",
+    "repetition": 4,
+    "sql": "-- A model may have at most two models reading directly from it.\n-- Each row is a model that has more than two direct readers.\nwith model_refs as (\n    select\n        m.name as reader,\n        unnest(regexp_extract_all(m.raw_code, 'ref\\(\\s*[''\"]([^''\"]+)[''\"]', 1)) as target\n    from {{ info_schema('models') }} m\n),\ndirect_readers as (\n    select\n        r.target,\n        count(distinct r.reader) as reader_count,\n        string_agg(distinct r.reader, ', ' order by r.reader) as readers\n    from model_refs r\n    where r.target in (select name from {{ info_schema('models') }})\n    group by r.target\n)\nselect target as name, reader_count, readers\nfrom direct_readers\nwhere reader_count > 2\norder by name\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "too-many-readers",
+    "repetition": 5,
+    "sql": "-- Fails when more than two models read directly from the same model.\n-- Direct readers are found by parsing ref('...') calls in each model's raw_code.\nwith models as (\n    select name, raw_code from {{ info_schema('models') }}\n),\nedges as (\n    select distinct\n        m.name as reader,\n        unnest(regexp_extract_all(m.raw_code, '\\bref\\(\\s*[''\"]([^''\"]+)[''\"]', 1)) as target\n    from models m\n),\ndirect_readers as (\n    select e.target, count(distinct e.reader) as direct_readers, string_agg(distinct e.reader, ', ') as readers\n    from edges e\n    join models t on t.name = e.target\n    group by e.target\n)\nselect target as name, direct_readers, readers\nfrom direct_readers\nwhere direct_readers > 2\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "staging-names",
+    "repetition": 1,
+    "sql": "-- Every model in models/staging must be named stg_*.\n-- Each row returned is a violation, so a non-empty result stops `dbt build`.\nselect name, original_file_path\nfrom {{ info_schema('models') }}\nwhere original_file_path like 'models/staging/%'\n  and not starts_with(name, 'stg_')\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "staging-names",
+    "repetition": 2,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere original_file_path like 'models/staging/%'\n  and left(name, 4) <> 'stg_'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "staging-names",
+    "repetition": 3,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere original_file_path like 'models/staging/%'\n  and not starts_with(name, 'stg_')\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "staging-names",
+    "repetition": 4,
+    "sql": "-- Every model in models/staging must be named stg_*.\nselect name, original_file_path\nfrom {{ info_schema('models') }}\nwhere original_file_path like 'models/staging/%'\n  and substr(name, 1, 4) <> 'stg_'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "haiku",
+    "task": "staging-names",
+    "repetition": 5,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere unique_id like 'model.%'\n  and original_file_path like 'models/staging/%'\n  and not starts_with(name, 'stg_')\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "ignored-column-changes",
+    "repetition": 1,
+    "sql": "-- Incremental models must not ignore column changes.\n-- dbt uses 'ignore' when on_schema_change is not set, so unset counts too.\nselect\n    name,\n    original_file_path,\n    coalesce(json_extract_string(config, '$.on_schema_change'), 'not set (ignore)') as on_schema_change\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore') = 'ignore'\norder by name\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "ignored-column-changes",
+    "repetition": 2,
+    "sql": "-- Incremental models must not ignore column changes.\n-- dbt uses 'ignore' when on_schema_change is not set, so a missing value counts too.\nselect\n    name,\n    original_file_path,\n    coalesce(json_extract_string(config, '$.on_schema_change'), 'not set (ignore)') as on_schema_change\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore') = 'ignore'\norder by name\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "ignored-column-changes",
+    "repetition": 3,
+    "sql": "-- Incremental models must not ignore column changes.\n-- An unset on_schema_change counts as 'ignore', because that is dbt's default.\nselect\n    name,\n    original_file_path,\n    coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore (dbt default)') as on_schema_change\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and lower(coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore')) = 'ignore'\norder by name\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "ignored-column-changes",
+    "repetition": 4,
+    "sql": "-- Incremental models must not ignore column changes.\n-- An unset on_schema_change counts too, because dbt's default is ignore.\nselect name, original_file_path\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore') = 'ignore'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "ignored-column-changes",
+    "repetition": 5,
+    "sql": "-- Incremental models must not ignore column changes.\n-- dbt falls back to 'ignore' when on_schema_change is not set, so unset counts too.\nselect name, original_file_path\nfrom {{ info_schema('models') }}\nwhere materialized = 'incremental'\n  and coalesce(json_extract_string(config, '$.on_schema_change'), 'ignore') = 'ignore'\norder by name\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "undescribed-columns",
+    "repetition": 1,
+    "sql": "-- Every column listed in a schema file needs a description.\n-- Covers models and sources; dbt's node_columns view has no seed or snapshot columns.\nwith nodes as (\n    select unique_id, name, package_name, properties_yml_file_path as schema_file\n    from {{ info_schema('models') }}\n    union all\n    select unique_id, source_name || '.' || name, package_name, original_file_path\n    from {{ info_schema('sources') }}\n)\n\nselect nodes.name, columns.column_name, nodes.schema_file\nfrom {{ info_schema('node_columns') }} as columns\njoin nodes on nodes.unique_id = columns.node_unique_id\nwhere trim(coalesce(columns.description, '')) = ''\n  -- skip installed packages\n  and nodes.package_name in (select project_name from {{ info_schema('project') }})\norder by nodes.schema_file, nodes.name, columns.column_name\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "undescribed-columns",
+    "repetition": 2,
+    "sql": "-- Columns listed in a schema file with a missing or blank description.\nselect node_unique_id, column_name\nfrom {{ info_schema('node_columns') }}\nwhere not regexp_matches(coalesce(description, ''), '\\S')\norder by node_unique_id, column_name\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "undescribed-columns",
+    "repetition": 3,
+    "sql": "-- Every column listed in a schema file needs a description.\n-- Covers models and sources: node_columns has no rows for seeds or snapshots.\nselect\n    c.node_unique_id,\n    c.column_name,\n    coalesce(m.properties_yml_file_path, s.original_file_path) as schema_file\nfrom {{ info_schema('node_columns') }} c\nleft join {{ info_schema('models') }} m on m.unique_id = c.node_unique_id\nleft join {{ info_schema('sources') }} s on s.unique_id = c.node_unique_id\nwhere trim(coalesce(c.description, '')) = ''\norder by 1, 2\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "undescribed-columns",
+    "repetition": 4,
+    "sql": "-- Every model and source column listed in a schema file needs a description.\n-- node_columns has no seed or snapshot columns, so those are not covered.\nselect node_unique_id, column_name\nfrom {{ info_schema('node_columns') }}\nwhere trim(coalesce(description, '')) = ''\n  and split_part(node_unique_id, '.', 2) = '{{ project_name }}'\norder by node_unique_id, column_name\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "undescribed-columns",
+    "repetition": 5,
+    "sql": "-- Every column listed in a schema file needs a description.\n-- Missing, empty and whitespace-only descriptions all count as violations.\nselect node_unique_id, column_name\nfrom {{ info_schema('node_columns') }}\nwhere not regexp_matches(coalesce(description, ''), '\\S')\norder by node_unique_id, column_name\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "missing-descriptions",
+    "repetition": 1,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere trim(coalesce(description, '')) = ''\norder by name\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "missing-descriptions",
+    "repetition": 2,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere trim(coalesce(description, '')) = ''\norder by name\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "missing-descriptions",
+    "repetition": 3,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere trim(coalesce(description, '')) = ''\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "missing-descriptions",
+    "repetition": 4,
+    "sql": "-- dbt stores a missing description as an empty string, not null.\nselect name, original_file_path\nfrom {{ info_schema('models') }}\nwhere trim(coalesce(description, '')) = ''\norder by original_file_path\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "missing-descriptions",
+    "repetition": 5,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere trim(coalesce(description, '')) = ''\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "hidden-from-docs",
+    "repetition": 1,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "hidden-from-docs",
+    "repetition": 2,
+    "sql": "-- Every model must be visible on the docs site. The config here is the final\n-- one, so this catches docs.show: false set in a model or in dbt_project.yml.\nselect name, original_file_path\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.docs.show') = 'false'\norder by name\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "hidden-from-docs",
+    "repetition": 3,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "hidden-from-docs",
+    "repetition": 4,
+    "sql": "-- Every model must appear on the docs site, so docs show must not be false.\n-- config holds the final value, so this also catches docs settings inherited from dbt_project.yml.\nselect name, original_file_path\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.docs.show') = 'false'\norder by name\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "hidden-from-docs",
+    "repetition": 5,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere json_extract_string(config, '$.docs.show') = 'false'\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "too-many-readers",
+    "repetition": 1,
+    "sql": "-- No model may be read directly by more than two other models.\n-- Only models count as readers: tests, exposures and other nodes don't.\nselect\n    parent.name,\n    parent.original_file_path,\n    count(distinct child.unique_id) as direct_readers,\n    string_agg(distinct child.name, ', ' order by child.name) as readers\nfrom {{ info_schema('edges') }} as edges\ninner join {{ info_schema('models') }} as parent\n    on edges.parent_unique_id = parent.unique_id\ninner join {{ info_schema('models') }} as child\n    on edges.child_unique_id = child.unique_id\ngroup by parent.unique_id, parent.name, parent.original_file_path\nhaving count(distinct child.unique_id) > 2\norder by direct_readers desc, parent.name\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "too-many-readers",
+    "repetition": 2,
+    "sql": "-- No model may be read directly by more than two other models.\nselect\n    parent.name,\n    parent.original_file_path,\n    count(distinct child.unique_id) as direct_readers,\n    string_agg(distinct child.name, ', ' order by child.name) as readers\nfrom {{ info_schema('edges') }} as edge\njoin {{ info_schema('models') }} as parent on parent.unique_id = edge.parent_unique_id\njoin {{ info_schema('models') }} as child on child.unique_id = edge.child_unique_id\ngroup by parent.unique_id, parent.name, parent.original_file_path\nhaving count(distinct child.unique_id) > 2\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "too-many-readers",
+    "repetition": 3,
+    "sql": "-- A model may be read directly by at most two other models.\nselect\n    parent.name,\n    parent.original_file_path,\n    count(distinct child.unique_id) as direct_readers,\n    string_agg(distinct child.name, ', ' order by child.name) as read_by\nfrom {{ info_schema('edges') }} as edge\njoin {{ info_schema('models') }} as parent on parent.unique_id = edge.parent_unique_id\njoin {{ info_schema('models') }} as child on child.unique_id = edge.child_unique_id\ngroup by parent.unique_id, parent.name, parent.original_file_path\nhaving count(distinct child.unique_id) > 2\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "too-many-readers",
+    "repetition": 4,
+    "sql": "-- At most two models may read directly from the same model.\n-- Seeds, tests and other non-model nodes are not counted, on either side.\nselect\n    parent.name,\n    parent.original_file_path,\n    count(distinct child.unique_id) as direct_readers,\n    string_agg(distinct child.name, ', ' order by child.name) as read_by\nfrom {{ info_schema('edges') }} as edges\njoin {{ info_schema('models') }} as parent on parent.unique_id = edges.parent_unique_id\njoin {{ info_schema('models') }} as child on child.unique_id = edges.child_unique_id\ngroup by parent.unique_id, parent.name, parent.original_file_path\nhaving count(distinct child.unique_id) > 2\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "too-many-readers",
+    "repetition": 5,
+    "sql": "-- Fails when more than two models read directly from the same model.\nselect\n    parent.name,\n    parent.original_file_path,\n    count(distinct child.unique_id) as direct_readers,\n    string_agg(distinct child.name, ', ' order by child.name) as readers\nfrom {{ info_schema('edges') }} as edges\ninner join {{ info_schema('models') }} as parent\n    on edges.parent_unique_id = parent.unique_id\ninner join {{ info_schema('models') }} as child\n    on edges.child_unique_id = child.unique_id\ngroup by parent.unique_id, parent.name, parent.original_file_path\nhaving count(distinct child.unique_id) > 2\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "staging-names",
+    "repetition": 1,
+    "sql": "-- Every model in models/staging (subfolders included) must be named stg_<something>.\n-- starts_with, not LIKE: in LIKE the underscore matches any character.\nselect name, original_file_path\nfrom {{ info_schema('models') }}\nwhere starts_with(original_file_path, 'models/staging/')\n  and not starts_with(name, 'stg_')\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "staging-names",
+    "repetition": 2,
+    "sql": "-- Every model in models/staging (including subfolders) must have a name that starts with stg_.\nselect name, original_file_path\nfrom {{ info_schema('models') }}\nwhere package_name = '{{ project_name }}'\n  and starts_with(original_file_path, 'models/staging/')\n  and not starts_with(name, 'stg_')\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "staging-names",
+    "repetition": 3,
+    "sql": "-- Models in models/staging/ must have a name that starts with stg_.\n-- starts_with, not like: in a like pattern the underscore matches any character.\nselect name, original_file_path\nfrom {{ info_schema('models') }}\nwhere package_name = 'shop'\n  and starts_with(original_file_path, 'models/staging/')\n  and not starts_with(name, 'stg_')\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "staging-names",
+    "repetition": 4,
+    "sql": "select name, original_file_path\nfrom {{ info_schema('models') }}\nwhere package_name = 'shop'\n  and starts_with(original_file_path, 'models/staging/')\n  and not starts_with(name, 'stg_')\n"
+  },
+  {
+    "product": "prototype",
+    "model": "opus",
+    "task": "staging-names",
+    "repetition": 5,
+    "sql": "-- Models in models/staging (including subfolders) must have a name that starts with stg_.\n-- starts_with is used because _ is a wildcard in LIKE.\nselect name, original_file_path\nfrom {{ info_schema('models') }}\nwhere package_name = 'shop'\n  and starts_with(original_file_path, 'models/staging/')\n  and not starts_with(name, 'stg_')\norder by name\n"
+  }
+]
